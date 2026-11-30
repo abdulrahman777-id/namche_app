@@ -20,20 +20,23 @@ it('menyediakan service worker dan halaman offline', function () {
         ->and(file_exists(public_path('offline.html')))->toBeTrue();
 });
 
-it('tidak menyimpan halaman HTML ke cache service worker', function () {
+it('hanya menyimpan aset dan daftar halaman baca tertentu (lihat Fase7/PwaTest)', function () {
     $sw = file_get_contents(public_path('sw.js'));
 
-    // Hanya aset /build/ yang di-cache; navigasi memakai jaringan.
+    // Navigasi memakai jaringan; hanya HALAMAN_BACA yang punya salinan offline.
     expect($sw)->toContain("request.mode === 'navigate'")
-        ->and($sw)->toContain("startsWith('/build/')");
+        ->and($sw)->toContain("startsWith('/build/')")
+        ->and($sw)->toContain('HALAMAN_BACA');
 });
 
-it('halaman masuk memasang manifest dan mendaftarkan service worker', function () {
+it('halaman masuk memasang manifest dan skrip aplikasi mendaftarkan service worker', function () {
     $this->get('/masuk')
         ->assertOk()
         ->assertSee('manifest.webmanifest', false)
-        ->assertSee("serviceWorker.register('/sw.js')", false)
         ->assertSee('viewport', false);
+
+    // Pendaftaran berada di resources/js/app.js (dimuat Vite pada setiap tata letak).
+    expect(file_get_contents(resource_path('js/app.js')))->toContain("serviceWorker.register('/sw.js')");
 });
 
 it('memakai logo sekolah untuk halaman masuk dan ikon PWA', function () {
