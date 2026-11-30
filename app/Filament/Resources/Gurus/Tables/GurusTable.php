@@ -6,6 +6,7 @@ use App\Actions\Akun\ResetPasswordAction;
 use App\Enums\Izin;
 use App\Models\Guru;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -52,18 +53,20 @@ class GurusTable
             ])
             ->recordActions([
                 EditAction::make(),
-                Action::make('reset_password')
-                    ->label('Reset password')
-                    ->icon(Heroicon::OutlinedKey)
-                    ->requiresConfirmation()
-                    ->modalDescription('Password baru dibuat acak dan dapat dicetak satu kali di menu Password Awal.')
-                    ->visible(fn (Guru $record) => $record->user_id !== null && (auth()->user()?->can(Izin::KelolaAkun->value) ?? false))
-                    ->action(function (Guru $record) {
-                        if ($record->user) {
-                            app(ResetPasswordAction::class)->jalankan($record->user, 'Guru');
-                            Notification::make()->title('Password direset. Cetak di menu Password Awal.')->success()->send();
-                        }
-                    }),
+                ActionGroup::make([
+                    Action::make('reset_password')
+                        ->label('Reset password')
+                        ->icon(Heroicon::OutlinedKey)
+                        ->requiresConfirmation()
+                        ->modalDescription('Password baru dibuat acak dan dapat dicetak satu kali di menu Password Awal.')
+                        ->visible(fn (Guru $record) => $record->user_id !== null && (auth()->user()?->can(Izin::KelolaAkun->value) ?? false))
+                        ->action(function (Guru $record) {
+                            if ($record->user) {
+                                app(ResetPasswordAction::class)->jalankan($record->user, 'Guru');
+                                Notification::make()->title('Password direset. Cetak di menu Password Awal.')->success()->send();
+                            }
+                        }),
+                ]),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
