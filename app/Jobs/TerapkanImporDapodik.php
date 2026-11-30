@@ -2,7 +2,8 @@
 
 namespace App\Jobs;
 
-use App\Imports\Dapodik\ImporDapodik;
+use App\Enums\JenisImpor;
+use App\Imports\PemrosesImporFactory;
 use App\Models\Impor;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -20,7 +21,7 @@ class TerapkanImporDapodik implements ShouldQueue
 
     public function __construct(public int $imporId) {}
 
-    public function handle(ImporDapodik $layanan): void
+    public function handle(PemrosesImporFactory $pemroses): void
     {
         $impor = Impor::query()->find($this->imporId);
         if (! $impor || $impor->status !== 'antre') {
@@ -30,7 +31,7 @@ class TerapkanImporDapodik implements ShouldQueue
         $impor->update(['status' => 'berjalan']);
 
         try {
-            $hasil = $layanan->jalankan($impor, terapkan: true);
+            $hasil = $pemroses->untuk(JenisImpor::from($impor->jenis))->jalankan($impor, terapkan: true);
 
             if ($impor->path) {
                 Storage::disk('local')->delete($impor->path);

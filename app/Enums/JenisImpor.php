@@ -6,12 +6,20 @@ enum JenisImpor: string
 {
     case Guru = 'guru';
     case Siswa = 'siswa';
+    case Jadwal = 'jadwal';
+
+    /** Ekstensi berkas yang diterima untuk jenis ini. @return list<string> */
+    public function ekstensi(): array
+    {
+        return $this === self::Jadwal ? ['csv', 'txt'] : ['xlsx'];
+    }
 
     public function label(): string
     {
         return match ($this) {
             self::Guru => 'Daftar guru (PTK)',
             self::Siswa => 'Daftar peserta didik',
+            self::Jadwal => 'Jadwal pelajaran (CSV)',
         };
     }
 }

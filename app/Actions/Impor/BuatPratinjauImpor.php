@@ -3,14 +3,14 @@
 namespace App\Actions\Impor;
 
 use App\Enums\JenisImpor;
-use App\Imports\Dapodik\ImporDapodik;
+use App\Imports\PemrosesImporFactory;
 use App\Models\Impor;
 use App\Models\User;
 use Throwable;
 
 class BuatPratinjauImpor
 {
-    public function __construct(private ImporDapodik $impor) {}
+    public function __construct(private PemrosesImporFactory $pemroses) {}
 
     /**
      * @param  string  $path  path relatif pada disk "local" (privat), di luar webroot
@@ -26,7 +26,7 @@ class BuatPratinjauImpor
         ]);
 
         try {
-            $hasil = $this->impor->jalankan($impor, terapkan: false);
+            $hasil = $this->pemroses->untuk($jenis)->jalankan($impor, terapkan: false);
             $impor->update(['ringkasan' => $hasil['ringkasan'], 'masalah' => $hasil['masalah']]);
         } catch (Throwable $e) {
             $impor->update(['status' => 'gagal', 'pesan_gagal' => $e->getMessage()]);

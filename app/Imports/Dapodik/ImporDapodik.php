@@ -7,6 +7,7 @@ use App\Enums\Hubungan;
 use App\Enums\JenisImpor;
 use App\Enums\Peran;
 use App\Enums\TipeAkun;
+use App\Imports\ProsesImpor;
 use App\Models\Guru;
 use App\Models\Impor;
 use App\Models\Kelas;
@@ -27,7 +28,7 @@ use Throwable;
  * Upsert: siswa berdasarkan NISN, guru berdasarkan NIK. Mengimpor ulang file yang sama
  * tidak mengubah jumlah data. Hanya kolom pada Lampiran A PRD yang dibaca.
  */
-class ImporDapodik
+class ImporDapodik implements ProsesImpor
 {
     public const MAKS_MASALAH = 1000;
 

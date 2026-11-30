@@ -11,6 +11,7 @@ use Filament\Forms\Components\Select;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ManageRecords;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Facades\Storage;
 
 class ManageImpors extends ManageRecords
 {
@@ -19,20 +20,39 @@ class ManageImpors extends ManageRecords
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('template_jadwal')
+                ->label('Unduh template CSV jadwal')
+                ->icon(Heroicon::OutlinedArrowDownTray)
+                ->color('gray')
+                ->url(route('template-jadwal.unduh')),
             Action::make('impor_baru')
                 ->label('Impor baru')
                 ->icon(Heroicon::OutlinedArrowUpTray)
-                ->modalDescription('Unggah file ekspor Dapodik (.xlsx) atau template guru. Anda akan melihat pratinjau sebelum data diubah.')
+                ->modalDescription('Unggah ekspor Dapodik (.xlsx), template guru (.xlsx), atau jadwal pelajaran (.csv). Anda akan melihat pratinjau sebelum data diubah.')
                 ->schema([
                     Select::make('jenis')->label('Jenis data')->required()
                         ->options(collect(JenisImpor::cases())->mapWithKeys(fn (JenisImpor $j) => [$j->value => $j->label()])->all()),
-                    FileUpload::make('berkas')->label('File Excel (.xlsx)')->required()
+                    FileUpload::make('berkas')->label('Berkas (.xlsx untuk Dapodik/guru, .csv untuk jadwal)')->required()
                         ->disk('local')->directory('impor')->visibility('private')
-                        ->acceptedFileTypes(['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/zip'])
+                        ->acceptedFileTypes([
+                            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/zip',
+                            'text/csv', 'text/plain', 'application/csv', 'application/vnd.ms-excel',
+                        ])
                         ->maxSize(20480)
                         ->storeFileNamesIn('nama_file'),
                 ])
                 ->action(function (array $data) {
+                    $jenis = JenisImpor::from($data['jenis']);
+                    $nama = (string) ($data['nama_file'] ?? basename((string) $data['berkas']));
+                    if (! in_array(strtolower(pathinfo($nama, PATHINFO_EXTENSION)), $jenis->ekstensi(), true)) {
+                        Storage::disk('local')->delete((string) $data['berkas']);
+                        Notification::make()->title('Jenis berkas tidak sesuai')
+                            ->body('Untuk "'.$jenis->label().'" unggah berkas .'.implode(' atau .', $jenis->ekstensi()).'.')
+                            ->danger()->send();
+
+                        return;
+                    }
+
                     $impor = app(BuatPratinjauImpor::class)->jalankan(
                         (string) $data['berkas'],
                         (string) ($data['nama_file'] ?? basename((string) $data['berkas'])),

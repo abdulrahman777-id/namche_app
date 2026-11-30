@@ -22,6 +22,10 @@
             <p style="margin-top:.75rem;"><strong>Kelas yang akan dibentuk:</strong> {{ implode(', ', $r['kelas_baru']) }}</p>
         @endif
 
+        @if (! empty($r['mapel_baru']))
+            <p style="margin-top:.75rem;"><strong>Mata pelajaran yang akan dibuat:</strong> {{ implode(', ', $r['mapel_baru']) }}</p>
+        @endif
+
         @if (! empty($r['saran_role']))
             <p style="margin-top:.75rem;"><strong>Usulan role dari Tugas Tambahan</strong> (belum diberikan; konfirmasi lewat menu penugasan):</p>
             <ul style="margin-left:1.25rem; list-style: disc;">
