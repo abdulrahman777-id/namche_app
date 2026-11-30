@@ -35,3 +35,40 @@ it('halaman masuk memasang manifest dan mendaftarkan service worker', function (
         ->assertSee("serviceWorker.register('/sw.js')", false)
         ->assertSee('viewport', false);
 });
+
+it('memakai logo sekolah untuk halaman masuk dan ikon PWA', function () {
+    expect(file_exists(public_path('images/logo-sman6.png')))->toBeTrue();
+
+    $ikon = getimagesize(public_path('icons/icon-512.png'));
+    $maskable = getimagesize(public_path('icons/icon-maskable-512.png'));
+
+    expect($ikon[0])->toBe(512)->and($ikon[1])->toBe(512)
+        ->and($maskable[0])->toBe(512)->and($maskable[1])->toBe(512);
+
+    $this->get('/masuk')->assertOk()->assertSee('images/logo-sman6.png', false)->assertSee('Logo SMAN 6 Yogyakarta', false);
+});
+
+it('warna tema pada manifest, meta, dan CSS berasal dari palet logo yang sama', function () {
+    $manifest = json_decode(file_get_contents(public_path('manifest.webmanifest')), true, flags: JSON_THROW_ON_ERROR);
+    $css = file_get_contents(resource_path('css/app.css'));
+
+    expect($manifest['theme_color'])->toBe('#176780')
+        ->and($css)->toContain('--color-brand-700: #176780')
+        ->and($css)->toContain('--color-brand-400: #4ab8d1');
+
+    $this->get('/masuk')->assertSee('<meta name="theme-color" content="#176780">', false);
+});
+
+it('tombol dan teks aksi memakai tingkat warna yang kontrasnya memenuhi AA terhadap putih', function () {
+    $luminans = function (string $hex): float {
+        [$r, $g, $b] = array_map(fn ($c) => hexdec($c) / 255, str_split(ltrim($hex, '#'), 2));
+        $f = fn ($c) => $c <= 0.03928 ? $c / 12.92 : (($c + 0.055) / 1.055) ** 2.4;
+
+        return 0.2126 * $f($r) + 0.7152 * $f($g) + 0.0722 * $f($b);
+    };
+    $kontras = fn (string $a, string $b) => (max($luminans($a), $luminans($b)) + 0.05) / (min($luminans($a), $luminans($b)) + 0.05);
+
+    // Tingkat 700 dipakai untuk tombol utama dan 600 untuk fokus/tepi.
+    expect($kontras('#ffffff', '#176780'))->toBeGreaterThanOrEqual(4.5)
+        ->and($kontras('#ffffff', '#145268'))->toBeGreaterThanOrEqual(4.5);
+});

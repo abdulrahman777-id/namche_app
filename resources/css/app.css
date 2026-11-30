@@ -4,6 +4,20 @@
 @source '../../storage/framework/views/*.php';
 
 @theme {
+    /* Palet dari logo sekolah. 400 = warna toska logo; 600+ memenuhi kontras teks putih (AA). */
+    --color-brand-50: #ecfafd;
+    --color-brand-100: #d1f1f8;
+    --color-brand-200: #a6e3f0;
+    --color-brand-300: #74d0e3;
+    --color-brand-400: #4ab8d1;
+    --color-brand-500: #2b9db8;
+    --color-brand-600: #1d819b;
+    --color-brand-700: #176780;
+    --color-brand-800: #145268;
+    --color-brand-900: #124356;
+    --color-brand-950: #0b2b39;
+    --color-emas: #b6a37d; /* warna rim logo; hanya untuk aksen dekoratif */
+
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
