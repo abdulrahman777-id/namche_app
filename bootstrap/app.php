@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\PaksaGantiPassword;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -12,7 +13,12 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        $middleware->alias([
+            'paksa.ganti.password' => PaksaGantiPassword::class,
+        ]);
+
+        $middleware->redirectGuestsTo(fn () => route('masuk'));
+        $middleware->redirectUsersTo(fn () => route('beranda'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

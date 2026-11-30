@@ -1,7 +1,33 @@
 <?php
 
+use App\Actions\Audit\CatatAudit;
+use App\Livewire\Beranda;
+use App\Livewire\GantiPassword;
+use App\Livewire\Masuk;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
+Route::redirect('/', '/beranda');
+
+Route::get('/masuk', Masuk::class)->middleware('guest')->name('masuk');
+
+Route::middleware('auth')->group(function () {
+    Route::get('/ganti-password', GantiPassword::class)->name('password.ganti');
+
+    Route::post('/keluar', function (Request $request, CatatAudit $audit) {
+        /** @var User $user */
+        $user = $request->user();
+        $audit->jalankan('logout', $user);
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('masuk');
+    })->name('keluar');
+
+    Route::middleware('paksa.ganti.password')->group(function () {
+        Route::get('/beranda', Beranda::class)->name('beranda');
+    });
 });

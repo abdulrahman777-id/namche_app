@@ -1,0 +1,25 @@
+<div class="space-y-4">
+    @if (session('status'))
+        <p class="rounded-lg bg-green-50 px-4 py-3 text-sm text-green-800 ring-1 ring-green-200" role="status">{{ session('status') }}</p>
+    @endif
+
+    <div class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+        <p class="text-sm text-slate-600">Selamat datang,</p>
+        <h1 class="text-xl font-semibold">{{ $user->name }}</h1>
+        @if ($peran->isNotEmpty())
+            <p class="mt-1 text-sm text-slate-600">{{ $peran->map(fn ($p) => \App\Enums\Peran::tryFrom($p)?->label() ?? $p)->join(', ') }}</p>
+        @endif
+        <p class="mt-3 text-sm text-slate-500">Fitur presensi, izin, dan notifikasi akan tersedia di fase berikutnya.</p>
+    </div>
+
+    <div class="flex flex-col gap-2">
+        @can(\App\Enums\Izin::AksesPanelAdmin->value)
+            <a href="{{ url('/admin') }}" class="flex h-12 items-center justify-center rounded-lg bg-blue-800 text-base font-medium text-white hover:bg-blue-900">Buka panel admin</a>
+        @endcan
+        <a href="{{ route('password.ganti') }}" class="flex h-12 items-center justify-center rounded-lg bg-white text-base font-medium ring-1 ring-slate-300 hover:bg-slate-100">Ganti password</a>
+        <form method="POST" action="{{ route('keluar') }}">
+            @csrf
+            <button type="submit" class="h-12 w-full rounded-lg bg-white text-base font-medium text-red-700 ring-1 ring-slate-300 hover:bg-red-50">Keluar</button>
+        </form>
+    </div>
+</div>
