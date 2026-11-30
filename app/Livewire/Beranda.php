@@ -7,6 +7,7 @@ use App\Enums\Peran;
 use App\Models\User;
 use App\Services\Fonnte\VerifikasiNomor;
 use App\Services\Izin\AntreanPersetujuan;
+use App\Services\Pengumuman\AudiensPengumuman;
 use App\Services\PenugasanService;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
@@ -17,7 +18,7 @@ use Livewire\Component;
 #[Title('Beranda')]
 class Beranda extends Component
 {
-    public function render(PenugasanService $penugasan, AntreanPersetujuan $antrean, VerifikasiNomor $verifikasi): View
+    public function render(PenugasanService $penugasan, AntreanPersetujuan $antrean, VerifikasiNomor $verifikasi, AudiensPengumuman $audiens): View
     {
         /** @var User $user */
         $user = auth()->user();
@@ -29,10 +30,12 @@ class Beranda extends Component
             'user' => $user,
             'peran' => $user->getRoleNames(),
             'jumlahPersetujuan' => $antrean->jumlah($user),
+            'pengumumanBaru' => $audiens->untuk($user)->where('created_at', '>=', now()->subDays(3))->count(),
             'nomorWaBelumVerifikasi' => $user->can(Izin::AjukanIzinHarian->value) && ! $verifikasi->terverifikasi($user),
             'menu' => [
                 'izin' => ($user->can(Izin::AjukanIzinHarian->value) && $user->anak()->isNotEmpty()) || ($user->can(Izin::AjukanIzinPerJam->value) && $user->siswa !== null),
                 'nomorWa' => $user->can(Izin::AjukanIzinHarian->value) && $user->anak()->isNotEmpty(),
+                'presensiSaya' => $user->can(Izin::LihatPresensiTerbatas->value) && ($user->siswa !== null || $user->anak()->isNotEmpty()),
                 'izinHarian' => $user->can(Izin::AjukanIzinHarian->value),
                 'persetujuan' => $guruId !== null || $user->hasAnyRole([Peran::WaliKelas->value, Peran::Waka->value]),
                 'sesi' => $guruId !== null && $user->can(Izin::IsiPresensiJurnal->value),

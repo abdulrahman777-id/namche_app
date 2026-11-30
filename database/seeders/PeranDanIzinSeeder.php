@@ -25,12 +25,12 @@ class PeranDanIzinSeeder extends Seeder
                 Izin::KelolaAkun, Izin::KelolaDataInduk, Izin::KelolaJadwalPiket,
                 Izin::LihatDataIndukSemua, Izin::KoreksiPresensi, Izin::LihatPresensiSemua,
                 Izin::LihatJurnalSemua, Izin::PengaturanFonnte, Izin::DashboardSekolah,
-                Izin::LihatAuditLog, Izin::TugaskanGuruPengganti, Izin::AksesPanelAdmin,
+                Izin::LihatAuditLog, Izin::TugaskanGuruPengganti, Izin::KelolaPengumuman, Izin::AksesPanelAdmin,
             ],
             Peran::AdminTu->value => [
                 Izin::KelolaAkun, Izin::KelolaDataInduk, Izin::KelolaJadwalPiket,
                 Izin::LihatDataIndukSemua, Izin::LihatPresensiSemua, Izin::DashboardSekolah,
-                Izin::TugaskanGuruPengganti, Izin::AksesPanelAdmin,
+                Izin::TugaskanGuruPengganti, Izin::KelolaPengumuman, Izin::AksesPanelAdmin,
             ],
             Peran::KepalaSekolah->value => [
                 Izin::LihatDataIndukSemua, Izin::LihatPresensiSemua, Izin::LihatJurnalSemua,
@@ -39,7 +39,7 @@ class PeranDanIzinSeeder extends Seeder
             // Waka: Policy memeriksa bidang (Kurikulum untuk jurnal, Kesiswaan untuk dispensasi).
             Peran::Waka->value => [
                 Izin::LihatDataIndukSemua, Izin::LihatPresensiSemua, Izin::LihatJurnalSemua,
-                Izin::SetujuiDispensasi, Izin::TugaskanGuruPengganti, Izin::DashboardSekolah,
+                Izin::SetujuiDispensasi, Izin::TugaskanGuruPengganti, Izin::KelolaPengumuman, Izin::DashboardSekolah,
             ],
             Peran::WaliKelas->value => [
                 Izin::KoreksiPresensi, Izin::LihatPresensiTerbatas, Izin::LihatJurnalKelas,

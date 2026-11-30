@@ -48,12 +48,12 @@ class TemplatPesan
         $this->cache = null;
     }
 
-    /** Data masuk dari pengguna (alasan, nama) dibersihkan dari karakter kontrol dan dibatasi panjangnya. */
+    /** Data masuk dari pengguna (alasan, nama) dibersihkan dari karakter kontrol dan dibatasi panjangnya (1000 karakter). */
     private function bersih(string $nilai): string
     {
         $nilai = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', $nilai) ?? '';
 
-        return mb_substr(trim($nilai), 0, 300);
+        return mb_substr(trim($nilai), 0, 1000);
     }
 
     /** @return array<string, TemplatWa> */

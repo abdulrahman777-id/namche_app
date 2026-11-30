@@ -17,6 +17,9 @@ use App\Livewire\Izin\IzinSaya;
 use App\Livewire\Izin\Persetujuan;
 use App\Livewire\Jurnal\DaftarJurnal;
 use App\Livewire\Masuk;
+use App\Livewire\Pengumuman\DaftarPengumuman;
+use App\Livewire\Pengumuman\KelolaPengumuman;
+use App\Livewire\PresensiSaya;
 use App\Livewire\VerifikasiWa;
 use App\Livewire\Wali\RekapKelas;
 use App\Models\User;
@@ -58,6 +61,10 @@ Route::middleware('auth')->group(function () {
         Route::get('/izin/{izin}', DetailIzin::class)->name('izin.detail')->whereNumber('izin');
         Route::get('/izin/{izin}/lampiran', LampiranIzinController::class)->name('izin.lampiran')->whereNumber('izin');
         Route::get('/persetujuan', Persetujuan::class)->name('persetujuan');
+
+        Route::get('/presensi', PresensiSaya::class)->name('presensi.saya');
+        Route::get('/pengumuman', DaftarPengumuman::class)->name('pengumuman');
+        Route::get('/pengumuman/kelola', KelolaPengumuman::class)->name('pengumuman.kelola');
     });
 
     Route::middleware(['paksa.ganti.password', 'can:kelola-akun'])->group(function () {

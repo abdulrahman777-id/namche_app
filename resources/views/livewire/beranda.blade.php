@@ -11,8 +11,11 @@
         @endif
     </div>
 
-    @if ($menu['sesi'] || $menu['rekap'] || $menu['jurnal'] || $menu['izin'] || $menu['persetujuan'])
+    @if ($menu['sesi'] || $menu['rekap'] || $menu['jurnal'] || $menu['izin'] || $menu['persetujuan'] || $menu['presensiSaya'])
         <nav aria-label="Menu utama" class="flex flex-col gap-2">
+            @if ($menu['presensiSaya'])
+                <a href="{{ route('presensi.saya') }}" class="flex h-14 items-center justify-center rounded-lg bg-brand-700 text-base font-medium text-white hover:bg-brand-800">Lihat presensi</a>
+            @endif
             @if ($menu['izin'])
                 <a href="{{ route('izin') }}" class="flex h-14 items-center justify-center rounded-lg bg-brand-700 text-base font-medium text-white hover:bg-brand-800">{{ $menu['izinHarian'] ? 'Izin anak' : 'Izin tidak mengikuti pelajaran' }}</a>
             @endif
@@ -35,6 +38,10 @@
     @endif
 
     <div class="flex flex-col gap-2">
+        <a href="{{ route('pengumuman') }}" class="flex h-12 items-center justify-center gap-2 rounded-lg bg-white text-base font-medium ring-1 ring-brand-200 hover:bg-brand-50">
+            Pengumuman
+            @if ($pengumumanBaru > 0) <span class="rounded-full bg-brand-700 px-2 py-0.5 text-xs font-semibold text-white" aria-label="{{ $pengumumanBaru }} baru">{{ $pengumumanBaru }} baru</span> @endif
+        </a>
         @can(\App\Enums\Izin::AksesPanelAdmin->value)
             <a href="{{ url('/admin') }}" class="flex h-12 items-center justify-center rounded-lg bg-brand-700 text-base font-medium text-white hover:bg-brand-800">Buka panel admin</a>
         @endcan

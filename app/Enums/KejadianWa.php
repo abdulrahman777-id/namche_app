@@ -43,7 +43,7 @@ enum KejadianWa: string
             self::IzinJamDisetujui => "SMAN 6 Yogyakarta\nIzin tidak mengikuti pelajaran {nama_siswa} ({kelas}) pada {tanggal}, jam ke-{jam} ({mapel}) telah DISETUJUI.",
             self::IzinJamDitolak => "SMAN 6 Yogyakarta\nIzin tidak mengikuti pelajaran {nama_siswa} ({kelas}) pada {tanggal}, jam ke-{jam} ({mapel}) DITOLAK. Alasan: {alasan}",
             self::IzinBaru => "SMAN 6 Yogyakarta\nAda pengajuan {jenis} baru dari {nama_siswa} ({kelas}) untuk {tanggal} menunggu persetujuan Anda. Alasan: {alasan}. Buka aplikasi sekolah untuk memutuskan.",
-            self::Pengumuman => "SMAN 6 Yogyakarta\n{alasan}",
+            self::Pengumuman => "SMAN 6 Yogyakarta\nPENGUMUMAN: {judul}\n{isi}",
             self::Verifikasi => "SMAN 6 Yogyakarta\nKode verifikasi nomor WhatsApp Anda: {kode}. Berlaku 10 menit. Jangan bagikan kode ini kepada siapa pun.",
         };
     }
@@ -51,7 +51,7 @@ enum KejadianWa: string
     /** Placeholder yang dikenali templat. @return list<string> */
     public static function placeholder(): array
     {
-        return ['nama_siswa', 'kelas', 'tanggal', 'jam', 'mapel', 'status', 'alasan', 'jenis', 'kode'];
+        return ['nama_siswa', 'kelas', 'tanggal', 'jam', 'mapel', 'status', 'alasan', 'jenis', 'kode', 'judul', 'isi'];
     }
 
     /** Contoh data untuk pratinjau templat. @return array<string, string> */
@@ -59,7 +59,7 @@ enum KejadianWa: string
     {
         return [
             'nama_siswa' => 'Ani Contoh', 'kelas' => 'X E-1', 'tanggal' => '05-01-2027', 'jam' => '2',
-            'mapel' => 'Matematika', 'status' => 'alpa', 'alasan' => 'Contoh alasan', 'jenis' => 'izin sakit', 'kode' => '123456',
+            'mapel' => 'Matematika', 'status' => 'alpa', 'alasan' => 'Contoh alasan', 'jenis' => 'izin sakit', 'kode' => '123456', 'judul' => 'Libur Hari Raya', 'isi' => 'Pembelajaran diliburkan pada 10 Maret.',
         ];
     }
 }

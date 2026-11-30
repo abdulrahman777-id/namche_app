@@ -101,7 +101,8 @@ class PengirimAntrean
                 ->where('status', StatusNotifikasi::Menunggu->value)
                 ->where('dijadwalkan_pada', '<=', now())
                 ->when(! $dalamJam, fn ($q) => $q->where('kejadian', KejadianWa::Verifikasi->value))
-                ->orderByRaw("case when kejadian = 'verifikasi' then 0 else 1 end")
+                // Kode verifikasi paling dulu; pengumuman massal paling akhir agar tidak menunda kabar alpa/izin.
+                ->orderByRaw("case kejadian when 'verifikasi' then 0 when 'pengumuman' then 2 else 1 end")
                 ->orderBy('dijadwalkan_pada')->orderBy('id')
                 ->first();
 
