@@ -55,7 +55,7 @@ pm.process_idle_timeout = 20s
 pm.max_requests = 500
 ```
 
-Di `/etc/php/8.3/fpm/php.ini`: `memory_limit = 256M`, `upload_max_filesize = 5M`, `post_max_size = 8M`, `opcache.enable = 1`.
+Di `/etc/php/8.3/fpm/php.ini`: `memory_limit = 256M`, `upload_max_filesize = 20M`, `post_max_size = 24M` (berkas impor Dapodik hingga 20 MB), `opcache.enable = 1`.
 
 ## 5. Aplikasi
 
@@ -88,7 +88,7 @@ server {
     server_name sekolah.example.sch.id;
     root /var/www/namche_app/public;
     index index.php;
-    client_max_body_size 8M;
+    client_max_body_size 24M;
 
     add_header X-Frame-Options "SAMEORIGIN" always;
     add_header X-Content-Type-Options "nosniff" always;
@@ -111,12 +111,13 @@ Aktifkan situs, lalu pasang sertifikat: `sudo certbot --nginx -d sekolah.example
 
 ```
 [program:namche-worker]
-command=php /var/www/namche_app/artisan queue:work --sleep=3 --tries=3 --max-time=3600 --memory=128
+command=php /var/www/namche_app/artisan queue:work --sleep=3 --tries=3 --timeout=1800 --max-time=3600 --memory=128
 user=www-data
 autostart=true
 autorestart=true
 numprocs=1
 stopwaitsecs=3600
+; Impor Dapodik berjalan di antrean dan membuat ±1.700 akun (hash bcrypt); beri waktu hingga 30 menit.
 ```
 
 Cron scheduler (untuk pembentukan sesi harian dan kirim ulang pesan gagal):

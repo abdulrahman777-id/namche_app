@@ -48,14 +48,15 @@ class PembacaDapodik
     {
         $nomor = 0;
         $header = null; // list<string|null> kunci kolom per indeks
-        $menungguSubheader = null; // baris tingkat-1 untuk siswa
+        $menungguSubheader = false; // siswa: header tingkat-1 sudah ditemukan, tingkat-2 belum dibaca
+        $barisAtas = [];
         $kolomKunci = 0;
 
         foreach ($barisSheet as $row) {
             $nomor++;
             $sel = $row->toArray();
 
-            if ($header === null && $menungguSubheader === null) {
+            if ($header === null && ! $menungguSubheader) {
                 if ($nomor > self::BATAS_CARI_HEADER) {
                     break;
                 }
@@ -67,7 +68,8 @@ class PembacaDapodik
                 $kolomKunci = $this->indeksKolomKunci($sel, $jenis);
 
                 if ($jenis === JenisImpor::Siswa) {
-                    $menungguSubheader = $sel;
+                    $menungguSubheader = true;
+                    $barisAtas = $sel;
 
                     continue;
                 }
@@ -77,13 +79,13 @@ class PembacaDapodik
                 continue;
             }
 
-            if ($header === null && $menungguSubheader !== null) {
+            if ($header === null && $menungguSubheader) {
                 // Baris setelah header siswa: subheader bila sel kolom kunci kosong.
                 $adaSubheader = NamaKolom::teks($sel[$kolomKunci] ?? null) === null;
                 $header = $adaSubheader
-                    ? $this->headerDuaTingkat($menungguSubheader, $sel)
-                    : $this->headerTunggal($menungguSubheader);
-                $menungguSubheader = null;
+                    ? $this->headerDuaTingkat($barisAtas, $sel)
+                    : $this->headerTunggal($barisAtas);
+                $menungguSubheader = false;
 
                 if ($adaSubheader) {
                     continue;
@@ -119,7 +121,9 @@ class PembacaDapodik
         $nama = array_map(fn ($v) => NamaKolom::normal($v), $sel);
 
         return match ($jenis) {
-            JenisImpor::Guru => in_array('nama', $nama, true) && in_array('nik', $nama, true),
+            // File siswa juga memiliki kolom Nama dan NIK; kolom khas PTK membedakannya dari file guru.
+            JenisImpor::Guru => in_array('nama', $nama, true) && in_array('nik', $nama, true)
+                && array_intersect(['nip', 'nuptk', 'jenis ptk', 'status kepegawaian'], $nama) !== [],
             JenisImpor::Siswa => in_array('nama', $nama, true) && in_array('nisn', $nama, true),
         };
     }

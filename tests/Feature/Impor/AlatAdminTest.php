@@ -65,9 +65,12 @@ it('melarang halaman cetak password bagi yang bukan pengelola akun', function ()
     PasswordAwal::query()->create(['user_id' => User::factory()->create()->id, 'password' => 'x12345678', 'kelompok' => 'K']);
 
     $this->actingAs($guru)->get('/alat/cetak-password-awal')->assertForbidden();
-    $this->get('/alat/cetak-password-awal')->assertRedirect(route('masuk'));
 
     expect(PasswordAwal::query()->count())->toBe(1);
+});
+
+it('mengalihkan tamu dari halaman cetak password ke halaman masuk', function () {
+    $this->get('/alat/cetak-password-awal')->assertRedirect(route('masuk'));
 });
 
 it('reset password membuat password acak baru yang wajib diganti dan dapat dicetak sekali', function () {

@@ -2,6 +2,7 @@
 
 use App\Actions\Audit\CatatAudit;
 use App\Http\Controllers\CetakPasswordAwalController;
+use App\Http\Controllers\UnduhMasalahImporController;
 use App\Http\Controllers\UnduhTemplateGuruController;
 use App\Livewire\Beranda;
 use App\Livewire\GantiPassword;
@@ -39,5 +40,6 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware(['paksa.ganti.password', 'can:kelola-data-induk'])->group(function () {
         Route::get('/alat/template-guru', UnduhTemplateGuruController::class)->name('template-guru.unduh');
+        Route::get('/alat/impor/{impor}/masalah', UnduhMasalahImporController::class)->name('impor.masalah');
     });
 });
