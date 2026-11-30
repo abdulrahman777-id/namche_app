@@ -79,7 +79,7 @@ class PembacaDapodik
                 continue;
             }
 
-            if ($header === null && $menungguSubheader) {
+            if ($header === null) {
                 // Baris setelah header siswa: subheader bila sel kolom kunci kosong.
                 $adaSubheader = NamaKolom::teks($sel[$kolomKunci] ?? null) === null;
                 $header = $adaSubheader

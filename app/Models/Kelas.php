@@ -27,7 +27,11 @@ class Kelas extends Model
         return $this->hasMany(Rombel::class, 'kelas_id');
     }
 
-    /** Siswa yang sedang ditempatkan di kelas ini. @return HasMany<Rombel, $this> */
+    /**
+     * Siswa yang sedang ditempatkan di kelas ini.
+     *
+     * @return HasMany<Rombel, $this>
+     */
     public function rombelAktif(): HasMany
     {
         return $this->hasMany(Rombel::class, 'kelas_id')->whereNull('tanggal_selesai');

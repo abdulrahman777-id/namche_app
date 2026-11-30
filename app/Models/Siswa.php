@@ -42,7 +42,11 @@ class Siswa extends Model
         return $this->hasMany(Rombel::class, 'siswa_id');
     }
 
-    /** Penempatan berjalan (tanggal_selesai kosong). @return HasOne<Rombel, $this> */
+    /**
+     * Penempatan berjalan (tanggal_selesai kosong).
+     *
+     * @return HasOne<Rombel, $this>
+     */
     public function rombelAktif(): HasOne
     {
         return $this->hasOne(Rombel::class, 'siswa_id')->whereNull('tanggal_selesai')->latestOfMany('tanggal_mulai');

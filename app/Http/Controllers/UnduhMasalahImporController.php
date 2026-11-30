@@ -9,6 +9,7 @@ class UnduhMasalahImporController
 {
     public function __invoke(Impor $impor): StreamedResponse
     {
+        /** @var list<array{baris: int, nama: ?string, tingkat: string, pesan: string}> $masalah */
         $masalah = $impor->masalah ?? [];
 
         return response()->streamDownload(function () use ($masalah) {

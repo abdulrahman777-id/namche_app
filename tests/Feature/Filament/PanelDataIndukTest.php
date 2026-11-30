@@ -211,7 +211,7 @@ it('mengunggah berkas lewat halaman impor menghasilkan pratinjau', function () {
     $path = BerkasDapodik::buat(sys_get_temp_dir().'/guru-'.uniqid().'.xlsx', JenisImpor::Guru, [[
         'Nama' => 'Budi', 'NIK' => '3471000000000001', 'NIP' => '198001012005011001', 'Email' => 'budi@contoh.sch.id',
     ]]);
-    $berkas = new UploadedFile($path, 'guru.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', null, true);
+    $berkas = UploadedFile::fake()->createWithContent('guru.xlsx', (string) file_get_contents($path));
 
     Livewire::test(ManageImpors::class)
         ->callAction('impor_baru', ['jenis' => 'guru', 'berkas' => $berkas])

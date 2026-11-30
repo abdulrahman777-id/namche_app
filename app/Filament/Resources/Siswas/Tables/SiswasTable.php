@@ -83,7 +83,7 @@ class SiswasTable
                         ->visible(fn (Siswa $record) => $record->user_id !== null && (auth()->user()?->can(Izin::KelolaAkun->value) ?? false))
                         ->action(function (Siswa $record) {
                             if ($record->user) {
-                                app(ResetPasswordAction::class)->jalankan($record->user, $record->rombelAktif?->kelas?->nama ?? 'Siswa');
+                                app(ResetPasswordAction::class)->jalankan($record->user, $record->rombelAktif?->kelas->nama ?? 'Siswa');
                                 Notification::make()->title('Password siswa direset. Cetak di menu Password Awal.')->success()->send();
                             }
                         }),
@@ -95,7 +95,7 @@ class SiswasTable
                         ->action(function (Siswa $record) {
                             $akun = $record->orangTua()->whereNotNull('user_id')->first()?->user;
                             if ($akun) {
-                                app(ResetPasswordAction::class)->jalankan($akun, $record->rombelAktif?->kelas?->nama ?? 'Orang Tua');
+                                app(ResetPasswordAction::class)->jalankan($akun, $record->rombelAktif?->kelas->nama ?? 'Orang Tua');
                                 Notification::make()->title('Password orang tua direset. Cetak di menu Password Awal.')->success()->send();
                             }
                         }),
