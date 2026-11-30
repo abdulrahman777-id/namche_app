@@ -55,7 +55,7 @@ class PengaturanFonnte extends Page implements HasSchemas
         [$min, $maks] = $pengaturan->jeda();
         [$mulai, $selesai] = $pengaturan->jamKirim();
 
-        $this->form->fill([
+        $this->getSchema('form')?->fill([
             'aktif' => $pengaturan->aktif(),
             'wajib_verifikasi' => $pengaturan->wajibVerifikasi(),
             'kode_negara' => $pengaturan->kodeNegara(),
@@ -97,7 +97,7 @@ class PengaturanFonnte extends Page implements HasSchemas
 
     public function simpan(Pengaturan $pengaturan): void
     {
-        $data = $this->form->getState();
+        $data = $this->getSchema('form')?->getState() ?? [];
 
         $pengaturan->simpan([
             'aktif' => (bool) $data['aktif'],
@@ -110,7 +110,7 @@ class PengaturanFonnte extends Page implements HasSchemas
             'maks_percobaan' => (int) $data['maks_percobaan'],
         ], $data['token'] ?? null, (bool) ($data['hapus_token'] ?? false));
 
-        $this->form->fill([...$data, 'token' => null, 'hapus_token' => false]);
+        $this->getSchema('form')?->fill([...$data, 'token' => null, 'hapus_token' => false]);
 
         Notification::make()->success()->title('Pengaturan disimpan')->send();
     }

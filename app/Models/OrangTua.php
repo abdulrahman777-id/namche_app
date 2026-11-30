@@ -7,7 +7,12 @@ use App\Services\Fonnte\NomorWa;
 use App\Services\Fonnte\PengaturanFonnte;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property Hubungan $hubungan
+ * @property Carbon|null $no_wa_terverifikasi_pada
+ */
 class OrangTua extends Model
 {
     protected $table = 'orang_tua';
