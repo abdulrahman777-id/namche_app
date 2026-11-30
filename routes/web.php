@@ -1,6 +1,8 @@
 <?php
 
 use App\Actions\Audit\CatatAudit;
+use App\Http\Controllers\CetakPasswordAwalController;
+use App\Http\Controllers\UnduhTemplateGuruController;
 use App\Livewire\Beranda;
 use App\Livewire\GantiPassword;
 use App\Livewire\Masuk;
@@ -29,5 +31,13 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('paksa.ganti.password')->group(function () {
         Route::get('/beranda', Beranda::class)->name('beranda');
+    });
+
+    Route::middleware(['paksa.ganti.password', 'can:kelola-akun'])->group(function () {
+        Route::get('/alat/cetak-password-awal', CetakPasswordAwalController::class)->name('password-awal.cetak');
+    });
+
+    Route::middleware(['paksa.ganti.password', 'can:kelola-data-induk'])->group(function () {
+        Route::get('/alat/template-guru', UnduhTemplateGuruController::class)->name('template-guru.unduh');
     });
 });
