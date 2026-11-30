@@ -48,7 +48,7 @@ class FormIzinPerJam extends Component
         /** @var User $user */
         $user = auth()->user();
 
-        return $user->siswa ?? abort(403);
+        return Siswa::query()->where('user_id', $user->id)->first() ?? abort(403);
     }
 
     public function kirim(AjukanIzinPerJam $aksi): mixed

@@ -41,7 +41,7 @@ class IzinSaya extends Component
             return $user->anak();
         }
 
-        $siswa = $user->siswa;
+        $siswa = Siswa::query()->where('user_id', $user->id)->first();
 
         return $siswa ? new Collection([$siswa]) : new Collection;
     }
