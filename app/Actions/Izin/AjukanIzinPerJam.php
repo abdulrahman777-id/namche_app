@@ -14,6 +14,7 @@ use App\Models\PengajuanIzinJam;
 use App\Models\SesiPembelajaran;
 use App\Models\Siswa;
 use App\Models\User;
+use App\Services\Fonnte\PemberitahuanWa;
 use App\Services\Izin\KelasSiswa;
 use Carbon\CarbonInterface;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -26,7 +27,7 @@ class AjukanIzinPerJam
 {
     public const MAKS_HARI_KE_DEPAN = 7;
 
-    public function __construct(private KelasSiswa $kelasSiswa, private CatatAudit $audit) {}
+    public function __construct(private KelasSiswa $kelasSiswa, private CatatAudit $audit, private PemberitahuanWa $wa) {}
 
     /**
      * @param  list<int>  $jadwalIds  jadwal_pelajaran yang dipilih (dari jadwal kelas siswa pada tanggal itu)
@@ -81,7 +82,7 @@ class AjukanIzinPerJam
             throw ValidationException::withMessages(['jadwal' => 'Salah satu jam sudah pernah diajukan.']);
         }
 
-        return DB::transaction(function () use ($pengguna, $siswa, $tanggal, $jadwal, $alasan) {
+        $izin = DB::transaction(function () use ($pengguna, $siswa, $tanggal, $jadwal, $alasan) {
             $izin = PengajuanIzin::query()->create([
                 'siswa_id' => $siswa->id,
                 'jenis' => JenisIzin::PerJam,
@@ -114,5 +115,9 @@ class AjukanIzinPerJam
 
             return $izin;
         });
+
+        $this->wa->izinBaru($izin);
+
+        return $izin;
     }
 }

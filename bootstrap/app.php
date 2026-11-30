@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\PaksaGantiPassword;
+use App\Http\Middleware\PaksaVerifikasiWa;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -15,6 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'paksa.ganti.password' => PaksaGantiPassword::class,
+            'paksa.verifikasi.wa' => PaksaVerifikasiWa::class,
         ]);
 
         $middleware->redirectGuestsTo(fn () => route('masuk'));

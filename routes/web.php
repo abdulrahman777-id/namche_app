@@ -17,6 +17,7 @@ use App\Livewire\Izin\IzinSaya;
 use App\Livewire\Izin\Persetujuan;
 use App\Livewire\Jurnal\DaftarJurnal;
 use App\Livewire\Masuk;
+use App\Livewire\VerifikasiWa;
 use App\Livewire\Wali\RekapKelas;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -41,7 +42,9 @@ Route::middleware('auth')->group(function () {
         return redirect()->route('masuk');
     })->name('keluar');
 
-    Route::middleware('paksa.ganti.password')->group(function () {
+    Route::middleware('paksa.ganti.password')->get('/verifikasi-wa', VerifikasiWa::class)->name('verifikasi.wa');
+
+    Route::middleware(['paksa.ganti.password', 'paksa.verifikasi.wa'])->group(function () {
         Route::get('/beranda', Beranda::class)->name('beranda');
 
         Route::get('/guru/sesi', SesiHariIni::class)->name('guru.sesi');

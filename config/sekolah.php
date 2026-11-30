@@ -13,4 +13,16 @@ return [
         // Izin susulan boleh diajukan hingga H+N (PRD FR-13: H+3). Dipakai di Fase 5.
         'batas_susulan_hari' => 3,
     ],
+    // Notifikasi WhatsApp lewat Fonnte (FR-15–17). Token tidak pernah ditaruh di sini: simpan lewat halaman pengaturan.
+    'wa' => [
+        'aktif' => true,
+        'kode_negara' => '62',
+        'jeda_min' => 5, // detik, acak antar pesan
+        'jeda_maks' => 15,
+        'jam_mulai' => '06:00',
+        'jam_selesai' => '20:00',
+        'maks_percobaan' => 3,
+        // Orang tua wajib memverifikasi nomor saat login pertama (hanya bila integrasi siap).
+        'wajib_verifikasi' => true,
+    ],
 ];

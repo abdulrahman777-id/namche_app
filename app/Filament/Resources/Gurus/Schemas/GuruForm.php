@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\Gurus\Schemas;
 
+use App\Services\Fonnte\NomorWa;
+use App\Services\Fonnte\PengaturanFonnte;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -23,6 +25,14 @@ class GuruForm
                             ->unique(ignoreRecord: true)
                             ->helperText('Wajib dan unik. Tulis sebagai teks.'),
                         TextInput::make('nip')->label('NIP')->maxLength(30)->helperText('Boleh kosong (guru honor).'),
+                        TextInput::make('no_wa')->label('Nomor WhatsApp')->tel()->maxLength(20)
+                            ->helperText('Dipakai untuk pemberitahuan pengajuan izin yang perlu disetujui. Boleh kosong.')
+                            ->rule(fn () => function (string $atribut, mixed $nilai, \Closure $gagal) {
+                                if (filled($nilai) && NomorWa::normalisasi((string) $nilai, app(PengaturanFonnte::class)->kodeNegara()) === null) {
+                                    $gagal('Nomor WhatsApp tidak valid. Contoh: 081234567890.');
+                                }
+                            })
+                            ->dehydrateStateUsing(fn ($state) => filled($state) ? (NomorWa::normalisasi((string) $state, app(PengaturanFonnte::class)->kodeNegara()) ?? $state) : null),
                         TextInput::make('nuptk')->label('NUPTK')->maxLength(30)->helperText('Boleh kosong.'),
                         Select::make('jk')->label('Jenis kelamin')->options(['L' => 'Laki-laki', 'P' => 'Perempuan']),
                         TextInput::make('tempat_lahir')->label('Tempat lahir')->maxLength(255),

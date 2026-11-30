@@ -8,6 +8,7 @@ use App\Models\Presensi;
 use App\Models\SesiPembelajaran;
 use App\Models\Siswa;
 use App\Models\User;
+use App\Services\Fonnte\PemberitahuanWa;
 use App\Services\Presensi\RosterSesi;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
@@ -17,7 +18,7 @@ use Illuminate\Validation\ValidationException;
 /** Koreksi presensi oleh wali kelas (FR-12): nilai lama, nilai baru, pelaku, dan alasan masuk audit log. */
 class KoreksiPresensi
 {
-    public function __construct(private RosterSesi $roster, private CatatAudit $audit) {}
+    public function __construct(private RosterSesi $roster, private CatatAudit $audit, private PemberitahuanWa $wa) {}
 
     /**
      * @return Presensi|null null bila tidak ada yang berubah
@@ -40,7 +41,7 @@ class KoreksiPresensi
 
         $keterangan = trim((string) $keterangan) === '' ? null : trim((string) $keterangan);
 
-        return DB::transaction(function () use ($sesi, $siswa, $baru, $alasan, $pelaku, $keterangan) {
+        $hasil = DB::transaction(function () use ($sesi, $siswa, $baru, $alasan, $pelaku, $keterangan) {
             $presensi = Presensi::query()->where('sesi_id', $sesi->id)->where('siswa_id', $siswa->id)->first();
             $lama = $presensi?->status;
 
@@ -68,5 +69,11 @@ class KoreksiPresensi
 
             return $presensi;
         });
+
+        if ($hasil !== null && $baru === StatusPresensi::Alpa) {
+            $this->wa->alpa($sesi, [$siswa->id]);
+        }
+
+        return $hasil;
     }
 }

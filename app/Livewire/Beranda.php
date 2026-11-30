@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Enums\Izin;
 use App\Enums\Peran;
 use App\Models\User;
+use App\Services\Fonnte\VerifikasiNomor;
 use App\Services\Izin\AntreanPersetujuan;
 use App\Services\PenugasanService;
 use Illuminate\Contracts\View\View;
@@ -16,7 +17,7 @@ use Livewire\Component;
 #[Title('Beranda')]
 class Beranda extends Component
 {
-    public function render(PenugasanService $penugasan, AntreanPersetujuan $antrean): View
+    public function render(PenugasanService $penugasan, AntreanPersetujuan $antrean, VerifikasiNomor $verifikasi): View
     {
         /** @var User $user */
         $user = auth()->user();
@@ -28,8 +29,10 @@ class Beranda extends Component
             'user' => $user,
             'peran' => $user->getRoleNames(),
             'jumlahPersetujuan' => $antrean->jumlah($user),
+            'nomorWaBelumVerifikasi' => $user->can(Izin::AjukanIzinHarian->value) && ! $verifikasi->terverifikasi($user),
             'menu' => [
                 'izin' => ($user->can(Izin::AjukanIzinHarian->value) && $user->anak()->isNotEmpty()) || ($user->can(Izin::AjukanIzinPerJam->value) && $user->siswa !== null),
+                'nomorWa' => $user->can(Izin::AjukanIzinHarian->value) && $user->anak()->isNotEmpty(),
                 'izinHarian' => $user->can(Izin::AjukanIzinHarian->value),
                 'persetujuan' => $guruId !== null || $user->hasAnyRole([Peran::WaliKelas->value, Peran::Waka->value]),
                 'sesi' => $guruId !== null && $user->can(Izin::IsiPresensiJurnal->value),

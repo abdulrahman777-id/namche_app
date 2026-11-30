@@ -7,6 +7,7 @@ use App\Models\JurnalMengajar;
 use App\Models\Presensi;
 use App\Models\SesiPembelajaran;
 use App\Models\User;
+use App\Services\Fonnte\PemberitahuanWa;
 use App\Services\Izin\IzinPresensiService;
 use App\Services\Presensi\JendelaPengisian;
 use App\Services\Presensi\RosterSesi;
@@ -22,7 +23,7 @@ use Illuminate\Validation\ValidationException;
  */
 class SimpanSesiGuru
 {
-    public function __construct(private RosterSesi $roster, private JendelaPengisian $jendela, private IzinPresensiService $izin) {}
+    public function __construct(private RosterSesi $roster, private JendelaPengisian $jendela, private IzinPresensiService $izin, private PemberitahuanWa $wa) {}
 
     /**
      * @param  array<int|string, array{status?: string, keterangan?: string|null}>  $presensi  siswa_id => data
@@ -48,7 +49,7 @@ class SimpanSesiGuru
         $siswaIds = $this->roster->siswa($sesi)->pluck('id')->map(fn ($i) => (int) $i)->all();
         $baris = $this->susunBaris($sesi, $pengguna, $presensi, $siswaIds, $this->izin->statusAwal($sesi, $siswaIds));
 
-        return DB::transaction(function () use ($sesi, $baris, $jurnal, $materi, $selesai) {
+        $sesi = DB::transaction(function () use ($sesi, $baris, $jurnal, $materi, $selesai) {
             if ($baris !== []) {
                 Presensi::query()->upsert($baris, ['sesi_id', 'siswa_id'], ['status', 'keterangan', 'dari_izin_id', 'diubah_oleh', 'updated_at']);
             }
@@ -70,6 +71,14 @@ class SimpanSesiGuru
 
             return $sesi->refresh();
         });
+
+        // Setelah commit; kegagalan notifikasi tidak membatalkan penyimpanan presensi.
+        $alpa = array_values(array_map(fn (array $b) => (int) $b['siswa_id'], array_filter($baris, fn (array $b) => $b['status'] === StatusPresensi::Alpa->value)));
+        if ($alpa !== []) {
+            $this->wa->alpa($sesi, $alpa);
+        }
+
+        return $sesi;
     }
 
     /**

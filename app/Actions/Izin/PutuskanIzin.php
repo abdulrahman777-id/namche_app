@@ -10,6 +10,7 @@ use App\Models\PengajuanIzin;
 use App\Models\PengajuanIzinJam;
 use App\Models\PersetujuanIzin;
 use App\Models\User;
+use App\Services\Fonnte\PemberitahuanWa;
 use App\Services\Izin\HitungStatusIzin;
 use App\Services\Izin\IzinPresensiService;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -27,6 +28,7 @@ class PutuskanIzin
         private HitungStatusIzin $hitung,
         private IzinPresensiService $presensi,
         private CatatAudit $audit,
+        private PemberitahuanWa $wa,
     ) {}
 
     /**
@@ -75,7 +77,7 @@ class PutuskanIzin
 
     private function simpan(User $pengguna, PengajuanIzin $izin, ?PengajuanIzinJam $jam, PeranPenyetuju $peran, bool $setuju, ?string $catatan): PengajuanIzin
     {
-        return DB::transaction(function () use ($pengguna, $izin, $jam, $peran, $setuju, $catatan) {
+        $hasil = DB::transaction(function () use ($pengguna, $izin, $jam, $peran, $setuju, $catatan) {
             // Kunci baris agar dua penyetuju yang bersamaan tidak menghasilkan keputusan ganda.
             $izin = PengajuanIzin::query()->lockForUpdate()->findOrFail($izin->id);
 
@@ -117,5 +119,10 @@ class PutuskanIzin
 
             return $izin;
         });
+
+        // Setelah commit: kegagalan notifikasi tidak boleh memengaruhi keputusan.
+        $this->wa->izinDiputuskan($hasil);
+
+        return $hasil;
     }
 }

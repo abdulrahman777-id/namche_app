@@ -9,7 +9,6 @@
         @if ($peran->isNotEmpty())
             <p class="mt-1 text-sm text-slate-600">{{ $peran->map(fn ($p) => \App\Enums\Peran::tryFrom($p)?->label() ?? $p)->join(', ') }}</p>
         @endif
-        <p class="mt-3 text-sm text-slate-500">Fitur izin dan notifikasi WhatsApp akan tersedia di fase berikutnya.</p>
     </div>
 
     @if ($menu['sesi'] || $menu['rekap'] || $menu['jurnal'] || $menu['izin'] || $menu['persetujuan'])
@@ -39,6 +38,12 @@
         @can(\App\Enums\Izin::AksesPanelAdmin->value)
             <a href="{{ url('/admin') }}" class="flex h-12 items-center justify-center rounded-lg bg-brand-700 text-base font-medium text-white hover:bg-brand-800">Buka panel admin</a>
         @endcan
+        @if ($menu['nomorWa'])
+            <a href="{{ route('verifikasi.wa') }}" class="flex h-12 items-center justify-center gap-2 rounded-lg bg-white text-base font-medium ring-1 ring-brand-200 hover:bg-brand-50">
+                Nomor WhatsApp
+                @if ($nomorWaBelumVerifikasi) <span class="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900">Belum diverifikasi</span> @endif
+            </a>
+        @endif
         <a href="{{ route('password.ganti') }}" class="flex h-12 items-center justify-center rounded-lg bg-white text-base font-medium ring-1 ring-brand-200 hover:bg-brand-50">Ganti password</a>
         <form method="POST" action="{{ route('keluar') }}">
             @csrf

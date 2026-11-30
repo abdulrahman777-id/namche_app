@@ -9,6 +9,7 @@ use App\Enums\StatusIzin;
 use App\Models\PengajuanIzin;
 use App\Models\Siswa;
 use App\Models\User;
+use App\Services\Fonnte\PemberitahuanWa;
 use App\Services\PengaturanSekolah;
 use Carbon\CarbonInterface;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -22,7 +23,7 @@ class AjukanIzinHarian
 
     public const MAKS_HARI_KE_DEPAN = 60;
 
-    public function __construct(private PengaturanSekolah $pengaturan, private CatatAudit $audit) {}
+    public function __construct(private PengaturanSekolah $pengaturan, private CatatAudit $audit, private PemberitahuanWa $wa) {}
 
     /**
      * @throws AuthorizationException
@@ -92,6 +93,8 @@ class AjukanIzinHarian
         ]);
 
         $this->audit->jalankan('izin.ajukan', $izin, null, ['jenis' => $jenis->value, 'tanggal' => $izin->tanggalTampil()], userId: $orangTua->id);
+
+        $this->wa->izinBaru($izin);
 
         return $izin;
     }
