@@ -23,6 +23,7 @@ class Semester extends Model
         ];
     }
 
+    /** @return BelongsTo<TahunAjaran, $this> */
     public function tahunAjaran(): BelongsTo
     {
         return $this->belongsTo(TahunAjaran::class, 'tahun_ajaran_id');

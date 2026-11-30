@@ -23,6 +23,7 @@ class TahunAjaran extends Model
         ];
     }
 
+    /** @return HasMany<Semester, $this> */
     public function semester(): HasMany
     {
         return $this->hasMany(Semester::class, 'tahun_ajaran_id');
