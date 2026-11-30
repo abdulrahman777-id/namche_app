@@ -155,6 +155,9 @@ Pantau uptime, ukuran antrean `jobs`/`failed_jobs`, dan status perangkat Fonnte 
 git pull && composer install --no-dev --optimize-autoloader
 npm ci && npm run build
 php artisan migrate --force
+php artisan db:seed --class=PeranDanIzinSeeder --force   # sinkronkan role/permission baru (idempotent)
 php artisan config:cache && php artisan route:cache && php artisan view:cache
 php artisan queue:restart
 ```
+
+> `PeranDanIzinSeeder` wajib dijalankan setiap rilis yang menambah permission (mis. `kelola-pengumuman` di Fase 7); tanpa itu pengguna yang berhak akan mendapat 403.
