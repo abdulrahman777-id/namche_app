@@ -6,6 +6,7 @@ use App\Actions\Izin\BatalkanIzin;
 use App\Enums\Izin;
 use App\Models\PengajuanIzin;
 use App\Models\Siswa;
+use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Layout;
@@ -33,6 +34,7 @@ class IzinSaya extends Component
     /** @return Collection<int, Siswa> */
     private function daftarSiswa(): Collection
     {
+        /** @var User $user */
         $user = auth()->user();
 
         if ($user->can(Izin::AjukanIzinHarian->value)) {

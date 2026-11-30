@@ -7,6 +7,8 @@ use App\Enums\Izin;
 use App\Models\JadwalPelajaran;
 use App\Models\JamPelajaran;
 use App\Models\PengajuanIzinJam;
+use App\Models\Siswa;
+use App\Models\User;
 use App\Services\Izin\KelasSiswa;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Carbon;
@@ -41,9 +43,17 @@ class FormIzinPerJam extends Component
         $this->resetErrorBag();
     }
 
+    private function siswaSaya(): Siswa
+    {
+        /** @var User $user */
+        $user = auth()->user();
+
+        return $user->siswa ?? abort(403);
+    }
+
     public function kirim(AjukanIzinPerJam $aksi): mixed
     {
-        $izin = $aksi->jalankan(auth()->user(), auth()->user()->siswa, $this->tanggal, array_map('intval', $this->jadwal), $this->alasan);
+        $izin = $aksi->jalankan(auth()->user(), $this->siswaSaya(), $this->tanggal, array_map('intval', $this->jadwal), $this->alasan);
 
         session()->flash('status', 'Pengajuan terkirim. Guru pengajar dan guru piket akan memeriksanya.');
 
@@ -59,7 +69,7 @@ class FormIzinPerJam extends Component
             return new Collection;
         }
 
-        $kelasId = $kelasSiswa->kelasAktifId(auth()->user()->siswa);
+        $kelasId = $kelasSiswa->kelasAktifId($this->siswaSaya());
         if ($kelasId === null) {
             return new Collection;
         }
@@ -80,7 +90,7 @@ class FormIzinPerJam extends Component
         $sudah = $pelajaran->isEmpty() ? collect() : PengajuanIzinJam::query()
             ->whereIn('jadwal_pelajaran_id', $pelajaran->pluck('id'))
             ->where('status', '!=', PengajuanIzinJam::DITOLAK)
-            ->whereHas('pengajuan', fn ($q) => $q->where('siswa_id', auth()->user()->siswa->id)
+            ->whereHas('pengajuan', fn ($q) => $q->where('siswa_id', $this->siswaSaya()->id)
                 ->whereDate('tanggal_mulai', $this->tanggal)->whereIn('status', ['diajukan', 'disetujui']))
             ->pluck('jadwal_pelajaran_id');
 

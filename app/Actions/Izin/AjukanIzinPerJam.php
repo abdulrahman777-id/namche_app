@@ -103,7 +103,7 @@ class AjukanIzinPerJam
                     'sesi_id' => $s?->id,
                     'jam_pelajaran_id' => $j->jam_pelajaran_id,
                     // Guru yang sebenarnya mengajar (bisa pengganti) bila sesi sudah terbentuk.
-                    'guru_pengajar_id' => $s?->guru_id_aktual ?? $j->guru_id,
+                    'guru_pengajar_id' => $s->guru_id_aktual ?? $j->guru_id,
                     'status' => PengajuanIzinJam::MENUNGGU,
                 ]);
             }
