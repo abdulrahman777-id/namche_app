@@ -12,7 +12,7 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 
 /** Orang tua mengisi dan memverifikasi nomor WhatsApp dengan kode dari Fonnte (FR-16). */
-#[Layout('layouts.sekolah')]
+#[Layout('layouts.aplikasi')]
 #[Title('Nomor WhatsApp')]
 class VerifikasiWa extends Component
 {

@@ -62,6 +62,7 @@ describe('klien Fonnte', function () {
 
         expect(app(KlienFonnte::class)->kirim('6281234567890', 'Halo')->jenis)->toBe($jenis);
     })->with([
+        'token salah (kata Fonnte sebenarnya)' => [['status' => false, 'reason' => 'invalid token'], 200, HasilKirim::TERTAHAN],
         'token salah' => [['status' => false, 'reason' => 'token invalid'], 200, HasilKirim::TERTAHAN],
         'kuota habis' => [['status' => false, 'reason' => 'insufficient quota'], 200, HasilKirim::TERTAHAN],
         'perangkat putus' => [['status' => false, 'reason' => 'device disconnected'], 200, HasilKirim::TERTAHAN],

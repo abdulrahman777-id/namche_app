@@ -89,8 +89,8 @@ class PengaturanFonnte extends Page implements HasSchemas
                 TextInput::make('jeda_min')->label('Jeda minimal antar pesan (detik)')->numeric()->integer()->minValue(0)->maxValue(120)->required(),
                 TextInput::make('jeda_maks')->label('Jeda maksimal antar pesan (detik)')->numeric()->integer()->minValue(0)->maxValue(300)->required()
                     ->gte('jeda_min'),
-                TimePicker::make('jam_mulai')->label('Jam kirim mulai')->seconds(false)->required(),
-                TimePicker::make('jam_selesai')->label('Jam kirim selesai')->seconds(false)->required()->after('jam_mulai'),
+                TimePicker::make('jam_mulai')->label('Jam kirim mulai')->seconds(false)->native(false)->format('H:i')->displayFormat('H:i')->required(),
+                TimePicker::make('jam_selesai')->label('Jam kirim selesai')->seconds(false)->native(false)->format('H:i')->displayFormat('H:i')->required()->after('jam_mulai'),
             ]),
         ]);
     }
