@@ -11,10 +11,13 @@
         @endif
     </div>
 
-    @if ($menu['sesi'] || $menu['rekap'] || $menu['jurnal'] || $menu['izin'] || $menu['persetujuan'] || $menu['presensiSaya'] || $menu['dashboard'])
+    @if ($menu['sesi'] || $menu['rekap'] || $menu['jurnal'] || $menu['izin'] || $menu['persetujuan'] || $menu['presensiSaya'] || $menu['dashboard'] || $menu['supervisi'])
         <nav aria-label="Menu utama" class="flex flex-col gap-2">
             @if ($menu['dashboard'])
                 <a href="{{ route('dashboard') }}" class="flex h-14 items-center justify-center rounded-lg bg-brand-700 text-base font-medium text-white hover:bg-brand-800">Dashboard kehadiran</a>
+            @endif
+            @if ($menu['supervisi'])
+                <a href="{{ route('supervisi') }}" class="flex h-14 items-center justify-center rounded-lg bg-brand-700 text-base font-medium text-white hover:bg-brand-800">Supervisi mengajar</a>
             @endif
             @if ($menu['presensiSaya'])
                 <a href="{{ route('presensi.saya') }}" class="flex h-14 items-center justify-center rounded-lg bg-brand-700 text-base font-medium text-white hover:bg-brand-800">Lihat presensi</a>

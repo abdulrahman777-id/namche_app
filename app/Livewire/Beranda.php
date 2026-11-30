@@ -37,6 +37,7 @@ class Beranda extends Component
                 'izin' => ($user->can(Izin::AjukanIzinHarian->value) && $user->anak()->isNotEmpty()) || ($user->can(Izin::AjukanIzinPerJam->value) && $user->siswa !== null),
                 'nomorWa' => $user->can(Izin::AjukanIzinHarian->value) && $user->anak()->isNotEmpty(),
                 'presensiSaya' => $user->can(Izin::LihatPresensiTerbatas->value) && ($user->siswa !== null || $user->anak()->isNotEmpty()),
+                'supervisi' => $user->hasAnyRole([Peran::SuperAdmin->value, Peran::KepalaSekolah->value]) || ($user->can(Izin::LihatJurnalSemua->value) && $penugasan->adalahWakaBidang($user, 'Kurikulum')) || $user->can(Izin::LihatPresensiSemua->value),
                 'dashboard' => $lingkup->untuk($user) !== null,
                 'izinHarian' => $user->can(Izin::AjukanIzinHarian->value),
                 'persetujuan' => $guruId !== null || $user->hasAnyRole([Peran::WaliKelas->value, Peran::Waka->value]),

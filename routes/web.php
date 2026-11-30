@@ -23,6 +23,7 @@ use App\Livewire\Masuk;
 use App\Livewire\Pengumuman\DaftarPengumuman;
 use App\Livewire\Pengumuman\KelolaPengumuman;
 use App\Livewire\PresensiSaya;
+use App\Livewire\Supervisi\KehadiranGuru;
 use App\Livewire\VerifikasiWa;
 use App\Livewire\Wali\RekapKelas;
 use App\Models\User;
@@ -67,6 +68,7 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/presensi', PresensiSaya::class)->name('presensi.saya');
 
+        Route::get('/supervisi', KehadiranGuru::class)->name('supervisi');
         Route::get('/dashboard', KehadiranSekolah::class)->name('dashboard');
         Route::get('/dashboard/ekspor', EksporDashboardController::class)->name('dashboard.ekspor');
         Route::get('/dashboard/cetak', CetakDashboardController::class)->name('dashboard.cetak');
