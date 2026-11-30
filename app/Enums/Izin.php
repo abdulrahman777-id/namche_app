@@ -29,5 +29,6 @@ enum Izin: string
     case PengaturanFonnte = 'pengaturan-fonnte';
     case DashboardSekolah = 'dashboard-sekolah';
     case LihatAuditLog = 'lihat-audit-log';
+    case TugaskanGuruPengganti = 'tugaskan-guru-pengganti'; // TU/SA; waka hanya bidang Kurikulum
     case AksesPanelAdmin = 'akses-panel-admin';
 }

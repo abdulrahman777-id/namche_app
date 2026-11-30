@@ -9,8 +9,22 @@
         @if ($peran->isNotEmpty())
             <p class="mt-1 text-sm text-slate-600">{{ $peran->map(fn ($p) => \App\Enums\Peran::tryFrom($p)?->label() ?? $p)->join(', ') }}</p>
         @endif
-        <p class="mt-3 text-sm text-slate-500">Fitur presensi, izin, dan notifikasi akan tersedia di fase berikutnya.</p>
+        <p class="mt-3 text-sm text-slate-500">Fitur izin dan notifikasi WhatsApp akan tersedia di fase berikutnya.</p>
     </div>
+
+    @if ($menu['sesi'] || $menu['rekap'] || $menu['jurnal'])
+        <nav aria-label="Menu utama" class="flex flex-col gap-2">
+            @if ($menu['sesi'])
+                <a href="{{ route('guru.sesi') }}" class="flex h-14 items-center justify-center rounded-lg bg-brand-700 text-base font-medium text-white hover:bg-brand-800">Sesi mengajar hari ini</a>
+            @endif
+            @if ($menu['rekap'])
+                <a href="{{ route('wali.rekap') }}" class="flex h-14 items-center justify-center rounded-lg bg-brand-700 text-base font-medium text-white hover:bg-brand-800">Rekap kelas dan koreksi presensi</a>
+            @endif
+            @if ($menu['jurnal'])
+                <a href="{{ route('jurnal') }}" class="flex h-14 items-center justify-center rounded-lg bg-white text-base font-medium text-brand-800 ring-1 ring-brand-300 hover:bg-brand-50">Jurnal mengajar</a>
+            @endif
+        </nav>
+    @endif
 
     <div class="flex flex-col gap-2">
         @can(\App\Enums\Izin::AksesPanelAdmin->value)

@@ -1,8 +1,7 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
+use App\Jobs\BentukSesiHarianJob;
+use Illuminate\Support\Facades\Schedule;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+// Pembentukan sesi harian (FR-09). Waktu mengikuti zona waktu aplikasi (Asia/Jakarta).
+Schedule::job(new BentukSesiHarianJob)->dailyAt('05:00')->name('bentuk-sesi-harian')->withoutOverlapping();

@@ -1,14 +1,21 @@
 <?php
 
+use App\Actions\Presensi\SimpanSesiGuru;
 use App\Enums\Izin;
 use App\Enums\Peran;
 use App\Models\BidangWaka;
+use App\Models\JadwalPelajaran;
+use App\Models\SesiPembelajaran;
 use App\Models\User;
 use Database\Seeders\PeranDanIzinSeeder;
 use Filament\Facades\Filament;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Schema;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
+
+require_once __DIR__.'/Presensi/DasarPresensi.php';
 
 beforeEach(function () {
     $this->seed(PeranDanIzinSeeder::class);
@@ -150,10 +157,37 @@ it('pergantian tahun ajaran tidak membutuhkan perubahan role', function () {
         ->and(Schema::hasColumn('penugasan_waka', 'tahun_ajaran_id'))->toBeTrue();
 });
 
-// Tes otorisasi berbasis data (Policy). Diisi saat model terkait ada.
+// Tes otorisasi berbasis data (Policy).
 it('orang tua tidak dapat membuka data anak orang lain')
-    ->todo(note: 'Fase 2: tabel siswa dan orang_tua; Policy data anak');
-it('guru tidak dapat mengisi sesi guru lain')
-    ->todo(note: 'Fase 4: tabel sesi_pembelajaran; Policy sesi');
-it('wali kelas hanya dapat mengoreksi presensi kelasnya')
-    ->todo(note: 'Fase 4: tabel presensi dan kelas; Policy koreksi');
+    ->todo(note: 'Fase 5: halaman PWA orang tua; Policy data anak');
+
+it('guru tidak dapat mengisi sesi guru lain', function () {
+    $d = siapkanPresensi();
+
+    expect($d['userBudi']->can('isi', $d['sesi']))->toBeTrue()
+        ->and($d['userDewi']->can('isi', $d['sesi']))->toBeFalse()
+        ->and($d['userSiti']->can('isi', $d['sesi']))->toBeFalse();
+
+    expect(fn () => app(SimpanSesiGuru::class)->jalankan($d['sesi'], $d['userDewi'], [], []))
+        ->toThrow(AuthorizationException::class);
+
+    Carbon::setTestNow();
+});
+
+it('wali kelas hanya dapat mengoreksi presensi kelasnya', function () {
+    $d = siapkanPresensi();
+    $jadwalLain = JadwalPelajaran::query()->create([
+        'kelas_id' => $d['k2']->id, 'mata_pelajaran_id' => $d['bio']->id, 'guru_id' => $d['dewi']->id,
+        'hari' => 1, 'jam_pelajaran_id' => $d['jam'][2]->id,
+    ]);
+    $sesiLain = SesiPembelajaran::query()->create([
+        'jadwal_pelajaran_id' => $jadwalLain->id, 'kelas_id' => $d['k2']->id, 'tanggal' => SENIN_UJI,
+        'guru_id_aktual' => $d['dewi']->id, 'status' => 'belum',
+    ]);
+
+    expect($d['userSiti']->can('koreksi', $d['sesi']))->toBeTrue()
+        ->and($d['userSiti']->can('koreksi', $sesiLain))->toBeFalse()
+        ->and($d['userBudi']->can('koreksi', $d['sesi']))->toBeFalse();
+
+    Carbon::setTestNow();
+});

@@ -7,7 +7,11 @@ use App\Http\Controllers\UnduhTemplateGuruController;
 use App\Http\Controllers\UnduhTemplateJadwalController;
 use App\Livewire\Beranda;
 use App\Livewire\GantiPassword;
+use App\Livewire\Guru\IsiSesi;
+use App\Livewire\Guru\SesiHariIni;
+use App\Livewire\Jurnal\DaftarJurnal;
 use App\Livewire\Masuk;
+use App\Livewire\Wali\RekapKelas;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -33,6 +37,11 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('paksa.ganti.password')->group(function () {
         Route::get('/beranda', Beranda::class)->name('beranda');
+
+        Route::get('/guru/sesi', SesiHariIni::class)->name('guru.sesi');
+        Route::get('/guru/sesi/{sesi}', IsiSesi::class)->name('guru.sesi.isi');
+        Route::get('/wali/rekap', RekapKelas::class)->name('wali.rekap');
+        Route::get('/jurnal', DaftarJurnal::class)->name('jurnal');
     });
 
     Route::middleware(['paksa.ganti.password', 'can:kelola-akun'])->group(function () {

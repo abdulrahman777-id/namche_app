@@ -12,6 +12,22 @@ class JadwalPelajaran extends Model
 
     protected $guarded = [];
 
+    protected static function booted(): void
+    {
+        // Mengganti guru pada jadwal juga mengganti guru aktual pada sesi mendatang yang belum diisi
+        // dan belum diganti secara khusus; sesi yang sudah berjalan tetap memakai guru yang mengajar.
+        static::updated(function (self $jadwal) {
+            if ($jadwal->wasChanged('guru_id')) {
+                SesiPembelajaran::query()
+                    ->where('jadwal_pelajaran_id', $jadwal->id)
+                    ->whereDate('tanggal', '>=', now()->toDateString())
+                    ->where('status', SesiPembelajaran::BELUM)
+                    ->where('guru_id_aktual', $jadwal->getOriginal('guru_id'))
+                    ->update(['guru_id_aktual' => $jadwal->guru_id]);
+            }
+        });
+    }
+
     protected function casts(): array
     {
         return ['hari' => 'integer'];
