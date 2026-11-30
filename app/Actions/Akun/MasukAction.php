@@ -16,6 +16,11 @@ class MasukAction
 
     public const DETIK_KUNCI = 900; // 15 menit
 
+    /** Batas kegagalan per IP (semua akun) dalam 15 menit; longgar karena wifi sekolah memakai satu IP bersama. */
+    public const MAKS_GAGAL_PER_IP = 300;
+
+    private static ?string $hashPalsu = null;
+
     public function __construct(private CatatAudit $audit) {}
 
     /**
@@ -28,8 +33,9 @@ class MasukAction
         $identitas = trim($identitas);
         $kunci = $this->kunci($identitas, $ip);
 
-        if (RateLimiter::tooManyAttempts($kunci, self::MAKS_PERCOBAAN)) {
-            $menit = (int) ceil(RateLimiter::availableIn($kunci) / 60);
+        $kunciIp = 'masuk-ip|'.$ip;
+        if (RateLimiter::tooManyAttempts($kunci, self::MAKS_PERCOBAAN) || RateLimiter::tooManyAttempts($kunciIp, self::MAKS_GAGAL_PER_IP)) {
+            $menit = max(1, (int) ceil(max(RateLimiter::availableIn($kunci), RateLimiter::availableIn($kunciIp)) / 60));
 
             throw ValidationException::withMessages([
                 'identitas' => "Terlalu banyak percobaan masuk. Coba lagi dalam {$menit} menit.",
@@ -38,8 +44,17 @@ class MasukAction
 
         $user = $this->cariUser($identitas);
 
-        if (! $user || ! Hash::check($password, $user->password)) {
+        // Akun tidak ada tetap memeriksa hash palsu agar waktu respons tidak membocorkan keberadaan username.
+        if ($user === null) {
+            Hash::check($password, self::hashPalsu());
+            $cocok = false;
+        } else {
+            $cocok = Hash::check($password, $user->password);
+        }
+
+        if ($user === null || ! $cocok) {
             RateLimiter::hit($kunci, self::DETIK_KUNCI);
+            RateLimiter::hit($kunciIp, self::DETIK_KUNCI);
 
             throw ValidationException::withMessages([
                 'identitas' => 'Username atau password tidak sesuai.',
@@ -53,6 +68,11 @@ class MasukAction
         $this->audit->jalankan('login', $user, userId: $user->id);
 
         return $user;
+    }
+
+    private static function hashPalsu(): string
+    {
+        return self::$hashPalsu ??= Hash::make(Str::random(32));
     }
 
     private function cariUser(string $identitas): ?User

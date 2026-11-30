@@ -9,6 +9,7 @@ use App\Models\Siswa;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
@@ -27,6 +28,7 @@ class FormIzinHarian extends Component
     /** Aturan lampiran: foto/PDF, tipe diperiksa dari ISI berkas, maksimal 3 MB. */
     public const ATURAN_LAMPIRAN = ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:3072'];
 
+    #[Locked]
     public ?int $siswaId = null;
 
     public string $jenis = 'sakit';

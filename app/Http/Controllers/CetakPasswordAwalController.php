@@ -15,6 +15,9 @@ class CetakPasswordAwalController
 {
     public function __invoke(Request $request, CatatAudit $audit): Response
     {
+        // Halaman ini menghapus catatan setelah dibuka: tolak pemanggilan lintas-situs (mis. tautan/gambar dari situs lain).
+        abort_if($request->headers->get('Sec-Fetch-Site') === 'cross-site', 403);
+
         $kueri = PasswordAwal::query()->with('user')->orderBy('kelompok')->orderBy('id');
         if ($request->filled('kelompok')) {
             $kueri->where('kelompok', $request->string('kelompok')->toString());

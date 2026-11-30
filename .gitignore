@@ -34,3 +34,13 @@ Thumbs.db
 *.xls
 /data/
 /storage/app/private/
+
+# Data pribadi tidak boleh masuk Git (PRD: privasi). Berkas contoh dibuat dari kode, bukan disimpan.
+*.xlsx
+*.xls
+*.sqlite
+*.sqlite3
+/storage/app/private/
+.env.*
+!.env.example
+!.env.production.example

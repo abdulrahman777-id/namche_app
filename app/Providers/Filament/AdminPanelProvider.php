@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Enums\Izin;
+use App\Http\Middleware\HeaderKeamanan;
 use App\Http\Middleware\PaksaGantiPassword;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -73,6 +74,7 @@ class AdminPanelProvider extends PanelProvider
                 SubstituteBindings::class,
                 DisableBladeIconComponents::class,
                 DispatchServingFilamentEvent::class,
+                HeaderKeamanan::class,
             ])
             ->authMiddleware([
                 Authenticate::class,

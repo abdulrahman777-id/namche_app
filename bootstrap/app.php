@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\HeaderKeamanan;
 use App\Http\Middleware\PaksaGantiPassword;
 use App\Http\Middleware\PaksaVerifikasiWa;
 use Illuminate\Foundation\Application;
@@ -18,6 +19,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'paksa.ganti.password' => PaksaGantiPassword::class,
             'paksa.verifikasi.wa' => PaksaVerifikasiWa::class,
         ]);
+
+        $middleware->web(append: [HeaderKeamanan::class]);
 
         $middleware->redirectGuestsTo(fn () => route('masuk'));
         $middleware->redirectUsersTo(fn () => route('beranda'));

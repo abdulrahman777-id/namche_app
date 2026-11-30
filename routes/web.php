@@ -75,8 +75,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/bk/siswa/{siswa}', CatatanSiswa::class)->name('bk.siswa')->whereNumber('siswa');
         Route::get('/supervisi', KehadiranGuru::class)->name('supervisi');
         Route::get('/dashboard', KehadiranSekolah::class)->name('dashboard');
-        Route::get('/dashboard/ekspor', EksporDashboardController::class)->name('dashboard.ekspor');
-        Route::get('/dashboard/cetak', CetakDashboardController::class)->name('dashboard.cetak');
+        Route::get('/dashboard/ekspor', EksporDashboardController::class)->name('dashboard.ekspor')->middleware('throttle:10,1');
+        Route::get('/dashboard/cetak', CetakDashboardController::class)->name('dashboard.cetak')->middleware('throttle:10,1');
         Route::get('/pengumuman', DaftarPengumuman::class)->name('pengumuman');
         Route::get('/pengumuman/kelola', KelolaPengumuman::class)->name('pengumuman.kelola');
     });
