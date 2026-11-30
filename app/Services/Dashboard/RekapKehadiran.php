@@ -19,7 +19,7 @@ class RekapKehadiran
 {
     /**
      * @param  list<int>  $kelasIds
-     * @return Collection<int, array>
+     * @return Collection<int, array<string, mixed>>
      */
     public function perKelas(Carbon $dari, Carbon $sampai, array $kelasIds): Collection
     {
@@ -35,29 +35,36 @@ class RekapKehadiran
             $perKelas[(int) $h->kelas_id][(string) $h->status] = (int) $h->jumlah;
         }
 
-        return Kelas::query()->whereIn('id', $kelasIds)->orderBy('tingkat')->orderBy('nama')->get()
-            ->map(fn (Kelas $k) => ['kelas_id' => $k->id, 'kelas' => $k->nama, 'tingkat' => (int) $k->tingkat] + $this->baris($perKelas[$k->id] ?? []))
-            ->values();
+        /** @var list<array<string, mixed>> $hasil */
+        $hasil = [];
+        foreach (Kelas::query()->whereIn('id', $kelasIds)->orderBy('tingkat')->orderBy('nama')->get() as $k) {
+            $hasil[] = ['kelas_id' => $k->id, 'kelas' => $k->nama, 'tingkat' => (int) $k->tingkat] + $this->baris($perKelas[$k->id] ?? []);
+        }
+
+        return new Collection($hasil);
     }
 
     /**
-     * @param  Collection<int, array>  $perKelas
-     * @return Collection<int, array>
+     * @param  Collection<int, array<string, mixed>>  $perKelas
+     * @return Collection<int, array<string, mixed>>
      */
     public function perAngkatan(Collection $perKelas): Collection
     {
-        return $perKelas->groupBy('tingkat')->map(function (Collection $kelas, $tingkat) {
+        /** @var list<array<string, mixed>> $hasil */
+        $hasil = [];
+        foreach ($perKelas->groupBy('tingkat')->sortKeys() as $tingkat => $kelas) {
             $jumlah = [];
             foreach (StatusPresensi::cases() as $s) {
                 $jumlah[$s->value] = (int) $kelas->sum($s->value);
             }
+            $hasil[] = ['tingkat' => (int) $tingkat] + $this->baris($jumlah);
+        }
 
-            return ['tingkat' => (int) $tingkat] + $this->baris($jumlah);
-        })->sortKeys()->values();
+        return new Collection($hasil);
     }
 
     /**
-     * @param  Collection<int, array>  $perKelas
+     * @param  Collection<int, array<string, mixed>>  $perKelas
      * @return array<string, mixed>
      */
     public function total(Collection $perKelas): array
