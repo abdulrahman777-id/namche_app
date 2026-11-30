@@ -78,7 +78,7 @@
     <section aria-labelledby="kelas-h" class="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-brand-100">
         <h2 id="kelas-h" class="text-base font-semibold">Per kelas</h2>
         <div class="mt-2 overflow-x-auto">
-            <table class="w-full min-w-[32rem] text-left text-sm">
+            <table class="w-full text-left text-sm">
                 <thead class="text-xs text-slate-600"><tr><th class="py-1 pr-2 font-medium">Kelas</th><th class="px-1 text-right font-medium">Hadir</th><th class="px-1 text-right font-medium">Sakit/Izin</th><th class="px-1 text-right font-medium">Alpa</th><th class="pl-2 text-right font-medium">% hadir</th></tr></thead>
                 <tbody class="divide-y divide-brand-50">
                 @forelse ($data['perKelas'] as $k)
