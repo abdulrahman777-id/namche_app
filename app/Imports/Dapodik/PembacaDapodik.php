@@ -124,6 +124,7 @@ class PembacaDapodik
             // File siswa juga memiliki kolom Nama dan NIK; kolom khas PTK membedakannya dari file guru.
             JenisImpor::Guru => in_array('nama', $nama, true) && in_array('nik', $nama, true)
                 && array_intersect(['nip', 'nuptk', 'jenis ptk', 'status kepegawaian'], $nama) !== [],
+            JenisImpor::Jadwal => false, // jadwal CSV dibaca oleh PembacaCsv
             JenisImpor::Siswa => in_array('nama', $nama, true) && in_array('nisn', $nama, true),
         };
     }
