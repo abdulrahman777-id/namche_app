@@ -48,7 +48,8 @@ Route::middleware('auth')->group(function () {
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('masuk');
+        // Hapus salinan offline (Cache Storage) milik pengguna ini dari perangkat.
+        return redirect()->route('masuk')->header('Clear-Site-Data', '"cache"');
     })->name('keluar');
 
     Route::middleware('paksa.ganti.password')->get('/verifikasi-wa', VerifikasiWa::class)->name('verifikasi.wa');

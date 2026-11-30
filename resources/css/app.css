@@ -3,6 +3,13 @@
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
+/* Saat offline, kontrol yang menyimpan data tampak nonaktif (dicegah di resources/js/app.js). */
+html.offline button[type='submit'],
+html.offline [wire\:click] {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
 @theme {
     /* Palet dari logo sekolah. 400 = warna toska logo; 600+ memenuhi kontras teks putih (AA). */
     --color-brand-50: #ecfafd;

@@ -17,18 +17,14 @@
     @livewireStyles
 </head>
 <body class="min-h-dvh bg-brand-50 text-slate-900 antialiased">
+    <div id="banner-offline" hidden role="status" aria-live="polite" class="sticky top-0 z-20 bg-amber-100 px-4 py-2 text-center text-sm text-amber-950">
+        Anda sedang offline. Yang tampil adalah salinan terakhir (hanya baca); menyimpan atau mengirim memerlukan koneksi.
+    </div>
     <div class="h-1.5 bg-gradient-to-r from-brand-700 via-brand-400 to-emas" aria-hidden="true"></div>
     <main class="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center px-4 py-8">
         {{ $slot }}
     </main>
 
     @livewireScripts
-    <script>
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('/sw.js').catch(() => {});
-            });
-        }
-    </script>
 </body>
 </html>
