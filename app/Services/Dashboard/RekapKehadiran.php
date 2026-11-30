@@ -19,7 +19,7 @@ class RekapKehadiran
 {
     /**
      * @param  list<int>  $kelasIds
-     * @return Collection<int, array{kelas_id: int, kelas: string, tingkat: int, hadir: int, terlambat: int, sakit: int, izin: int, izin_tidak_ikut: int, alpa: int, total: int, persen: ?float}>
+     * @return Collection<int, array<string, mixed>>
      */
     public function perKelas(Carbon $dari, Carbon $sampai, array $kelasIds): Collection
     {
@@ -41,8 +41,8 @@ class RekapKehadiran
     }
 
     /**
-     * @param  Collection<int, array{kelas_id: int, kelas: string, tingkat: int, hadir: int, terlambat: int, sakit: int, izin: int, izin_tidak_ikut: int, alpa: int, total: int, persen: ?float}>  $perKelas
-     * @return Collection<int, array{tingkat: int, hadir: int, terlambat: int, sakit: int, izin: int, izin_tidak_ikut: int, alpa: int, total: int, persen: ?float}>
+     * @param  Collection<int, array<string, mixed>>  $perKelas
+     * @return Collection<int, array<string, mixed>>
      */
     public function perAngkatan(Collection $perKelas): Collection
     {
@@ -57,7 +57,7 @@ class RekapKehadiran
     }
 
     /**
-     * @param  Collection<int, array{kelas_id: int, kelas: string, tingkat: int, hadir: int, terlambat: int, sakit: int, izin: int, izin_tidak_ikut: int, alpa: int, total: int, persen: ?float}>  $perKelas
+     * @param  Collection<int, array<string, mixed>>  $perKelas
      * @return array{hadir: int, terlambat: int, sakit: int, izin: int, izin_tidak_ikut: int, alpa: int, total: int, persen: ?float}
      */
     public function total(Collection $perKelas): array

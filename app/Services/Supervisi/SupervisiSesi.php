@@ -3,8 +3,8 @@
 namespace App\Services\Supervisi;
 
 use App\Models\SesiPembelajaran;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 

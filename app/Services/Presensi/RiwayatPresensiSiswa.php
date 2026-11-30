@@ -31,17 +31,18 @@ class RiwayatPresensiSiswa
             ->get(['s.tanggal', 'jp.urutan as jam', 'm.nama as mapel', 'p.status', 'p.keterangan']);
 
         $ringkasan = array_fill_keys(array_map(fn (StatusPresensi $s) => $s->value, StatusPresensi::cases()), 0);
-        $hari = new Collection;
+        $perHari = [];
 
         foreach ($baris as $b) {
             $status = StatusPresensi::from($b->status);
             $ringkasan[$status->value]++;
             $kunci = substr((string) $b->tanggal, 0, 10);
-            $hari[$kunci] = ($hari[$kunci] ?? new Collection)->push([
+            $perHari[$kunci][] = [
                 'jam' => (int) $b->jam, 'mapel' => (string) $b->mapel, 'status' => $status, 'keterangan' => $b->keterangan,
-            ]);
+            ];
         }
 
+        $hari = (new Collection($perHari))->map(fn (array $jam) => new Collection($jam));
         $total = array_sum($ringkasan);
 
         return [
