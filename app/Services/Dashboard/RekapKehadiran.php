@@ -58,7 +58,7 @@ class RekapKehadiran
 
     /**
      * @param  Collection<int, array<string, mixed>>  $perKelas
-     * @return array{hadir: int, terlambat: int, sakit: int, izin: int, izin_tidak_ikut: int, alpa: int, total: int, persen: ?float}
+     * @return array<string, mixed>
      */
     public function total(Collection $perKelas): array
     {
@@ -148,7 +148,7 @@ class RekapKehadiran
 
     /**
      * @param  array<string, int>  $jumlah  status => jumlah
-     * @return array{hadir: int, terlambat: int, sakit: int, izin: int, izin_tidak_ikut: int, alpa: int, total: int, persen: ?float}
+     * @return array<string, mixed> hadir, terlambat, sakit, izin, izin_tidak_ikut, alpa (int), total (int), persen (?float)
      */
     private function baris(array $jumlah): array
     {

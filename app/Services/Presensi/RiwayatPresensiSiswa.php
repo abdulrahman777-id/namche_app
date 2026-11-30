@@ -38,7 +38,7 @@ class RiwayatPresensiSiswa
             $ringkasan[$status->value]++;
             $kunci = substr((string) $b->tanggal, 0, 10);
             $perHari[$kunci][] = [
-                'jam' => (int) $b->jam, 'mapel' => (string) $b->mapel, 'status' => $status, 'keterangan' => $b->keterangan,
+                'jam' => (int) $b->jam, 'mapel' => (string) $b->mapel, 'status' => $status, 'keterangan' => $b->keterangan === null ? null : (string) $b->keterangan,
             ];
         }
 
