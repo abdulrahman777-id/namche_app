@@ -5,6 +5,7 @@ namespace App\Actions\Sesi;
 use App\Actions\Audit\CatatAudit;
 use App\Exceptions\BentrokJadwal;
 use App\Models\Guru;
+use App\Models\PengajuanIzinJam;
 use App\Models\SesiPembelajaran;
 use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -45,6 +46,14 @@ class TugaskanGuruPengganti
             'guru_id_aktual' => $pengganti->id,
             'diganti_oleh' => $pengganti->id === $sesi->jadwal->guru_id ? null : $oleh->id,
         ]);
+
+        // Izin per jam yang masih menunggu untuk sesi ini kini diputuskan oleh guru yang mengajar.
+        PengajuanIzinJam::query()
+            ->where('status', PengajuanIzinJam::MENUNGGU)
+            ->where(fn ($q) => $q->where('sesi_id', $sesi->id)->orWhere(fn ($w) => $w
+                ->where('jadwal_pelajaran_id', $sesi->jadwal_pelajaran_id)
+                ->whereHas('pengajuan', fn ($p) => $p->whereDate('tanggal_mulai', $sesi->tanggal->toDateString()))))
+            ->update(['guru_pengajar_id' => $pengganti->id]);
 
         $this->audit->jalankan('sesi.guru_pengganti', $sesi, ['guru_id_aktual' => $lama], ['guru_id_aktual' => $pengganti->id], userId: $oleh->id);
 

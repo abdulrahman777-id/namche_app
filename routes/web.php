@@ -2,6 +2,7 @@
 
 use App\Actions\Audit\CatatAudit;
 use App\Http\Controllers\CetakPasswordAwalController;
+use App\Http\Controllers\LampiranIzinController;
 use App\Http\Controllers\UnduhMasalahImporController;
 use App\Http\Controllers\UnduhTemplateGuruController;
 use App\Http\Controllers\UnduhTemplateJadwalController;
@@ -9,6 +10,11 @@ use App\Livewire\Beranda;
 use App\Livewire\GantiPassword;
 use App\Livewire\Guru\IsiSesi;
 use App\Livewire\Guru\SesiHariIni;
+use App\Livewire\Izin\DetailIzin;
+use App\Livewire\Izin\FormIzinHarian;
+use App\Livewire\Izin\FormIzinPerJam;
+use App\Livewire\Izin\IzinSaya;
+use App\Livewire\Izin\Persetujuan;
 use App\Livewire\Jurnal\DaftarJurnal;
 use App\Livewire\Masuk;
 use App\Livewire\Wali\RekapKelas;
@@ -42,6 +48,13 @@ Route::middleware('auth')->group(function () {
         Route::get('/guru/sesi/{sesi}', IsiSesi::class)->name('guru.sesi.isi');
         Route::get('/wali/rekap', RekapKelas::class)->name('wali.rekap');
         Route::get('/jurnal', DaftarJurnal::class)->name('jurnal');
+
+        Route::get('/izin', IzinSaya::class)->name('izin');
+        Route::get('/izin/harian/baru', FormIzinHarian::class)->name('izin.harian.baru');
+        Route::get('/izin/jam/baru', FormIzinPerJam::class)->name('izin.jam.baru');
+        Route::get('/izin/{izin}', DetailIzin::class)->name('izin.detail')->whereNumber('izin');
+        Route::get('/izin/{izin}/lampiran', LampiranIzinController::class)->name('izin.lampiran')->whereNumber('izin');
+        Route::get('/persetujuan', Persetujuan::class)->name('persetujuan');
     });
 
     Route::middleware(['paksa.ganti.password', 'can:kelola-akun'])->group(function () {

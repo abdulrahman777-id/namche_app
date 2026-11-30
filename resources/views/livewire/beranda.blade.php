@@ -12,8 +12,17 @@
         <p class="mt-3 text-sm text-slate-500">Fitur izin dan notifikasi WhatsApp akan tersedia di fase berikutnya.</p>
     </div>
 
-    @if ($menu['sesi'] || $menu['rekap'] || $menu['jurnal'])
+    @if ($menu['sesi'] || $menu['rekap'] || $menu['jurnal'] || $menu['izin'] || $menu['persetujuan'])
         <nav aria-label="Menu utama" class="flex flex-col gap-2">
+            @if ($menu['izin'])
+                <a href="{{ route('izin') }}" class="flex h-14 items-center justify-center rounded-lg bg-brand-700 text-base font-medium text-white hover:bg-brand-800">{{ $menu['izinHarian'] ? 'Izin anak' : 'Izin tidak mengikuti pelajaran' }}</a>
+            @endif
+            @if ($menu['persetujuan'])
+                <a href="{{ route('persetujuan') }}" class="flex h-14 items-center justify-center gap-2 rounded-lg bg-brand-700 text-base font-medium text-white hover:bg-brand-800">
+                    Persetujuan izin
+                    @if ($jumlahPersetujuan > 0) <span class="rounded-full bg-white px-2 py-0.5 text-sm font-semibold text-brand-800" aria-label="{{ $jumlahPersetujuan }} menunggu">{{ $jumlahPersetujuan }}</span> @endif
+                </a>
+            @endif
             @if ($menu['sesi'])
                 <a href="{{ route('guru.sesi') }}" class="flex h-14 items-center justify-center rounded-lg bg-brand-700 text-base font-medium text-white hover:bg-brand-800">Sesi mengajar hari ini</a>
             @endif

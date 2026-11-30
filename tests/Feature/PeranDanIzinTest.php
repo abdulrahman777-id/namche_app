@@ -5,6 +5,7 @@ use App\Enums\Izin;
 use App\Enums\Peran;
 use App\Models\BidangWaka;
 use App\Models\JadwalPelajaran;
+use App\Models\PengajuanIzin;
 use App\Models\SesiPembelajaran;
 use App\Models\User;
 use Database\Seeders\PeranDanIzinSeeder;
@@ -16,6 +17,7 @@ use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
 require_once __DIR__.'/Presensi/DasarPresensi.php';
+require_once __DIR__.'/Izin/DasarIzin.php';
 
 beforeEach(function () {
     $this->seed(PeranDanIzinSeeder::class);
@@ -158,8 +160,17 @@ it('pergantian tahun ajaran tidak membutuhkan perubahan role', function () {
 });
 
 // Tes otorisasi berbasis data (Policy).
-it('orang tua tidak dapat membuka data anak orang lain')
-    ->todo(note: 'Fase 5: halaman PWA orang tua; Policy data anak');
+it('orang tua tidak dapat membuka data anak orang lain', function () {
+    $d = siapkanIzin();
+    $lain = $d['userOrtuBudi'];
+    $izin = PengajuanIzin::create([
+        'siswa_id' => $d['siswa']['Ani']->id, 'jenis' => 'sakit', 'tanggal_mulai' => today(), 'tanggal_selesai' => today(),
+        'alasan' => 'Demam', 'status' => 'diajukan', 'diajukan_oleh' => $d['userOrtuAni']->id,
+    ]);
+
+    expect($d['userOrtuAni']->can('lihat', $izin))->toBeTrue()
+        ->and($lain->can('lihat', $izin))->toBeFalse();
+});
 
 it('guru tidak dapat mengisi sesi guru lain', function () {
     $d = siapkanPresensi();

@@ -6,6 +6,7 @@ use App\Actions\Presensi\SimpanSesiGuru;
 use App\Enums\StatusPresensi;
 use App\Models\Presensi;
 use App\Models\SesiPembelajaran;
+use App\Services\Izin\IzinPresensiService;
 use App\Services\Presensi\JendelaPengisian;
 use App\Services\Presensi\RosterSesi;
 use Illuminate\Contracts\View\View;
@@ -40,17 +41,30 @@ class IsiSesi extends Component
 
     public string $catatan = '';
 
+    /** @var array<int|string, string> siswa_id => label izin (siswa yang terisi otomatis dari izin disetujui) */
+    public array $dariIzin = [];
+
     public ?string $pesan = null;
 
-    public function mount(SesiPembelajaran $sesi, RosterSesi $roster): void
+    public function mount(SesiPembelajaran $sesi, RosterSesi $roster, IzinPresensiService $izin): void
     {
         $this->authorize('lihat', $sesi);
         $this->sesiId = $sesi->id;
 
         $ada = Presensi::query()->where('sesi_id', $sesi->id)->get()->keyBy('siswa_id');
-        foreach ($roster->siswa($sesi) as $siswa) {
-            $this->status[$siswa->id] = ($ada[$siswa->id]->status ?? StatusPresensi::Hadir)->value;
+        $daftar = $roster->siswa($sesi);
+        $dariIzin = $izin->statusAwal($sesi, $daftar->pluck('id')->map(fn ($i) => (int) $i)->all());
+
+        foreach ($daftar as $siswa) {
+            // Siswa berizin yang belum punya presensi sudah terisi otomatis dari izin yang disetujui.
+            $awal = $ada->has($siswa->id) ? $ada[$siswa->id]->status : ($dariIzin[$siswa->id]['status'] ?? StatusPresensi::Hadir);
+            $this->status[$siswa->id] = $awal->value;
             $this->keterangan[$siswa->id] = (string) ($ada[$siswa->id]->keterangan ?? '');
+
+            $izinId = $ada->has($siswa->id) ? $ada[$siswa->id]->dari_izin_id : ($dariIzin[$siswa->id]['izin_id'] ?? null);
+            if ($izinId !== null) {
+                $this->dariIzin[$siswa->id] = 'Izin disetujui';
+            }
         }
 
         $jurnal = $sesi->jurnal;
@@ -63,6 +77,9 @@ class IsiSesi extends Component
     public function semuaHadir(): void
     {
         foreach (array_keys($this->status) as $id) {
+            if (isset($this->dariIzin[$id])) {
+                continue; // siswa berizin tetap berstatus izin
+            }
             $this->status[$id] = StatusPresensi::Hadir->value;
             $this->keterangan[$id] = '';
         }

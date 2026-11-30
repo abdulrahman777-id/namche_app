@@ -7,6 +7,7 @@ use App\Models\JurnalMengajar;
 use App\Models\Presensi;
 use App\Models\SesiPembelajaran;
 use App\Models\User;
+use App\Services\Izin\IzinPresensiService;
 use App\Services\Presensi\JendelaPengisian;
 use App\Services\Presensi\RosterSesi;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -21,7 +22,7 @@ use Illuminate\Validation\ValidationException;
  */
 class SimpanSesiGuru
 {
-    public function __construct(private RosterSesi $roster, private JendelaPengisian $jendela) {}
+    public function __construct(private RosterSesi $roster, private JendelaPengisian $jendela, private IzinPresensiService $izin) {}
 
     /**
      * @param  array<int|string, array{status?: string, keterangan?: string|null}>  $presensi  siswa_id => data
@@ -45,11 +46,11 @@ class SimpanSesiGuru
         }
 
         $siswaIds = $this->roster->siswa($sesi)->pluck('id')->map(fn ($i) => (int) $i)->all();
-        $baris = $this->susunBaris($sesi, $pengguna, $presensi, $siswaIds);
+        $baris = $this->susunBaris($sesi, $pengguna, $presensi, $siswaIds, $this->izin->statusAwal($sesi, $siswaIds));
 
         return DB::transaction(function () use ($sesi, $baris, $jurnal, $materi, $selesai) {
             if ($baris !== []) {
-                Presensi::query()->upsert($baris, ['sesi_id', 'siswa_id'], ['status', 'keterangan', 'diubah_oleh', 'updated_at']);
+                Presensi::query()->upsert($baris, ['sesi_id', 'siswa_id'], ['status', 'keterangan', 'dari_izin_id', 'diubah_oleh', 'updated_at']);
             }
 
             JurnalMengajar::query()->updateOrCreate(['sesi_id' => $sesi->id], [
@@ -74,9 +75,10 @@ class SimpanSesiGuru
     /**
      * @param  array<int|string, array{status?: string, keterangan?: string|null}>  $presensi
      * @param  list<int>  $siswaIds
+     * @param  array<int, array{status: StatusPresensi, izin_id: int}>  $izin  status awal dari izin yang disetujui
      * @return list<array<string, mixed>>
      */
-    private function susunBaris(SesiPembelajaran $sesi, User $pengguna, array $presensi, array $siswaIds): array
+    private function susunBaris(SesiPembelajaran $sesi, User $pengguna, array $presensi, array $siswaIds, array $izin): array
     {
         $sekarang = now();
         $ada = Presensi::query()->where('sesi_id', $sesi->id)->pluck('siswa_id')->map(fn ($i) => (int) $i)->flip();
@@ -98,6 +100,8 @@ class SimpanSesiGuru
                 'siswa_id' => $siswaId,
                 'status' => $status->value,
                 'keterangan' => $status === StatusPresensi::Hadir ? null : $this->bersih($data['keterangan'] ?? null),
+                // Tertaut ke izin hanya bila status sama dengan yang ditetapkan izin (guru dapat menimpa).
+                'dari_izin_id' => ($izin[$siswaId]['status'] ?? null) === $status ? $izin[$siswaId]['izin_id'] : null,
                 'diubah_oleh' => $pengguna->id,
                 'created_at' => $sekarang,
                 'updated_at' => $sekarang,
@@ -108,8 +112,10 @@ class SimpanSesiGuru
         foreach ($siswaIds as $siswaId) {
             if (! isset($baris[$siswaId]) && ! $ada->has($siswaId)) {
                 $baris[$siswaId] = [
-                    'sesi_id' => $sesi->id, 'siswa_id' => $siswaId, 'status' => StatusPresensi::Hadir->value,
-                    'keterangan' => null, 'diubah_oleh' => $pengguna->id, 'created_at' => $sekarang, 'updated_at' => $sekarang,
+                    'sesi_id' => $sesi->id, 'siswa_id' => $siswaId,
+                    'status' => ($izin[$siswaId]['status'] ?? StatusPresensi::Hadir)->value,
+                    'keterangan' => null, 'dari_izin_id' => $izin[$siswaId]['izin_id'] ?? null,
+                    'diubah_oleh' => $pengguna->id, 'created_at' => $sekarang, 'updated_at' => $sekarang,
                 ];
             }
         }

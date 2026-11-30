@@ -40,7 +40,12 @@
             @forelse ($siswa as $s)
                 <li class="p-3">
                     <div class="flex items-center gap-3">
-                        <label for="status-{{ $s->id }}" class="min-w-0 flex-1 truncate text-sm font-medium">{{ $s->nama }}</label>
+                        <label for="status-{{ $s->id }}" class="min-w-0 flex-1 text-sm font-medium">
+                            <span class="block truncate">{{ $s->nama }}</span>
+                            @if (isset($dariIzin[$s->id]))
+                                <span class="mt-0.5 inline-block rounded-full bg-sky-100 px-2 py-0.5 text-xs font-medium text-sky-900">{{ $dariIzin[$s->id] }}</span>
+                            @endif
+                        </label>
                         <select id="status-{{ $s->id }}" wire:model="status.{{ $s->id }}" @disabled(! $bolehIsi)
                                 class="h-11 w-44 shrink-0 rounded-lg border border-slate-300 bg-white px-2 text-sm disabled:bg-slate-50 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/30">
                             @foreach ($opsi as $nilai => $label)

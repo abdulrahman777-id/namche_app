@@ -153,7 +153,7 @@ it('uji beban sederhana: halaman presensi 36 siswa memakai sedikit kueri dan cep
 
     expect(Presensi::query()->count())->toBe(36)
         ->and($kueriBuka)->toBeLessThan(30)
-        ->and($kueriSimpan)->toBeLessThan(40)
+        ->and($kueriSimpan)->toBeLessThan(50)
         ->and($bukaMs)->toBeLessThan(2000)
         ->and($simpanMs)->toBeLessThan(2000);
 });
