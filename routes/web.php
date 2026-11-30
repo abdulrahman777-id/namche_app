@@ -9,6 +9,8 @@ use App\Http\Controllers\UnduhMasalahImporController;
 use App\Http\Controllers\UnduhTemplateGuruController;
 use App\Http\Controllers\UnduhTemplateJadwalController;
 use App\Livewire\Beranda;
+use App\Livewire\Bk\CatatanSiswa;
+use App\Livewire\Bk\DaftarSiswaBk;
 use App\Livewire\Dashboard\KehadiranSekolah;
 use App\Livewire\GantiPassword;
 use App\Livewire\Guru\IsiSesi;
@@ -68,6 +70,8 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/presensi', PresensiSaya::class)->name('presensi.saya');
 
+        Route::get('/bk', DaftarSiswaBk::class)->name('bk');
+        Route::get('/bk/siswa/{siswa}', CatatanSiswa::class)->name('bk.siswa')->whereNumber('siswa');
         Route::get('/supervisi', KehadiranGuru::class)->name('supervisi');
         Route::get('/dashboard', KehadiranSekolah::class)->name('dashboard');
         Route::get('/dashboard/ekspor', EksporDashboardController::class)->name('dashboard.ekspor');
