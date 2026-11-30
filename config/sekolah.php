@@ -8,6 +8,9 @@ return [
     'presensi' => [
         // Guru dapat mengisi presensi sampai H+N dari tanggal sesi (PRD FR-10: H+1). Setelah itu hanya wali kelas.
         'batas_isi_hari' => 1,
+        // Siswa dengan alpa pada >= N hari berbeda dalam jendela M hari terakhir muncul di daftar alpa berulang (FR-18).
+        'ambang_alpa' => 3,
+        'alpa_jendela_hari' => 30,
     ],
     'izin' => [
         // Izin susulan boleh diajukan hingga H+N (PRD FR-13: H+3). Dipakai di Fase 5.

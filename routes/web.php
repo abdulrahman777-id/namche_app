@@ -1,12 +1,15 @@
 <?php
 
 use App\Actions\Audit\CatatAudit;
+use App\Http\Controllers\CetakDashboardController;
 use App\Http\Controllers\CetakPasswordAwalController;
+use App\Http\Controllers\EksporDashboardController;
 use App\Http\Controllers\LampiranIzinController;
 use App\Http\Controllers\UnduhMasalahImporController;
 use App\Http\Controllers\UnduhTemplateGuruController;
 use App\Http\Controllers\UnduhTemplateJadwalController;
 use App\Livewire\Beranda;
+use App\Livewire\Dashboard\KehadiranSekolah;
 use App\Livewire\GantiPassword;
 use App\Livewire\Guru\IsiSesi;
 use App\Livewire\Guru\SesiHariIni;
@@ -63,6 +66,10 @@ Route::middleware('auth')->group(function () {
         Route::get('/persetujuan', Persetujuan::class)->name('persetujuan');
 
         Route::get('/presensi', PresensiSaya::class)->name('presensi.saya');
+
+        Route::get('/dashboard', KehadiranSekolah::class)->name('dashboard');
+        Route::get('/dashboard/ekspor', EksporDashboardController::class)->name('dashboard.ekspor');
+        Route::get('/dashboard/cetak', CetakDashboardController::class)->name('dashboard.cetak');
         Route::get('/pengumuman', DaftarPengumuman::class)->name('pengumuman');
         Route::get('/pengumuman/kelola', KelolaPengumuman::class)->name('pengumuman.kelola');
     });

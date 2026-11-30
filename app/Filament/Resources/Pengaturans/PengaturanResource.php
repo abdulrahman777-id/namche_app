@@ -37,6 +37,8 @@ class PengaturanResource extends Resource
         return [
             'presensi.batas_isi_hari' => 'Batas guru mengisi presensi (hari setelah tanggal sesi)',
             'izin.batas_susulan_hari' => 'Batas izin susulan (hari setelah tanggal ketidakhadiran)',
+            'presensi.ambang_alpa' => 'Ambang alpa berulang (jumlah hari alpa)',
+            'presensi.alpa_jendela_hari' => 'Jendela alpa berulang (hari terakhir yang dihitung)',
         ];
     }
 
@@ -49,7 +51,7 @@ class PengaturanResource extends Resource
     {
         return $schema->components([
             TextInput::make('nilai')->label('Nilai (hari)')->numeric()->integer()->minValue(0)->maxValue(30)->required()
-                ->helperText('Kosongkan tidak diperbolehkan; nilai bawaan PRD: presensi H+1, izin susulan H+3.'),
+                ->helperText('Kosongkan tidak diperbolehkan; nilai bawaan: presensi H+1, izin susulan H+3, alpa berulang 3 hari dalam 30 hari.'),
         ]);
     }
 
