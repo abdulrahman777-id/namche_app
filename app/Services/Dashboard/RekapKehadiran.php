@@ -19,7 +19,7 @@ class RekapKehadiran
 {
     /**
      * @param  list<int>  $kelasIds
-     * @return Collection<int, array<string, mixed>>
+     * @return Collection<int, non-empty-array<string, mixed>>
      */
     public function perKelas(Carbon $dari, Carbon $sampai, array $kelasIds): Collection
     {
@@ -41,8 +41,8 @@ class RekapKehadiran
     }
 
     /**
-     * @param  Collection<int, array<string, mixed>>  $perKelas
-     * @return Collection<int, array<string, mixed>>
+     * @param  Collection<int, non-empty-array<string, mixed>>  $perKelas
+     * @return Collection<int, non-empty-array<string, mixed>>
      */
     public function perAngkatan(Collection $perKelas): Collection
     {
@@ -57,7 +57,7 @@ class RekapKehadiran
     }
 
     /**
-     * @param  Collection<int, array<string, mixed>>  $perKelas
+     * @param  Collection<int, non-empty-array<string, mixed>>  $perKelas
      * @return array<string, mixed>
      */
     public function total(Collection $perKelas): array
@@ -74,7 +74,7 @@ class RekapKehadiran
      * Tren persentase kehadiran per hari, atau per minggu (awal Senin) bila rentang panjang.
      *
      * @param  list<int>  $kelasIds
-     * @return Collection<int, array{label: string, tanggal: string, total: int, persen: ?float}>
+     * @return Collection<int, array{label: string, tanggal: string, total: mixed, persen: mixed}>
      */
     public function tren(Carbon $dari, Carbon $sampai, array $kelasIds): Collection
     {
