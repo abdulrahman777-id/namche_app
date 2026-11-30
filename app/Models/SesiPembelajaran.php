@@ -6,11 +6,15 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Carbon;
 
 /**
  * Satu pertemuan pelajaran pada satu tanggal (FR-09). Presensi dan jurnal menempel pada sesi.
  *
  * @property string $status belum | terisi | selesai
+ * @property Carbon $tanggal
+ * @property Carbon|null $diisi_pada
+ * @property Carbon|null $ditutup_pada
  */
 class SesiPembelajaran extends Model
 {

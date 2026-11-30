@@ -6,6 +6,9 @@ use App\Enums\StatusPresensi;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property StatusPresensi $status
+ */
 class Presensi extends Model
 {
     protected $table = 'presensi';

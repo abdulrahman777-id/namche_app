@@ -88,7 +88,7 @@ class RekapKelas extends Component
         $ada = Presensi::query()->where('sesi_id', $sesiId)->where('siswa_id', $siswaId)->first();
         $this->koreksiSesiId = $sesiId;
         $this->koreksiSiswaId = $siswaId;
-        $this->koreksiStatus = ($ada?->status ?? StatusPresensi::Hadir)->value;
+        $this->koreksiStatus = ($ada->status ?? StatusPresensi::Hadir)->value;
         $this->koreksiKeterangan = (string) $ada?->keterangan;
         $this->koreksiAlasan = '';
         $this->pesan = null;
