@@ -19,7 +19,7 @@ class RekapKehadiran
 {
     /**
      * @param  list<int>  $kelasIds
-     * @return Collection<int, non-empty-array<string, mixed>>
+     * @return Collection<int, array>
      */
     public function perKelas(Carbon $dari, Carbon $sampai, array $kelasIds): Collection
     {
@@ -41,8 +41,8 @@ class RekapKehadiran
     }
 
     /**
-     * @param  Collection<int, non-empty-array<string, mixed>>  $perKelas
-     * @return Collection<int, non-empty-array<string, mixed>>
+     * @param  Collection<int, array>  $perKelas
+     * @return Collection<int, array>
      */
     public function perAngkatan(Collection $perKelas): Collection
     {
@@ -57,7 +57,7 @@ class RekapKehadiran
     }
 
     /**
-     * @param  Collection<int, non-empty-array<string, mixed>>  $perKelas
+     * @param  Collection<int, array>  $perKelas
      * @return array<string, mixed>
      */
     public function total(Collection $perKelas): array
