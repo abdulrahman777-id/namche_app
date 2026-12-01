@@ -33,8 +33,9 @@ if [ -d "$APP_DIR/storage/app/private" ]; then
 fi
 
 # Verifikasi cepat: berkas dapat didekripsi dan SQL-nya tidak kosong.
-gpg --batch --quiet --passphrase-file "$PASSFILE" -d "$DB_FILE" | gunzip | head -c 2000 | grep -q "PostgreSQL database dump" \
-  || { echo "VERIFIKASI GAGAL: $DB_FILE" >&2; exit 1; }
+# (head menutup pipa lebih awal sehingga gunzip menerima SIGPIPE; itu wajar, jadi abaikan status pipa.)
+ENTETE="$(gpg --batch --quiet --passphrase-file "$PASSFILE" -d "$DB_FILE" 2>/dev/null | gunzip 2>/dev/null | head -c 2000 || true)"
+grep -q "PostgreSQL database dump" <<<"$ENTETE" || { echo "VERIFIKASI GAGAL: $DB_FILE" >&2; exit 1; }
 
 find "$BACKUP_DIR" -name 'namche_*.gpg' -mtime +"$RETENSI_HARI" -delete
 
