@@ -13,6 +13,7 @@ enum KejadianWa: string
     case IzinBaru = 'izin_baru';
     case Pengumuman = 'pengumuman';
     case Verifikasi = 'verifikasi';
+    case ResetPassword = 'reset_password';
 
     public function label(): string
     {
@@ -25,13 +26,20 @@ enum KejadianWa: string
             self::IzinBaru => 'Pengajuan izin baru (ke penyetuju)',
             self::Pengumuman => 'Pengumuman penting',
             self::Verifikasi => 'Kode verifikasi nomor WhatsApp',
+            self::ResetPassword => 'Kode reset password',
         };
     }
 
     /** Kode verifikasi tidak dapat dimatikan dan dikirim segera, di luar jam kirim. */
     public function dapatDinonaktifkan(): bool
     {
-        return $this !== self::Verifikasi;
+        return ! $this->mendesak();
+    }
+
+    /** Pesan berkode: dikirim segera di luar jam kirim, tanpa jeda, dan didahulukan. */
+    public function mendesak(): bool
+    {
+        return in_array($this, [self::Verifikasi, self::ResetPassword], true);
     }
 
     public function templatBawaan(): string
@@ -45,6 +53,7 @@ enum KejadianWa: string
             self::IzinBaru => "SMAN 6 Yogyakarta\nAda pengajuan {jenis} baru dari {nama_siswa} ({kelas}) untuk {tanggal} menunggu persetujuan Anda. Alasan: {alasan}. Buka aplikasi sekolah untuk memutuskan.",
             self::Pengumuman => "SMAN 6 Yogyakarta\nPENGUMUMAN: {judul}\n{isi}",
             self::Verifikasi => "SMAN 6 Yogyakarta\nKode verifikasi nomor WhatsApp Anda: {kode}. Berlaku 10 menit. Jangan bagikan kode ini kepada siapa pun.",
+            self::ResetPassword => "SMAN 6 Yogyakarta\nKode reset password akun Anda: {kode}. Berlaku 10 menit. Jika Anda tidak memintanya, abaikan pesan ini dan jangan bagikan kode kepada siapa pun.",
         };
     }
 

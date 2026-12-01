@@ -64,7 +64,7 @@ class PengirimAntrean
                 break;
             }
 
-            $verifikasi = $pesan->kejadian === KejadianWa::Verifikasi;
+            $verifikasi = $pesan->kejadian->mendesak();
             if ($adaSebelumnya && ! $verifikasi) {
                 [$min, $maks] = $this->pengaturan->jeda();
                 ($this->tidur)(random_int($min * 1000, $maks * 1000));
@@ -100,9 +100,9 @@ class PengirimAntrean
             $kandidat = NotifikasiWa::query()
                 ->where('status', StatusNotifikasi::Menunggu->value)
                 ->where('dijadwalkan_pada', '<=', now())
-                ->when(! $dalamJam, fn ($q) => $q->where('kejadian', KejadianWa::Verifikasi->value))
+                ->when(! $dalamJam, fn ($q) => $q->whereIn('kejadian', [KejadianWa::Verifikasi->value, KejadianWa::ResetPassword->value]))
                 // Kode verifikasi paling dulu; pengumuman massal paling akhir agar tidak menunda kabar alpa/izin.
-                ->orderByRaw("case kejadian when 'verifikasi' then 0 when 'pengumuman' then 2 else 1 end")
+                ->orderByRaw("case kejadian when 'verifikasi' then 0 when 'reset_password' then 0 when 'pengumuman' then 2 else 1 end")
                 ->orderBy('dijadwalkan_pada')->orderBy('id')
                 ->first();
 

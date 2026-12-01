@@ -22,9 +22,10 @@ class BersihkanDataLama extends Command
 
         $wa = DB::table('notifikasi_wa')->whereIn('status', ['terkirim', 'gagal'])->where('updated_at', '<', now()->subDays($hari))->delete();
         $kode = DB::table('verifikasi_wa')->where('kedaluwarsa_pada', '<', now()->subDay())->delete();
+        $reset = DB::table('reset_password_wa')->where('kedaluwarsa_pada', '<', now()->subDay())->delete();
         $gagal = DB::table('failed_jobs')->where('failed_at', '<', now()->subDays(30))->delete();
 
-        $this->info("Dihapus: notifikasi_wa={$wa} (>{$hari} hari), verifikasi_wa={$kode}, failed_jobs={$gagal}.");
+        $this->info("Dihapus: notifikasi_wa={$wa} (>{$hari} hari), verifikasi_wa={$kode}, reset_password_wa={$reset}, failed_jobs={$gagal}.");
 
         return self::SUCCESS;
     }

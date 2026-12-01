@@ -74,8 +74,8 @@ class TemplatWaResource extends Resource
                     if ($asing !== []) {
                         $gagal('Placeholder tidak dikenal: {'.implode('}, {', array_unique($asing)).'}.');
                     }
-                    if ($record->kejadian === KejadianWa::Verifikasi && ! str_contains((string) $nilai, '{kode}')) {
-                        $gagal('Templat kode verifikasi harus memuat {kode}.');
+                    if ($record->kejadian->mendesak() && ! str_contains((string) $nilai, '{kode}')) {
+                        $gagal('Templat berkode (verifikasi dan reset password) harus memuat {kode}.');
                     }
                 }),
             Section::make('Pratinjau (data contoh)')->schema([

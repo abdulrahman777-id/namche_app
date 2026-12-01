@@ -5,6 +5,10 @@
         <p class="mt-1 text-sm text-slate-600">Masuk untuk melanjutkan.</p>
     </div>
 
+    @if (session('status'))
+        <p class="mb-4 rounded-lg bg-green-50 px-4 py-3 text-sm text-green-800 ring-1 ring-green-200" role="status">{{ session('status') }}</p>
+    @endif
+
     <form wire:submit="masuk" class="space-y-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-brand-100">
         <div>
             <label for="identitas" class="mb-1 block text-sm font-medium">Username atau email</label>
@@ -31,5 +35,6 @@
                 class="h-12 w-full rounded-lg bg-brand-700 text-base font-medium text-white hover:bg-brand-800 disabled:opacity-60">
             Masuk
         </button>
+        <p class="text-center text-sm"><a href="{{ route('lupa.password') }}" class="text-brand-800 underline">Lupa password? (orang tua)</a></p>
     </form>
 </div>

@@ -21,6 +21,7 @@ use App\Livewire\Izin\FormIzinPerJam;
 use App\Livewire\Izin\IzinSaya;
 use App\Livewire\Izin\Persetujuan;
 use App\Livewire\Jurnal\DaftarJurnal;
+use App\Livewire\LupaPassword;
 use App\Livewire\Masuk;
 use App\Livewire\Pengumuman\DaftarPengumuman;
 use App\Livewire\Pengumuman\KelolaPengumuman;
@@ -36,6 +37,7 @@ use Illuminate\Support\Facades\Route;
 Route::redirect('/', '/beranda');
 
 Route::get('/masuk', Masuk::class)->middleware('guest')->name('masuk');
+Route::get('/lupa-password', LupaPassword::class)->middleware('guest')->name('lupa.password');
 
 Route::middleware('auth')->group(function () {
     Route::get('/ganti-password', GantiPassword::class)->name('password.ganti');

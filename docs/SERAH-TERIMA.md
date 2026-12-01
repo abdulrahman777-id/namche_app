@@ -146,6 +146,7 @@ Dikerjakan oleh pengguna sebenarnya (U + 2 guru + 1 wali kelas + 1 siswa + 1 ora
 | ☐ | Wali kelas koreksi presensi | Tercatat di audit log (nilai lama/baru, alasan) |
 | ☐ | Kepala Sekolah: dashboard, supervisi, unduh Excel, cetak PDF | Angka sesuai catatan manual |
 | ☐ | Pengumuman ke 1 kelas (dengan WhatsApp) | Hanya sasaran melihat; nomor terverifikasi menerima |
+| ☐ | Orang tua lupa password → **Lupa password?** → kode WhatsApp → masuk dengan password baru | Kode diterima, password lama tidak berlaku lagi |
 | ☐ | Mode offline di ponsel siswa/orang tua | Pita offline; salinan terakhir tampil; **Keluar** membersihkan |
 | ☐ | Pasang ke layar utama (Android dan iPhone) | Ikon dan layar penuh |
 

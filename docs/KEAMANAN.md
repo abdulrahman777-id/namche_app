@@ -17,6 +17,9 @@ Cakupan: seluruh kode aplikasi (Laravel 13, Livewire 4, Filament 5) pada cabang 
 | 9 | `.gitignore` tidak menolak `*.xlsx`, `*.sqlite`, `.env.*` | Sedang (privasi) | **Diperbaiki**; tes memastikan pola ada |
 | 10 | Pemantauan operasional belum ada | Sedang | **Diperbaiki**: `kesehatan:periksa`, detak penjadwal, retensi log WhatsApp (`data:bersihkan`) |
 
+## Pemulihan password lewat WhatsApp
+Khusus akun orang tua dengan nomor terverifikasi. Respons permintaan selalu sama (tidak membocorkan akun), kode 6 digit disimpan sebagai HMAC, berlaku 10 menit, 5 kali salah mematikan kode, jeda 1 menit, maksimal 5 permintaan/jam/akun dan batas per IP; berhasil = semua sesi lama dikeluarkan dan tercatat di audit log. Akun siswa, guru, dan admin tidak dapat memakai jalur ini. Risiko yang diterima: orang yang menguasai ponsel/SIM orang tua dapat mengambil alih akun (batasi dengan memverifikasi nomor milik orang tua sendiri).
+
 ## Diperiksa dan dinyatakan aman
 
 - **Injeksi SQL**: seluruh SQL mentah memakai binding; satu-satunya ekspresi yang disisipkan (waktu sekarang pada supervisi) dibuat aplikasi dan di-quote.

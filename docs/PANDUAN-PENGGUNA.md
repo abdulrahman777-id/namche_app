@@ -4,7 +4,7 @@ Buka alamat aplikasi di ponsel atau komputer. Di ponsel, pilih **Tambahkan ke la
 
 ## Untuk semua pengguna
 - **Masuk**: username (NIS/NISN/NIP) atau email, dan password. Saat pertama masuk Anda diminta mengganti password awal (minimal 8 karakter). Salah password 5 kali: tunggu 15 menit.
-- **Lupa password**: minta tata usaha mengatur ulang; Anda akan diminta menggantinya lagi.
+- **Lupa password**: *orang tua* dengan nomor WhatsApp terverifikasi dapat mengatur ulang sendiri: di halaman masuk pilih **Lupa password?**, isi NIS anak, masukkan kode 6 digit yang dikirim ke WhatsApp (berlaku 10 menit), lalu buat password baru. Siswa dan guru, atau orang tua tanpa nomor terverifikasi, meminta tata usaha mengatur ulang (password awal baru wajib diganti).
 - **Pengumuman**: menu *Pengumuman* di Beranda (lencana "baru" bila ada dalam 3 hari).
 - **Offline**: tanpa internet, halaman yang pernah dibuka tampil sebagai salinan terakhir dengan pita kuning. Menyimpan atau mengirim memerlukan internet.
 
