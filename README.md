@@ -11,6 +11,7 @@ Fase 0–8 selesai (lihat [CHANGELOG.md](CHANGELOG.md)). Berikutnya: impor Dapod
 | Dokumen | Isi |
 |---|---|
 | [docs/PANDUAN-PENGGUNA.md](docs/PANDUAN-PENGGUNA.md) | Cara pakai per peran |
+| [docs/SERAH-TERIMA.md](docs/SERAH-TERIMA.md) | **Checklist serah terima pemasangan pertama** |
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md), [docs/OPERASIONAL.md](docs/OPERASIONAL.md) | Pemasangan VPS, rutinitas, backup/pulihkan, rotasi rahasia, insiden |
 | [docs/KEAMANAN.md](docs/KEAMANAN.md) | Audit keamanan dan daftar periksa produksi |
 | [docs/UJI-BEBAN.md](docs/UJI-BEBAN.md) | Hasil dan cara uji beban/performa |
