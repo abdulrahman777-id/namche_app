@@ -1,0 +1,99 @@
+name: Uji beban (manual)
+
+# Dijalankan manual (Actions > Uji beban > Run workflow). Memakai PostgreSQL 16 dan data FIKTIF (beban:siapkan).
+# Hasil indikatif: runner GitHub (2 core) bukan VPS sekolah; ulangi di staging dengan tools/uji-beban.mjs.
+on:
+  workflow_dispatch:
+    inputs:
+      siswa: { description: 'Jumlah siswa', default: '1300' }
+      guru: { description: 'Jumlah guru', default: '80' }
+      kelas: { description: 'Jumlah kelas', default: '36' }
+      jam: { description: 'Jam pelajaran per hari', default: '6' }
+      hari: { description: 'Hari riwayat presensi (170 hari = ±1,3 juta baris)', default: '170' }
+      ramp: { description: 'Sebaran kedatangan (detik)', default: '600' }
+      pekerja: { description: 'Jumlah worker PHP', default: '8' }
+
+permissions:
+  contents: read
+
+jobs:
+  beban:
+    name: Beban jam masuk (PostgreSQL)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: namche_beban
+          POSTGRES_USER: namche
+          POSTGRES_PASSWORD: secret
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U namche"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      APP_ENV: local
+      APP_DEBUG: 'false'
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_DATABASE: namche_beban
+      DB_USERNAME: namche
+      DB_PASSWORD: secret
+      SESSION_DRIVER: database
+      CACHE_STORE: database
+      QUEUE_CONNECTION: database
+      LOG_LEVEL: warning
+      APP_URL: http://127.0.0.1:8000
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_pgsql, intl, mbstring, zip, gd, opcache
+          coverage: none
+          ini-values: opcache.enable_cli=1, memory_limit=256M
+      - run: composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction --no-progress
+      - run: cp .env.example .env && php artisan key:generate
+      - run: php artisan migrate --force && php artisan db:seed --class=PeranDanIzinSeeder --force
+      - name: Siapkan data uji (fiktif)
+        run: |
+          /usr/bin/time -v php artisan beban:siapkan --siswa=${{ inputs.siswa }} --guru=${{ inputs.guru }} --kelas=${{ inputs.kelas }} --jam=${{ inputs.jam }} --hari=${{ inputs.hari }} 2>&1 | tail -25
+          php artisan sesi:bentuk
+          psql "postgresql://namche:secret@127.0.0.1:5432/namche_beban" -c "select count(*) as baris_presensi from presensi" -c "select pg_size_pretty(pg_database_size('namche_beban')) as ukuran_db"
+      - name: Ukur halaman agregat
+        run: php artisan beban:agregat --batas=2000 | tee agregat.txt
+      - name: Uji beban jam masuk
+        run: |
+          php artisan config:cache && php artisan route:cache && php artisan view:cache
+          PHP_CLI_SERVER_WORKERS=${{ inputs.pekerja }} php -S 127.0.0.1:8000 -t public vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php > server.log 2>&1 &
+          sleep 3
+          # Pantau memori proses PHP tiap 5 detik.
+          ( while true; do ps -C php -o rss= | awk '{s+=$1} END {print s/1024}' >> memori.txt; sleep 5; done ) &
+          SISWA=${{ inputs.siswa }} GURU=${{ inputs.guru }} RAMP=${{ inputs.ramp }} KELUAR=hasil.json node tools/uji-beban.mjs | tee beban.txt
+        continue-on-error: true
+      - name: Ringkasan
+        if: always()
+        run: |
+          {
+            echo '## Uji beban jam masuk (PostgreSQL, runner GitHub)'
+            echo '```'; cat agregat.txt || true; echo '```'
+            echo '```'; cat beban.txt || true; echo '```'
+            echo "Memori puncak seluruh proses PHP: $(sort -n memori.txt | tail -1) MB"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hasil-uji-beban
+          path: |
+            hasil.json
+            agregat.txt
+            beban.txt
+            memori.txt
+            server.log
