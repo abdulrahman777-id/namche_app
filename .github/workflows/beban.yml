@@ -12,6 +12,7 @@ on:
       hari: { description: 'Hari riwayat presensi (170 hari = ±1,3 juta baris)', default: '170' }
       ramp: { description: 'Sebaran kedatangan (detik)', default: '600' }
       pekerja: { description: 'Jumlah worker PHP', default: '8' }
+      bcrypt: { description: 'BCRYPT_ROUNDS (biaya hash password; 12 = bawaan)', default: '12' }
 
 permissions:
   contents: read
@@ -49,6 +50,7 @@ jobs:
       QUEUE_CONNECTION: database
       LOG_LEVEL: warning
       APP_URL: http://127.0.0.1:8000
+      BCRYPT_ROUNDS: ${{ inputs.bcrypt }}
     steps:
       - uses: actions/checkout@v4
         with:
