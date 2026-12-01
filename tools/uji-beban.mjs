@@ -129,7 +129,19 @@ async function kepsek() {
 
 const persentil = (a, p) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.min(s.length - 1, Math.ceil((p / 100) * s.length) - 1)] : 0; };
 
+async function periksaAwal() {
+  try {
+    const res = await fetch(BASE + '/masuk');
+    const html = await res.text();
+    if (res.status !== 200 || !html.includes('wire:snapshot')) throw new Error(`HTTP ${res.status}, halaman masuk tidak memuat komponen Livewire`);
+  } catch (e) {
+    console.error(`Pemeriksaan awal GAGAL terhadap ${BASE}/masuk: ${e.message}`);
+    process.exit(2);
+  }
+}
+
 async function utama() {
+  await periksaAwal();
   console.log(`Uji beban -> ${BASE} | siswa=${SISWA} guru=${GURU} | sebaran kedatangan ${RAMP / 1000}s`);
   const mulai = performance.now();
   const tugas = [];

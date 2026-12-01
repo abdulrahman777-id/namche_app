@@ -72,11 +72,13 @@ jobs:
       - name: Uji beban jam masuk
         run: |
           php artisan config:cache && php artisan route:cache && php artisan view:cache
-          PHP_CLI_SERVER_WORKERS=${{ inputs.pekerja }} php -S 127.0.0.1:8000 -t public vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php > server.log 2>&1 &
+          (cd public && PHP_CLI_SERVER_WORKERS=${{ inputs.pekerja }} php -S 127.0.0.1:8000 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php > ../server.log 2>&1 &)
           sleep 3
+          curl -s -o /dev/null -w "Pemeriksaan awal /masuk: HTTP %{http_code}\n" http://127.0.0.1:8000/masuk
           # Pantau memori proses PHP tiap 5 detik.
           ( while true; do ps -C php -o rss= | awk '{s+=$1} END {print s/1024}' >> memori.txt; sleep 5; done ) &
           SISWA=${{ inputs.siswa }} GURU=${{ inputs.guru }} RAMP=${{ inputs.ramp }} KELUAR=hasil.json node tools/uji-beban.mjs | tee beban.txt
+        id: beban
         continue-on-error: true
       - name: Ringkasan
         if: always()
@@ -87,6 +89,11 @@ jobs:
             echo '```'; cat beban.txt || true; echo '```'
             echo "Memori puncak seluruh proses PHP: $(sort -n memori.txt | tail -1) MB"
           } >> "$GITHUB_STEP_SUMMARY"
+      - name: Gagalkan bila uji beban tidak lulus
+        if: steps.beban.outcome == 'failure'
+        run: |
+          echo "Uji beban GAGAL (galat > 1% atau p95 melebihi batas). Lihat ringkasan dan artefak."
+          exit 1
       - uses: actions/upload-artifact@v4
         if: always()
         with:
