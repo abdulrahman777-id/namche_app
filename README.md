@@ -1,58 +1,34 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Aplikasi Sekolah SMAN 6 Yogyakarta
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Presensi per jam, jurnal mengajar, perizinan, notifikasi WhatsApp, dashboard, supervisi, BK, dan pengumuman. Aplikasi web (PWA) mobile-first untuk guru, siswa, orang tua, dan pengelola sekolah. Spesifikasi lengkap: [docs/PRD.md](docs/PRD.md).
 
-## About Laravel
+**Stack**: Laravel 13 · PHP 8.3 · PostgreSQL 16 · Livewire 4 · Filament 5 (panel admin) · Tailwind · Pest · Larastan · Pint. Antrean di database (tanpa Redis); berjalan di VPS 2 core / 2 GB.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Status
+Fase 0–8 selesai (lihat [CHANGELOG.md](CHANGELOG.md)). Berikutnya: impor Dapodik dengan berkas asli dan **uji coba 2–3 kelas** ([docs/UJI-COBA.md](docs/UJI-COBA.md)).
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Dokumentasi
+| Dokumen | Isi |
+|---|---|
+| [docs/PANDUAN-PENGGUNA.md](docs/PANDUAN-PENGGUNA.md) | Cara pakai per peran |
+| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md), [docs/OPERASIONAL.md](docs/OPERASIONAL.md) | Pemasangan VPS, rutinitas, backup/pulihkan, rotasi rahasia, insiden |
+| [docs/KEAMANAN.md](docs/KEAMANAN.md) | Audit keamanan dan daftar periksa produksi |
+| [docs/UJI-BEBAN.md](docs/UJI-BEBAN.md) | Hasil dan cara uji beban/performa |
+| [docs/UJI-COBA.md](docs/UJI-COBA.md) | Rencana uji coba terbatas |
+| [docs/FASE-1.md … FASE-8.md](docs) | Keputusan desain per fase |
+| [docs/TEMA.md](docs/TEMA.md) | Tema warna dari logo sekolah |
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
+## Pengembangan
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer install && npm ci
+cp .env.example .env && php artisan key:generate
+php artisan migrate --seed   # atau: db:seed --class=PeranDanIzinSeeder
+npm run dev                  # atau npm run build
+vendor/bin/pest              # tes (SQLite di memori); CI memakai PostgreSQL
+vendor/bin/pint              # gaya kode
+vendor/bin/phpstan analyse   # Larastan
 ```
+Tes dan CI berjalan di GitHub Actions (Pint, Larastan, Pest di PostgreSQL, uji backup/pemulihan). Uji beban manual: workflow **Uji beban** atau `tools/uji-beban.mjs` (lihat docs/UJI-BEBAN.md).
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Aturan privasi (wajib)
+Jangan memasukkan data pribadi sungguhan, berkas `.xlsx` Dapodik, `.env`, token, atau dump basis data ke Git, log, tangkapan layar, atau data uji. Gunakan data fiktif (`php artisan beban:siapkan`). `.gitignore` menolak `*.xlsx`, `*.sqlite`, dan `.env.*`.

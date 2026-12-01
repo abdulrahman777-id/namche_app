@@ -3,6 +3,7 @@
 Acuan: PRD bagian 7 (non-fungsional) dan 8 (arsitektur). Target: Ubuntu LTS, Nginx, PHP-FPM 8.3, PostgreSQL 16, tanpa Redis (antrean di database).
 
 > Dokumen ini belum diuji di VPS sungguhan. Uji di staging sebelum dipakai produksi, dan koreksi bila ada langkah yang berbeda.
+> Berkas siap pakai ada di folder `deploy/` (Nginx, Supervisor, cron, backup/pulihkan) dan `.env.production.example`. Rutinitas, rotasi rahasia, dan penanganan insiden: **docs/OPERASIONAL.md**. Hasil audit keamanan: **docs/KEAMANAN.md**.
 
 ## 1. Paket dasar
 
@@ -68,7 +69,7 @@ cp .env.example .env && php artisan key:generate
 npm ci && npm run build
 ```
 
-Isi `.env` produksi: `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, kredensial `DB_*`, `QUEUE_CONNECTION=database`. File `.env` tidak boleh masuk Git. Lalu:
+Isi `.env` produksi dari `.env.production.example`: `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` (https), kredensial `DB_*`, `SESSION_SECURE_COOKIE=true`, `QUEUE_CONNECTION=database`. File `.env` tidak boleh masuk Git. Token Fonnte tidak diisi di `.env` melainkan lewat panel admin. Lalu:
 
 ```bash
 php artisan migrate --force
@@ -130,7 +131,7 @@ Setelah deploy ulang, jalankan `php artisan queue:restart`.
 
 ## 8. Backup `pg_dump`
 
-Skrip `/usr/local/bin/namche-backup.sh` (jalankan harian lewat cron). Retensi minimal 14 hari, salin ke luar server, uji restore tiap bulan.
+Pakai `deploy/namche-backup.sh` dan `deploy/namche-pulihkan.sh` (salin ke `/usr/local/bin/`, jadwal di `deploy/crontab.example`). Backup mencakup **basis data dan lampiran izin** (`storage/app/private`), terenkripsi GPG, retensi 14 hari, wajib disalin ke luar server, dan **diuji pulih tiap bulan**. Skrip di bawah ini hanya ilustrasi; versi di folder `deploy/` yang berlaku (sudah diverifikasi di CI).
 
 ```bash
 #!/usr/bin/env bash
