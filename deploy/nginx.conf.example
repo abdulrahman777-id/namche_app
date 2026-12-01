@@ -1,0 +1,31 @@
+# /etc/nginx/sites-available/namche_app  (ganti server_name; sertifikat dipasang certbot)
+# Batas laju kasar di Nginx melindungi PHP-FPM dari banjir permintaan; wifi sekolah memakai satu IP, jadi longgar.
+limit_req_zone $binary_remote_addr zone=umum:10m rate=30r/s;
+limit_req_zone $binary_remote_addr zone=masuk:10m rate=2r/s;
+
+server {
+    server_name sekolah.example.sch.id;
+    root /var/www/namche_app/public;
+    index index.php;
+    client_max_body_size 24M;
+    server_tokens off;
+
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+
+    location = /masuk { limit_req zone=masuk burst=40 nodelay; try_files $uri /index.php?$query_string; }
+    location / { limit_req zone=umum burst=100 nodelay; try_files $uri $uri/ /index.php?$query_string; }
+
+    # Aset build bernama hash: cache panjang. Service worker dan manifest: jangan di-cache lama.
+    location /build/ { expires 1y; add_header Cache-Control "public, immutable"; try_files $uri =404; }
+    location = /sw.js { add_header Cache-Control "no-cache"; try_files $uri =404; }
+
+    location ~ \.php$ {
+        include snippets/fastcgi-php.conf;
+        fastcgi_pass unix:/run/php/php8.3-fpm.sock;
+        fastcgi_read_timeout 60s;
+    }
+    location ~ /\.(?!well-known).* { deny all; }
+    location ~ ^/(storage|vendor|database|tests|bootstrap|\.git) { deny all; }
+}

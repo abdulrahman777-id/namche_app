@@ -1,0 +1,7 @@
+# /etc/cron.d/namche  (jalankan sebagai www-data / root seperti tertera)
+* * * * *  www-data  cd /var/www/namche_app && php artisan schedule:run >> /dev/null 2>&1
+15 2 * * * root      /usr/local/bin/namche-backup.sh >> /var/log/namche-backup.log 2>&1
+# Uji pemulihan bulanan (tanggal 1, pukul 04:00). Hasilnya di log; periksa barisnya "UJI PEMULIHAN LULUS".
+0 4 1 * *  root      /usr/local/bin/namche-pulihkan.sh --uji "$(ls -t /var/backups/namche/namche_db_*.gpg | head -1)" >> /var/log/namche-pulih.log 2>&1
+# Pemantauan: kode keluar 1 bila ada yang gagal (hubungkan ke pemantau uptime/email). Perangkat Fonnte diperiksa tiap 30 menit.
+*/30 * * * * www-data cd /var/www/namche_app && php artisan kesehatan:periksa --perangkat --catat >> /dev/null 2>&1

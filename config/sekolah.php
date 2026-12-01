@@ -27,5 +27,7 @@ return [
         'maks_percobaan' => 3,
         // Orang tua wajib memverifikasi nomor saat login pertama (hanya bila integrasi siap).
         'wajib_verifikasi' => true,
+        // Log pengiriman (terkirim/gagal) dihapus setelah N hari oleh data:bersihkan.
+        'retensi_hari' => 90,
     ],
 ];

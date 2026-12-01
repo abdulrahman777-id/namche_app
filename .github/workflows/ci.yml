@@ -73,3 +73,63 @@ jobs:
       - run: composer install --prefer-dist --no-interaction --no-progress
       - run: cp .env.example .env && php artisan key:generate
       - run: vendor/bin/pest --parallel
+
+  pemulihan:
+    name: Backup dan uji pemulihan (PostgreSQL)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: namche_pulih
+          POSTGRES_USER: namche
+          POSTGRES_PASSWORD: secret
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U namche"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_DATABASE: namche_pulih
+      DB_USERNAME: namche
+      DB_PASSWORD: secret
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGUSER: namche
+      PGPASSWORD: secret
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_pgsql, intl, mbstring, zip, gd
+          coverage: none
+      - run: composer install --no-dev --prefer-dist --no-interaction --no-progress
+      - run: cp .env.example .env && php artisan key:generate
+      - run: php artisan migrate --force && php artisan db:seed --class=PeranDanIzinSeeder --force
+      - name: Data fiktif + lampiran contoh
+        run: |
+          php artisan beban:siapkan --siswa=60 --guru=6 --kelas=4 --jam=4 --hari=10
+          mkdir -p storage/app/private/izin && echo "lampiran contoh" > storage/app/private/izin/contoh.txt
+      - name: Backup
+        run: |
+          echo "frasa-uji-ci" > "$RUNNER_TEMP/pass" && chmod 600 "$RUNNER_TEMP/pass"
+          DB_NAME=namche_pulih APP_DIR="$PWD" BACKUP_DIR="$RUNNER_TEMP/bk" PASSFILE="$RUNNER_TEMP/pass" PG_SUDO_USER= bash deploy/namche-backup.sh
+          ls -la "$RUNNER_TEMP/bk"
+      - name: Uji pemulihan ke basis data sementara
+        run: |
+          DB_NAME=namche_pulih PASSFILE="$RUNNER_TEMP/pass" PG_SUDO_USER= bash deploy/namche-pulihkan.sh --uji "$(ls -t "$RUNNER_TEMP"/bk/namche_db_*.gpg | head -1)" | tee hasil.txt
+          grep -q "UJI PEMULIHAN LULUS" hasil.txt
+          grep -E "presensi: [1-9]" hasil.txt
+      - name: Lampiran dapat dipulihkan
+        run: |
+          gpg --batch --quiet --passphrase-file "$RUNNER_TEMP/pass" -d "$(ls -t "$RUNNER_TEMP"/bk/namche_lampiran_*.gpg | head -1)" | tar -tz | grep -q "private/izin/contoh.txt"
+      - name: Pemeriksaan kesehatan berjalan
+        run: php artisan kesehatan:periksa || true
