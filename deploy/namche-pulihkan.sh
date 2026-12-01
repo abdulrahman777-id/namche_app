@@ -13,7 +13,10 @@ TABEL_KUNCI=(users guru siswa kelas sesi_pembelajaran presensi pengajuan_izin au
 
 [ -f "$BERKAS" ] || { echo "Pemakaian: $0 --uji|--nyata BERKAS.sql.gz.gpg" >&2; exit 1; }
 jalankan_pg() { if [ -n "$PG_SUDO_USER" ]; then sudo -u "$PG_SUDO_USER" "$@"; else "$@"; fi; }
-dekripsi() { gpg --batch --quiet --passphrase-file "$PASSFILE" -d "$BERKAS" | gunzip; }
+# Catatan versi: backup harus dibuat dengan pg_dump yang versinya SAMA dengan server (di VPS otomatis sama). Baris SET yang
+# dikenal hanya PostgreSQL yang lebih baru (transaction_timeout, PG17+) dibuang agar dump dari klien baru tetap dapat
+# dipulihkan ke server PG16.
+dekripsi() { gpg --batch --quiet --passphrase-file "$PASSFILE" -d "$BERKAS" | gunzip | grep -v -e '^SET transaction_timeout' -e '^\\restrict' -e '^\\unrestrict'; }
 
 case "$MODE" in
   --uji)

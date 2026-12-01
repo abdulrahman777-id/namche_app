@@ -111,6 +111,11 @@ jobs:
           php-version: '8.3'
           extensions: pdo_pgsql, intl, mbstring, zip, gd
           coverage: none
+      - name: Klien PostgreSQL 16 (sama dengan server, seperti di VPS)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client-16
+          echo "/usr/lib/postgresql/16/bin" >> "$GITHUB_PATH"
       - run: composer install --no-dev --prefer-dist --no-interaction --no-progress
       - run: cp .env.example .env && php artisan key:generate
       - run: php artisan migrate --force && php artisan db:seed --class=PeranDanIzinSeeder --force
