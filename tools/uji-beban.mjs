@@ -28,6 +28,7 @@ if (/\.(sch\.id|go\.id)$/.test(new URL(BASE).hostname) && process.env.YA_INI_BUK
   process.exit(2);
 }
 
+let tanpaSesi = 0;
 const hasil = new Map(); // label -> { waktu: number[], galat: number }
 const catat = (label, ms, ok) => {
   const h = hasil.get(label) ?? { waktu: [], galat: 0 };
@@ -106,7 +107,7 @@ async function guru(n) {
   await jeda(); await k.get('GET /beranda', '/beranda');
   await jeda(); const daftar = await k.get('GET /guru/sesi', '/guru/sesi');
   const ids = [...new Set([...daftar.badan.matchAll(/\/guru\/sesi\/(\d+)/g)].map((m) => m[1]))];
-  if (ids.length === 0) { catat('GURU tanpa sesi hari ini', 0, false); return; }
+  if (ids.length === 0) { tanpaSesi++; return; } // guru yang kebetulan tidak mengajar hari ini bukan galat
   const id = ids[Math.floor(Math.random() * ids.length)];
   await jeda(); const sesi = await k.get('GET /guru/sesi/{id} (isi presensi)', `/guru/sesi/${id}`);
   if (!sesi.ok) return;
@@ -162,6 +163,7 @@ async function utama() {
   console.table(baris);
   const persenGalat = permintaan ? (galat / permintaan) * 100 : 100;
   const ringkas = { durasiDetik: Math.round(durasi), permintaan, galat, persenGalat: Number(persenGalat.toFixed(2)), rps: Number((permintaan / durasi).toFixed(2)), batasP95Ms: BATAS_P95, langkah: baris };
+  if (tanpaSesi) console.log(`${tanpaSesi} akun guru tidak memiliki sesi hari ini (tidak dihitung sebagai galat).`);
   console.log(`Total ${permintaan} permintaan dalam ${Math.round(durasi)} dtk (${ringkas.rps}/dtk), galat ${galat} (${ringkas.persenGalat}%).`);
   if (process.env.KELUAR) writeFileSync(process.env.KELUAR, JSON.stringify(ringkas, null, 2));
   const gagal = persenGalat > BATAS_GALAT || lewatBatas;
