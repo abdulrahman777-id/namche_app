@@ -1,0 +1,62 @@
+# Panduan pengguna — Aplikasi Sekolah SMAN 6 Yogyakarta
+
+Buka alamat aplikasi di ponsel atau komputer. Di ponsel, pilih **Tambahkan ke layar utama** (Chrome) atau **Bagikan → Tambah ke Layar Utama** (Safari) agar terbuka seperti aplikasi. **Di perangkat bersama selalu tekan _Keluar_ setelah selesai.**
+
+## Untuk semua pengguna
+- **Masuk**: username (NIS/NISN/NIP) atau email, dan password. Saat pertama masuk Anda diminta mengganti password awal (minimal 8 karakter). Salah password 5 kali: tunggu 15 menit.
+- **Lupa password**: minta tata usaha mengatur ulang; Anda akan diminta menggantinya lagi.
+- **Pengumuman**: menu *Pengumuman* di Beranda (lencana "baru" bila ada dalam 3 hari).
+- **Offline**: tanpa internet, halaman yang pernah dibuka tampil sebagai salinan terakhir dengan pita kuning. Menyimpan atau mengirim memerlukan internet.
+
+## Orang tua
+1. **Nomor WhatsApp**: saat pertama masuk, isi nomor WhatsApp (mis. 0812…), tekan *Kirim kode verifikasi*, lalu masukkan kode 6 digit yang datang ke WhatsApp (berlaku 10 menit). Nomor belum terverifikasi tidak menerima kabar sekolah. Bila kode tidak datang, hubungi tata usaha.
+2. **Lihat presensi** anak per jam dan per bulan (hadir, terlambat, sakit, izin, alpa). Dengan lebih dari satu anak, pilih anaknya.
+3. **Izin anak**: *Izin anak → Ajukan izin harian*; pilih sakit/izin/dispensasi, tanggal, alasan, dan foto surat (JPG/PNG/PDF, maks 3 MB). Izin susulan diterima sampai 3 hari setelah tanggal. Status dan alasan penolakan terlihat di *Izin anak*; pengajuan dapat dibatalkan selama belum diputuskan.
+4. **Kabar WhatsApp**: Anda mendapat pesan bila anak tercatat alpa (satu pesan per hari) dan saat izin disetujui/ditolak.
+
+## Siswa
+- **Lihat presensi** sendiri per bulan.
+- **Izin tidak mengikuti pelajaran** (mis. lomba, panggilan guru): *Ajukan izin per jam*, pilih tanggal (hari ini sampai 7 hari ke depan) dan jam pelajaran, tulis alasan. Disetujui bila guru pengajar tiap jam **dan** guru piket setuju; sebagian jam boleh disetujui.
+
+## Guru
+1. **Sesi mengajar hari ini** → pilih sesi → semua siswa **hadir secara bawaan**; ubah hanya yang berbeda (terlambat, sakit, izin, alpa) → isi **materi** (wajib untuk menutup) dan jurnal → *Simpan & selesai*. Target: kurang dari 2 menit per sesi.
+2. Siswa dengan izin yang sudah disetujui terisi otomatis berlencana "Izin disetujui".
+3. Pengisian dibuka pada hari sesi sampai H+1. Setelah itu koreksi hanya oleh wali kelas.
+4. **Persetujuan izin**: izin per jam untuk jam Anda muncul di *Persetujuan izin*; menolak wajib disertai catatan.
+5. Tidak bisa mengajar? Minta Waka Kurikulum atau tata usaha menugaskan guru pengganti; guru pengganti langsung dapat mengisi sesi itu.
+
+## Guru piket
+Pada hari piket Anda, *Persetujuan izin* memuat seluruh pengajuan izin per jam hari itu; Anda menyetujui satu kali untuk seluruh jam pada pengajuan. Menolak wajib disertai catatan.
+
+## Wali kelas
+- **Rekap kelas dan koreksi presensi**: pilih tanggal, lihat semua jam per siswa; koreksi dengan alasan wajib (tercatat di audit log).
+- **Persetujuan izin** sakit/izin siswa kelas Anda. **Jurnal mengajar** kelas Anda. **Dashboard kehadiran** kelas Anda (termasuk siswa alpa berulang).
+
+## Guru BK
+- **Bimbingan konseling**: daftar siswa kelas penugasan dengan pola ketidakhadiran; buka siswa untuk menulis catatan (jenis, isi, tindak lanjut). **Catatan hanya terbaca Anda dan Kepala Sekolah.** Jangan menulis data yang tidak perlu.
+
+## Waka
+- **Waka Kesiswaan**: menyetujui dispensasi sekolah. **Waka Kurikulum**: *Supervisi mengajar* (jadwal vs sesi terisi, jurnal, guru pengganti) dan jurnal seluruh sekolah. Semua Waka: dashboard kehadiran, pengumuman.
+
+## Kepala Sekolah
+- **Dashboard kehadiran** (periode, kelas, angkatan, tren, alpa berulang; unduh Excel atau cetak/PDF), **Supervisi mengajar**, **Jurnal**, **Bimbingan konseling** (hanya baca; pembacaan tercatat), audit log di panel admin.
+
+## Admin/TU
+Panel admin (`/admin`):
+- **Data induk**: impor Dapodik (guru, siswa; pratinjau dulu, lalu terapkan), jadwal (CSV), kelas, wali kelas, penugasan BK/Waka, jam pelajaran, hari libur, piket tetap dan pengganti.
+- **Akun**: cetak password awal (hanya bisa dibuka **sekali**; simpan sebagai PDF), atur ulang password.
+- **Presensi**: sesi pembelajaran (guru pengganti), perizinan (pantau). **Pengaturan**: batas pengisian, izin susulan, ambang alpa.
+- **Nomor WhatsApp orang tua**: data siswa → tab *Orang tua*; tandai terverifikasi bila sudah dipastikan. Nomor guru diisi di data guru (untuk kabar pengajuan izin).
+- **Pengumuman**: *Pengumuman → Tulis pengumuman* (sasaran semua/angkatan/kelas; WhatsApp opsional).
+
+## Super Admin
+Seperti Admin/TU, ditambah grup **WhatsApp**: *Pengaturan Fonnte* (token, jam kirim, jeda, cek perangkat, pesan uji), *Templat pesan*, *Log pengiriman* (kirim ulang yang gagal), dan **audit log**.
+
+## Bantuan cepat
+| Masalah | Tindakan |
+|---|---|
+| Tidak bisa masuk | Periksa username/password; setelah 5 kali salah tunggu 15 menit; hubungi TU |
+| Halaman menampilkan "403" | Akun belum punya hak/penugasan untuk halaman itu; hubungi TU |
+| Kode WhatsApp tidak datang | Tunggu 1–2 menit, tekan *Kirim ulang kode* (maks 5/jam); bila tetap, hubungi TU untuk verifikasi manual |
+| Sesi tidak bisa diisi | Lewat batas H+1 (minta wali kelas koreksi) atau Anda bukan guru sesi itu |
+| Pita "offline" | Periksa internet; data yang tampil adalah salinan terakhir |

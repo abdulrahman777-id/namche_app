@@ -1,0 +1,49 @@
+# Audit keamanan (Fase 8)
+
+Cakupan: seluruh kode aplikasi (Laravel 13, Livewire 4, Filament 5) pada cabang pengembangan, konfigurasi, dependensi, dan alur data pribadi. Metode: tinjauan kode manual per rute/komponen/controller, `composer audit` dan `npm audit`, penelusuran SQL mentah, mass assignment, properti Livewire, unggahan, sesi/login, dan pengujian otomatis tiap temuan. **Bukan uji penetrasi pihak ketiga**; lakukan itu bila anggaran memungkinkan sebelum rilis penuh.
+
+## Temuan dan tindak lanjut
+
+| # | Temuan | Tingkat | Status |
+|---|---|---|---|
+| 1 | **19 advisori dependensi**: Filament 5.12.0 (otorisasi aksi ter-mount dapat dilewati, pengungkapan email pada login cacat, injeksi CSS palet, dll.), Livewire, Symfony (routing/http-kernel/mailer) | Tinggi | **Diperbaiki**: `filament/*` 5.12.3, `livewire` 4.4.10; `composer audit` bersih; CI lulus penuh |
+| 2 | Tidak ada header keamanan di tingkat aplikasi (hanya contoh Nginx) | Sedang | **Diperbaiki**: middleware `HeaderKeamanan` (nosniff, X-Frame-Options, Referrer-Policy, Permissions-Policy, COOP, CSP dasar `frame-ancestors/base-uri/form-action/object-src`, HSTS di produksi); berlaku juga di panel admin |
+| 3 | Pembatasan login hanya per akun+IP: satu IP dapat menebak banyak akun berbeda tanpa batas | Sedang | **Diperbaiki**: tambahan batas 300 kegagalan/IP/15 menit (longgar karena wifi sekolah satu IP) |
+| 4 | Login: waktu respons berbeda untuk username tidak ada vs password salah (enumerasi akun) | Rendah | **Diperbaiki**: hash palsu diperiksa untuk akun tidak ada; pesan galat sama |
+| 5 | Cookie sesi tidak `secure` secara bawaan; URL tidak dipaksa https | Sedang | **Diperbaiki**: bawaan `secure` aktif di `APP_ENV=production`, `URL::forceScheme('https')`, `.env.production.example` |
+| 6 | `siswaId` di formulir izin harian dapat diubah dari klien (pertahanan berlapis: aksi sudah memeriksa kepemilikan) | Rendah | **Diperbaiki**: `#[Locked]` |
+| 7 | `/alat/cetak-password-awal` mengubah data lewat GET (catatan dihapus setelah dibuka) sehingga dapat dipicu tautan lintas-situs | Rendah | **Dimitigasi**: `Sec-Fetch-Site: cross-site` ditolak 403; cookie `SameSite=Lax`; hanya akun berhak. Saran lanjutan: ubah menjadi POST dengan tombol konfirmasi |
+| 8 | Ekspor/cetak dashboard (berat) tanpa batas laju | Rendah | **Diperbaiki**: `throttle:10,1` per pengguna |
+| 9 | `.gitignore` tidak menolak `*.xlsx`, `*.sqlite`, `.env.*` | Sedang (privasi) | **Diperbaiki**; tes memastikan pola ada |
+| 10 | Pemantauan operasional belum ada | Sedang | **Diperbaiki**: `kesehatan:periksa`, detak penjadwal, retensi log WhatsApp (`data:bersihkan`) |
+
+## Diperiksa dan dinyatakan aman
+
+- **Injeksi SQL**: seluruh SQL mentah memakai binding; satu-satunya ekspresi yang disisipkan (waktu sekarang pada supervisi) dibuat aplikasi dan di-quote.
+- **Mass assignment**: model memakai `$guarded = []` tetapi tidak ada `fill()/create()` dari input mentah; semua aksi memetakan field eksplisit; formulir Filament hanya menyimpan field yang dideklarasikan.
+- **Otorisasi**: setiap halaman PWA memeriksa hak di `mount()`/`render()` (Policy atau pemeriksaan penugasan) dan tiap aksi memeriksa ulang di sisi server; ada tes akses silang per fase (orang tua↔anak orang lain, BK↔BK lain, wali↔kelas lain, TU↔catatan BK, dll.). Properti ID Livewire yang dapat dimanipulasi diperiksa ulang pada tiap render/aksi atau dikunci.
+- **XSS**: seluruh keluaran Blade memakai `{{ }}` (escape); tes menyisipkan `<script>` pada pengumuman, catatan BK, dan nama siswa pada halaman cetak.
+- **Unggahan lampiran**: tipe diperiksa dari isi berkas (finfo), maks 3 MB, disimpan di disk privat dengan nama acak, disajikan lewat controller yang memeriksa Policy dengan `nosniff`, `no-store`, dan CSP `default-src 'none'`.
+- **Rahasia**: token Fonnte terenkripsi (APP_KEY) dan tidak pernah ditampilkan; kode verifikasi disimpan sebagai HMAC; password awal dicetak sekali lalu dihapus; audit log tidak memuat token, kode, atau isi catatan BK; tidak ada rahasia/data pribadi di Git (dipindai `git ls-files`).
+- **Sesi**: ID sesi diregenerasi saat login, sesi dibatalkan saat keluar, remember-me tidak bawaan, `must_change_password` dipaksa middleware.
+- **Ekspor Excel**: OpenSpout menulis string sebagai teks (bukan rumus), sehingga nama berawalan `=` tidak menjadi rumus.
+
+## Risiko yang diterima / perlu perhatian pemilik
+
+1. **CSP tanpa pembatasan skrip**: Livewire/Alpine/Filament membutuhkan skrip inline dan `eval`; CSP penuh (nonce) belum diterapkan. Pertahanan utama tetap escape keluaran. Dapat diperketat setelah ada build CSP-compatible.
+2. **Salinan offline di perangkat**: lihat docs/FASE-7.md; tekan *Keluar* di perangkat bersama.
+3. **Fonnte memakai WhatsApp tidak resmi**: nomor pengirim dapat diblokir; pantau perangkat dan siapkan nomor cadangan.
+4. **Tidak ada autentikasi dua langkah** untuk Super Admin/TU. Disarankan menambahkannya (Filament mendukung) sebelum akun admin dipakai di luar jaringan sekolah.
+5. **Batas kegagalan login per akun bersifat per IP**: penyerang terdistribusi dengan banyak IP dapat menebak password lemah. Password awal dibuat acak; kebijakan minimal 8 karakter berlaku saat ganti. Pertimbangkan daftar password umum terlarang.
+6. **Backup berisi data pribadi**: dienkripsi GPG; frasa sandi harus disimpan terpisah dari server.
+
+## Daftar periksa sebelum produksi
+
+- [ ] `.env`: `APP_ENV=production`, `APP_DEBUG=false`, `SESSION_SECURE_COOKIE=true`, `LOG_LEVEL=warning` (lihat `.env.production.example`).
+- [ ] HTTPS aktif (certbot) dan HSTS terlihat di respons; `php artisan about` tanpa peringatan.
+- [ ] `composer audit` dan `npm audit --omit=dev` bersih pada hari rilis; perbarui dependensi tiap bulan.
+- [ ] Akun Super Admin: password panjang unik, tidak dibagi; nonaktifkan akun admin yang tidak dipakai.
+- [ ] Firewall: hanya 80/443 dan SSH (kunci publik, tanpa password); PostgreSQL hanya `127.0.0.1`.
+- [ ] Backup berjalan, salinan di luar server, **uji pemulihan** lulus (`deploy/namche-pulihkan.sh --uji`).
+- [ ] `php artisan db:seed --class=PeranDanIzinSeeder --force` setelah tiap rilis yang menambah permission.
+- [ ] Token Fonnte diisi lewat panel (bukan `.env`); *Cek status perangkat* terhubung.
