@@ -34,8 +34,9 @@ Cakupan: seluruh kode aplikasi (Laravel 13, Livewire 4, Filament 5) pada cabang 
 2. **Salinan offline di perangkat**: lihat docs/FASE-7.md; tekan *Keluar* di perangkat bersama.
 3. **Fonnte memakai WhatsApp tidak resmi**: nomor pengirim dapat diblokir; pantau perangkat dan siapkan nomor cadangan.
 4. **Tidak ada autentikasi dua langkah** untuk Super Admin/TU. Disarankan menambahkannya (Filament mendukung) sebelum akun admin dipakai di luar jaringan sekolah.
-5. **Batas kegagalan login per akun bersifat per IP**: penyerang terdistribusi dengan banyak IP dapat menebak password lemah. Password awal dibuat acak; kebijakan minimal 8 karakter berlaku saat ganti. Pertimbangkan daftar password umum terlarang.
-6. **Backup berisi data pribadi**: dienkripsi GPG; frasa sandi harus disimpan terpisah dari server.
+5. **Biaya hash bcrypt 10 (bukan 12) di produksi** demi kapasitas lonjakan login (lihat docs/UJI-BEBAN.md); sesi 8 jam. Bila password tertebak offline setelah kebocoran basis data, bcrypt 10 sedikit lebih cepat dipecahkan; mitigasi: password awal acak, batas laju, backup terenkripsi, 2FA admin.
+6. **Batas kegagalan login per akun bersifat per IP**: penyerang terdistribusi dengan banyak IP dapat menebak password lemah. Password awal dibuat acak; kebijakan minimal 8 karakter berlaku saat ganti. Pertimbangkan daftar password umum terlarang.
+7. **Backup berisi data pribadi**: dienkripsi GPG; frasa sandi harus disimpan terpisah dari server.
 
 ## Daftar periksa sebelum produksi
 

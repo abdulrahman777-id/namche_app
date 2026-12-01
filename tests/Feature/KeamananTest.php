@@ -150,7 +150,7 @@ describe('berkas repositori', function () {
     it('contoh .env produksi aman dan tidak berisi rahasia', function () {
         $env = file_get_contents(base_path('.env.production.example'));
 
-        expect($env)->toContain('APP_DEBUG=false')->toContain('APP_ENV=production')->toContain('SESSION_SECURE_COOKIE=true')->toContain('LOG_LEVEL=warning')
+        expect($env)->toContain('APP_DEBUG=false')->toContain('APP_ENV=production')->toContain('SESSION_SECURE_COOKIE=true')->toContain('LOG_LEVEL=warning')->toContain('BCRYPT_ROUNDS=10')->toContain('SESSION_LIFETIME=480')
             ->and($env)->not->toMatch('/FONNTE_TOKEN\s*=\s*\S/');
     });
 });
