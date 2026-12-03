@@ -5,6 +5,7 @@ Untuk penanggung jawab teknis (VPS Ubuntu LTS, Nginx, PHP-FPM 8.3, PostgreSQL 16
 ## 1. Berkas di `deploy/`
 | Berkas | Dipasang ke |
 |---|---|
+| `pasang-server.sh` | Dijalankan sekali di server baru (`--cek` lalu `--ya`); aman diulang untuk rilis baru (ubah `REF`) |
 | `nginx.conf.example` | `/etc/nginx/sites-available/namche_app` (batas laju, cache aset, blokir direktori sensitif) |
 | `supervisor-namche.conf` | `/etc/supervisor/conf.d/namche-worker.conf` (satu worker antrean) |
 | `crontab.example` | `/etc/cron.d/namche` (scheduler, backup, uji pemulihan bulanan, pemeriksaan kesehatan) |

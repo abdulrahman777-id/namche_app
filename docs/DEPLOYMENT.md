@@ -3,7 +3,7 @@
 Acuan: PRD bagian 7 (non-fungsional) dan 8 (arsitektur). Target: Ubuntu LTS, Nginx, PHP-FPM 8.3, PostgreSQL 16, tanpa Redis (antrean di database).
 
 > Dokumen ini belum diuji di VPS sungguhan. Uji di staging sebelum dipakai produksi, dan koreksi bila ada langkah yang berbeda.
-> Berkas siap pakai ada di folder `deploy/` (Nginx, Supervisor, cron, backup/pulihkan) dan `.env.production.example`. Rutinitas, rotasi rahasia, dan penanganan insiden: **docs/OPERASIONAL.md**. Hasil audit keamanan: **docs/KEAMANAN.md**. Urutan kerja dan bukti pemasangan pertama: **docs/SERAH-TERIMA.md** (akun pertama: `php artisan akun:buat-superadmin`).
+> Pemasangan otomatis: `deploy/pasang-server.sh` (Ubuntu 24.04; diuji di CI pada mesin bersih, termasuk pasang ulang dan backup/pulih). Langkah manual di bawah tetap berlaku sebagai acuan. Berkas siap pakai ada di folder `deploy/` (Nginx, Supervisor, cron, backup/pulihkan) dan `.env.production.example`. Rutinitas, rotasi rahasia, dan penanganan insiden: **docs/OPERASIONAL.md**. Hasil audit keamanan: **docs/KEAMANAN.md**. Urutan kerja dan bukti pemasangan pertama: **docs/SERAH-TERIMA.md** (akun pertama: `php artisan akun:buat-superadmin`).
 
 ## 1. Paket dasar
 

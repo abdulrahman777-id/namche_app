@@ -17,6 +17,14 @@ Urutan yang disarankan: pasang dan uji di **staging** (domain/subdomain terpisah
 | ☐ | Berkas Dapodik asli (guru, peserta didik) dan jadwal (CSV) tersedia **di komputer TU**, tidak dikirim lewat chat/Git | U | Berkas ada, disimpan terenkripsi |
 | ☐ | Pengelola kata sandi/brankas untuk rahasia (bagian 13) disepakati | P/T | Brankas dibuat |
 
+> **Jalan pintas bagian 1–5 (dan akun pertama di bagian 6):** pada Ubuntu 24.04 baru jalankan `deploy/pasang-server.sh` (ringkasan di bawah). Skrip memasang paket, swap, firewall, PostgreSQL, PHP-FPM, Nginx, HTTPS, aplikasi, worker, cron, dan skrip backup, lalu mencetak ringkasan. Setelah itu tetap **periksa bukti** tiap butir di bagian 1–5, karena hasil skrip harus dipastikan, bukan dipercaya.
+> ```bash
+> git clone https://github.com/abdulrahman777-id/namche_app && cd namche_app && git checkout <tag>
+> sudo DOMAIN=staging.sman6.sch.id EMAIL=admin@sman6.sch.id REF=<tag> ADMIN_NAMA="Admin" ADMIN_USERNAME=admin ADMIN_EMAIL=admin@sman6.sch.id bash deploy/pasang-server.sh --cek   # periksa prasyarat dulu
+> sudo ... bash deploy/pasang-server.sh --ya
+> ```
+> Rahasia hasil pemasangan ada di `/root/.namche-rahasia` (salin ke brankas). Skrip **tidak** mengubah konfigurasi SSH.
+
 ## 1. Server dasar
 | ☐ | Butir | Bukti |
 |---|---|---|
