@@ -165,7 +165,7 @@ sed "s/sekolah\.example\.sch\.id/${DOMAIN}/g" deploy/nginx.conf.example > /etc/n
 ln -sf /etc/nginx/sites-available/namche_app /etc/nginx/sites-enabled/namche_app
 rm -f /etc/nginx/sites-enabled/default
 nginx -t
-systemctl enable nginx >/dev/null; systemctl reload nginx
+systemctl enable nginx >/dev/null; systemctl restart nginx
 if [ "$SKIP_TLS" != 1 ]; then
   info "Sertifikat Let's Encrypt"
   certbot --nginx -d "$DOMAIN" -m "$EMAIL" --agree-tos --no-eff-email --redirect -n
