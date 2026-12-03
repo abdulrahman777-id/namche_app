@@ -1,0 +1,60 @@
+name: Uji skrip pemasangan (manual)
+
+# Menjalankan deploy/pasang-server.sh pada Ubuntu 24.04 bersih (tanpa HTTPS/firewall), lalu memeriksa aplikasi hidup,
+# dijalankan ulang (idempoten), dan akun Super Admin terbentuk. Hasil indikatif; ulangi di VPS staging sebenarnya.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pasang:
+    name: Pasang di Ubuntu 24.04 bersih
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Kosongkan layanan bawaan runner
+        run: |
+          sudo systemctl stop apache2 mysql postgresql 2>/dev/null || true
+          sudo systemctl disable apache2 2>/dev/null || true
+      - name: Pemeriksaan prasyarat (--cek)
+        run: sudo DOMAIN=localhost SKIP_TLS=1 bash deploy/pasang-server.sh --cek
+      - name: Pasang
+        run: |
+          sudo DOMAIN=localhost SKIP_TLS=1 SKIP_FIREWALL=1 REPO_URL="$GITHUB_WORKSPACE" REF="$GITHUB_SHA" \
+            ADMIN_NAMA="Admin Uji" ADMIN_USERNAME=admin.uji ADMIN_EMAIL=admin@uji.sch.id \
+            bash deploy/pasang-server.sh --ya 2>&1 | tee pasang.log
+      - name: Aplikasi hidup
+        run: |
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost/up)" = 200
+          curl -s http://localhost/masuk | grep -q "wire:snapshot"
+          curl -sI http://localhost/masuk | grep -qi "x-content-type-options: nosniff"
+          sudo supervisorctl status namche-worker | grep -q RUNNING
+          test -f /etc/cron.d/namche && test -x /usr/local/bin/namche-backup.sh
+          sudo grep -q '^DB_PASSWORD=' /root/.namche-rahasia
+          sudo -u www-data php /var/www/namche_app/artisan tinker --execute='echo App\Models\User::where("username","admin.uji")->first()->hasRole("super_admin") ? "ADMIN-OK" : "ADMIN-GAGAL";' | grep -q ADMIN-OK
+      - name: Pasang ulang (idempoten)
+        run: |
+          sudo DOMAIN=localhost SKIP_TLS=1 SKIP_FIREWALL=1 REPO_URL="$GITHUB_WORKSPACE" REF="$GITHUB_SHA" \
+            ADMIN_NAMA="Admin Uji" ADMIN_USERNAME=admin.uji ADMIN_EMAIL=admin@uji.sch.id \
+            bash deploy/pasang-server.sh --ya 2>&1 | tee pasang2.log
+          grep -q "sudah ada; dilewati" pasang2.log
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost/up)" = 200
+      - name: Backup dan uji pemulihan pada hasil pemasangan
+        run: |
+          sudo /usr/local/bin/namche-backup.sh
+          sudo /usr/local/bin/namche-pulihkan.sh --uji "$(sudo sh -c 'ls -t /var/backups/namche/namche_db_*.gpg | head -1')" | tee pulih.txt
+          grep -q "UJI PEMULIHAN LULUS" pulih.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: log-pemasangan
+          path: |
+            pasang.log
+            pasang2.log
+            pulih.txt
