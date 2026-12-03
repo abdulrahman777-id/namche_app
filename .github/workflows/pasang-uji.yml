@@ -39,7 +39,7 @@ jobs:
           sudo supervisorctl status namche-worker | grep -q RUNNING
           test -f /etc/cron.d/namche && test -x /usr/local/bin/namche-backup.sh
           sudo grep -q '^DB_PASSWORD=' /root/.namche-rahasia
-          sudo -u www-data php /var/www/namche_app/artisan tinker --execute='echo App\Models\User::where("username","admin.uji")->first()->hasRole("super_admin") ? "ADMIN-OK" : "ADMIN-GAGAL";' | grep -q ADMIN-OK
+          test "$(echo "select count(*) from users u join model_has_roles m on m.model_id=u.id join roles r on r.id=m.role_id where u.username='admin.uji' and r.name='super_admin'" | sudo -u postgres psql -tA namche_app)" = 1
       - name: Pasang ulang (idempoten)
         run: |
           set -o pipefail

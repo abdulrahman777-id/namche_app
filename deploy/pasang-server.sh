@@ -197,7 +197,9 @@ LREOF
 # ---------- akun pertama (opsional) ----------
 if [ -n "${ADMIN_USERNAME:-}" ] && [ -n "${ADMIN_EMAIL:-}" ]; then
   info "Akun Super Admin pertama"
-  if sudo -u www-data php artisan tinker --execute='echo App\Models\User::where("username", "'"${ADMIN_USERNAME}"'")->exists() ? "ADA" : "";' 2>/dev/null | grep -q ADA; then
+  [[ "$ADMIN_USERNAME" =~ ^[A-Za-z0-9._-]{3,50}$ ]] || gagal "ADMIN_USERNAME tidak valid (huruf, angka, titik, strip, garis bawah; 3–50)."
+  ADA="$(echo "select 1 from users where username = :'u'" | sudo -u postgres psql -tA -v u="$ADMIN_USERNAME" "$DB_NAME")"
+  if [ "$ADA" = 1 ]; then
     echo "Akun ${ADMIN_USERNAME} sudah ada; dilewati."
   else
     artisan akun:buat-superadmin "${ADMIN_NAMA:-Super Admin}" "$ADMIN_USERNAME" "$ADMIN_EMAIL"
