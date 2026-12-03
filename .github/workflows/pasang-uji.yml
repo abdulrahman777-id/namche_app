@@ -32,6 +32,7 @@ jobs:
             bash deploy/pasang-server.sh --ya 2>&1 | tee pasang.log
       - name: Aplikasi hidup
         run: |
+          set -x
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost/up)" = 200
           curl -s http://localhost/masuk | grep -q "wire:snapshot"
           curl -sI http://localhost/masuk | grep -qi "x-content-type-options: nosniff"
