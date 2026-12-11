@@ -184,3 +184,12 @@ describe('halaman akun di panel admin', function () {
         }
     });
 });
+
+it('terjemahan Indonesia tantangan 2FA tidak memuat salah ketik bawaan Filament', function () {
+    app()->setLocale('id');
+
+    expect(__('filament-panels::auth/multi-factor/app/provider.login_form.code.label'))
+        ->toBe('Masukkan kode 6 digit dari aplikasi authenticator')
+        ->and(__('filament-panels::auth/multi-factor/app/provider.login_form.code.actions.use_recovery_code.label'))
+        ->toBe('Gunakan kode pemulihan sebagai gantinya');
+});

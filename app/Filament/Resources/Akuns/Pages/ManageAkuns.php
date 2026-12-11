@@ -14,6 +14,8 @@ class ManageAkuns extends ManageRecords
 {
     protected static string $resource = AkunResource::class;
 
+    protected ?string $heading = 'Akun guru dan staf';
+
     protected function getHeaderActions(): array
     {
         return [
