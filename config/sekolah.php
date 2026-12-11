@@ -5,6 +5,10 @@
  * (disimpan di tabel `pengaturan`; nilai di sana menimpa nilai bawaan ini).
  */
 return [
+    'keamanan' => [
+        // Akun panel admin (Super Admin, Admin/TU) wajib memakai aplikasi autentikator. Matikan hanya untuk pengujian.
+        'wajib_2fa_admin' => (bool) env('WAJIB_2FA_ADMIN', true),
+    ],
     'presensi' => [
         // Guru dapat mengisi presensi sampai H+N dari tanggal sesi (PRD FR-10: H+1). Setelah itu hanya wali kelas.
         'batas_isi_hari' => 1,

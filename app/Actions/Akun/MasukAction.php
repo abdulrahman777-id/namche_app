@@ -19,6 +19,9 @@ class MasukAction
     /** Batas kegagalan per IP (semua akun) dalam 15 menit; longgar karena wifi sekolah memakai satu IP bersama. */
     public const MAKS_GAGAL_PER_IP = 300;
 
+    /** Penanda sesi yang dibuat lewat /masuk (tanpa tantangan 2FA panel admin). */
+    public const PENANDA_SESI = 'masuk_lewat_pwa';
+
     private static ?string $hashPalsu = null;
 
     public function __construct(private CatatAudit $audit) {}
@@ -64,6 +67,8 @@ class MasukAction
         RateLimiter::clear($kunci);
 
         Auth::login($user, $ingat);
+        // Sesi dari /masuk tidak melewati tantangan 2FA; panel admin meminta masuk ulang (lihat WajibkanMfaAdmin).
+        session()->put(self::PENANDA_SESI, true);
         $user->forceFill(['terakhir_login' => now()])->save();
         $this->audit->jalankan('login', $user, userId: $user->id);
 

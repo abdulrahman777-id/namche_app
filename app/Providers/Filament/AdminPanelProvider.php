@@ -5,6 +5,8 @@ namespace App\Providers\Filament;
 use App\Enums\Izin;
 use App\Http\Middleware\HeaderKeamanan;
 use App\Http\Middleware\PaksaGantiPassword;
+use App\Http\Middleware\WajibkanMfaAdmin;
+use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -33,6 +35,9 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
+            // Autentikasi dua langkah wajib untuk semua akun panel (aplikasi autentikator + kode pemulihan).
+            ->multiFactorAuthentication([AppAuthentication::make()->recoverable()], isRequired: true)
+            ->multiFactorAuthenticationRequiredMiddlewareName(WajibkanMfaAdmin::class)
             ->brandName('SMAN 6 Yogyakarta')
             ->brandLogo(fn () => new HtmlString(
                 '<span style="display:flex;align-items:center;gap:.6rem;font-weight:600;white-space:nowrap">'

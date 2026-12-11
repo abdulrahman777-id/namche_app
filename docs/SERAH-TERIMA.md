@@ -12,7 +12,8 @@ Urutan yang disarankan: pasang dan uji di **staging** (domain/subdomain terpisah
 | ☐ | Domain/subdomain (mis. `sekolah.sman6…sch.id`) mengarah ke IP VPS; staging di subdomain lain | P/T | `dig +short <domain>` |
 | ☐ | Nomor WhatsApp **khusus sekolah** (bukan nomor pribadi) + akun Fonnte, paket dan kuota sesuai perkiraan pesan (lihat UJI-BEBAN.md) | P | Dasbor Fonnte: perangkat terhubung |
 | ☐ | Penanggung jawab data pribadi ditunjuk; surat pemberitahuan/persetujuan orang tua disiapkan | P | Dokumen |
-| ☐ | Keputusan kebijakan: lama arsip presensi/izin, retensi log WhatsApp (bawaan 90 hari), 2FA admin | P | Catatan keputusan |
+| ☐ | Keputusan kebijakan: lama arsip presensi/izin, retensi log WhatsApp (bawaan 90 hari) | P | Catatan keputusan |
+| ☐ | Setiap admin (Super Admin/TU) punya ponsel dengan aplikasi autentikator (Google Authenticator/Aegis/Microsoft Authenticator) — 2FA panel admin **wajib** | P | Daftar admin + ponsel |
 | ☐ | Keputusan teknis tercatat: `BCRYPT_ROUNDS=10`, sesi 8 jam (alasan di UJI-BEBAN.md) — setuju/ubah | P/T | Catatan keputusan |
 | ☐ | Berkas Dapodik asli (guru, peserta didik) dan jadwal (CSV) tersedia **di komputer TU**, tidak dikirim lewat chat/Git | U | Berkas ada, disimpan terenkripsi |
 | ☐ | Pengelola kata sandi/brankas untuk rahasia (bagian 13) disepakati | P/T | Brankas dibuat |
@@ -85,8 +86,9 @@ php artisan akun:buat-superadmin "Nama Admin" admin.sekolah admin@sman6.sch.id  
 ```
 | ☐ | Butir | Peran | Bukti |
 |---|---|---|---|
-| ☐ | Super Admin pertama dibuat; masuk di `/admin` (login pakai **email**), password diganti dan disimpan di brankas | T/P | Panel admin terbuka |
-| ☐ | Akun Super Admin kedua untuk cadangan (orang berbeda) | P | Dapat masuk |
+| ☐ | Super Admin pertama dibuat; masuk di `/admin` (login pakai **email**), pindai kode QR dengan aplikasi autentikator, **simpan kode pemulihan** di brankas, password diganti | T/P | Panel admin terbuka; kolom 2FA ✓ di *Akun dan peran* |
+| ☐ | Akun Super Admin kedua untuk cadangan (orang berbeda): panel → *Akun → Akun dan peran* → *Buat akun staf* (atau beri peran ke akun guru yang ada) | P | Dapat masuk dengan 2FA |
+| ☐ | Akun Admin/TU dibuat lewat *Buat akun staf* (email wajib); Kepala Sekolah diberi peran lewat *Atur peran jabatan* setelah impor guru | P/U | Kolom *Peran* sesuai |
 | ☐ | Identitas sekolah (nama, NPSN, alamat, kontak) | U | Panel → Identitas sekolah |
 | ☐ | Tahun ajaran dan semester **aktif** (hanya satu), tanggal benar | U | Panel → Tahun ajaran/Semester |
 | ☐ | Jam pelajaran global (jam ke-1…, istirahat), hari libur | U | Panel → Jam pelajaran/Hari libur |

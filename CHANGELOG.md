@@ -2,6 +2,11 @@
 
 Dokumen keputusan rinci per fase ada di `docs/FASE-N.md`.
 
+## Setelah Fase 8 — akun admin dan keamanan
+- **2FA wajib untuk panel admin** (aplikasi autentikator + kode pemulihan; rahasia terenkripsi). Sesi dari `/masuk` diminta masuk ulang saat membuka `/admin`. Dapat dimatikan sementara dengan `WAJIB_2FA_ADMIN=false` (tidak disarankan).
+- **Halaman *Akun dan peran***: daftar akun guru/staf, *Buat akun staf*, *Atur peran jabatan* (Super Admin, Admin TU, Kepala Sekolah; Super Admin terakhir dilindungi; tercatat di audit), atur ulang password, reset 2FA. Perintah `akun:reset-2fa`.
+- Reset password lewat WhatsApp (`/lupa-password`), skrip pemasangan server otomatis (`deploy/pasang-server.sh`, diuji di CI), `akun:buat-superadmin`.
+
 ## Fase 8 — Penguatan, uji beban, dokumentasi
 - Keamanan: 19 advisori dependensi ditutup (Filament 5.12.3, Livewire 4.4.10); header keamanan; batas login per IP; waktu respons login seragam; HTTPS/cookie secure di produksi; properti Livewire dikunci; batas laju ekspor; `.gitignore` privasi. Lihat docs/KEAMANAN.md.
 - Perkakas uji beban: `beban:siapkan/bersihkan` (data fiktif hingga ±1,3 juta presensi), `beban:agregat`, `tools/uji-beban.mjs`, workflow manual.
