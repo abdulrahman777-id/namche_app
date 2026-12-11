@@ -72,7 +72,7 @@ class AkunResource extends Resource
                 TextColumn::make('username')->label('Username')->searchable()->copyable(),
                 TextColumn::make('email')->label('Email')->searchable()->placeholder('—'),
                 TextColumn::make('peran')->label('Peran')->badge()
-                    ->state(fn (User $r) => $r->roles->map(fn ($role) => Peran::tryFrom($role->name)?->label() ?? $role->name)->all()),
+                    ->state(fn (User $r) => $r->roles->pluck('name')->map(fn (string $nama) => Peran::tryFrom($nama)?->label() ?? $nama)->all()),
                 IconColumn::make('dua_langkah')->label('2FA')->boolean()->state(fn (User $r) => $r->punya2fa()),
                 TextColumn::make('terakhir_login')->label('Terakhir masuk')->dateTime('d-m-Y H:i')->placeholder('—')->sortable(),
             ])
@@ -80,7 +80,7 @@ class AkunResource extends Resource
                 SelectFilter::make('peran')->label('Peran')
                     ->options(collect(Peran::cases())->reject(fn (Peran $p) => in_array($p, [Peran::Siswa, Peran::OrangTua], true))
                         ->mapWithKeys(fn (Peran $p) => [$p->value => $p->label()])->all())
-                    ->query(fn (Builder $query, array $data) => $query->when($data['value'] ?? null, fn ($w, $v) => $w->role($v))),
+                    ->query(fn (Builder $query, array $data) => $query->when($data['value'] ?? null, fn (Builder $w, string $v) => $w->whereHas('roles', fn (Builder $r) => $r->where('name', $v)))),
             ])
             ->recordActions([
                 ActionGroup::make([

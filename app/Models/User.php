@@ -18,6 +18,11 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
 
+/**
+ * @property TipeAkun $tipe
+ * @property ?string $app_authentication_secret
+ * @property ?array<string> $app_authentication_recovery_codes
+ */
 #[Fillable(['name', 'username', 'email', 'password', 'tipe', 'must_change_password', 'terakhir_login'])]
 #[Hidden(['password', 'remember_token', 'app_authentication_secret', 'app_authentication_recovery_codes'])]
 class User extends Authenticatable implements FilamentUser, HasAppAuthentication, HasAppAuthenticationRecovery

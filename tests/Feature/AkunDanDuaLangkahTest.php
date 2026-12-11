@@ -158,7 +158,9 @@ describe('halaman akun di panel admin', function () {
             ->assertActionHidden(TestAction::make('atur_peran')->table($this->guru))
             ->assertActionHidden('buat_staf')
             ->assertActionVisible(TestAction::make('reset_password')->table($this->guru))
-            ->assertActionHidden(TestAction::make('reset_password')->table($this->sa));
+            ->assertActionHidden(TestAction::make('reset_password')->table($this->sa))
+            ->filterTable('peran', 'admin_tu')
+            ->assertCanSeeTableRecords([$this->tu])->assertCanNotSeeTableRecords([$this->sa, $this->guru]);
     });
 
     it('Super Admin mengatur peran dan membuat akun staf dari halaman', function () {
