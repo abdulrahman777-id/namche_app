@@ -3,6 +3,7 @@
 namespace App\Imports\Dapodik;
 
 use App\Imports\TemplateXlsx;
+use App\Models\Guru;
 
 /**
  * Template Excel input manual guru (untuk guru yang belum ada di Dapodik).
@@ -22,14 +23,19 @@ class TemplateGuru
             $path,
             [
                 'Template input guru - Aplikasi Sekolah SMAN 6 Yogyakarta',
-                'Isi mulai baris ke-6; jangan ubah judul kolom di baris ke-5. NIK wajib dan unik. NIP/NUPTK boleh kosong (guru honor/GTT). JK: L atau P. Tanggal lahir: dd-mm-yyyy. HP dipakai sebagai nomor WhatsApp.',
+                'Isi mulai baris ke-6; jangan ubah judul kolom di baris ke-5. NIK wajib dan unik. NIP/NUPTK boleh kosong untuk guru tidak tetap (GTT/PTT atau Guru Honor Sekolah: pilih di kolom Status Kepegawaian). JK: L atau P. Tanggal lahir: dd-mm-yyyy. HP dipakai sebagai nomor WhatsApp.',
                 'Akun dibuat otomatis; username = NIP, bila kosong NUPTK, lalu email, lalu NIK. Password awal dicetak di Akun > Password awal.',
                 'Kolom NIK, NIP, NUPTK, dan HP sudah berformat teks agar angka 0 di depan dan 16 digit NIK tidak rusak.',
             ],
             self::KOLOM,
             [28, 20, 22, 20, 6, 16, 14, 18, 18, 20, 24, 6, 6, 18, 18, 16, 26],
-            [1, 2, 3, 15],
-            [4 => ['L', 'P']],
+            [1, 2, 3, 6, 11, 12, 15],
+            [
+                1 => TemplateXlsx::panjangTepat(16, 'NIK 16 digit angka, tanpa spasi.'),
+                4 => TemplateXlsx::daftar(['L', 'P'], 'Pilih L (laki-laki) atau P (perempuan).'),
+                7 => TemplateXlsx::daftar(Guru::STATUS_KEPEGAWAIAN, 'Guru tidak tetap: pilih GTT/PTT atau Guru Honor Sekolah.', ketat: false),
+                8 => TemplateXlsx::daftar(Guru::JENIS_PTK, 'Pilih jenis PTK.', ketat: false),
+            ],
         );
     }
 }

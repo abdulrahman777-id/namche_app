@@ -19,7 +19,7 @@ enum JenisImpor: string
     public function label(): string
     {
         return match ($this) {
-            self::Guru => 'Daftar guru (PTK)',
+            self::Guru => 'Daftar guru (Dapodik atau template guru/GTT)',
             self::Siswa => 'Daftar peserta didik',
             self::Jadwal => 'Jadwal pelajaran (CSV)',
             self::Karyawan => 'Karyawan/PTT (template Excel)',

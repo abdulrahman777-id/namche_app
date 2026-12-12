@@ -24,7 +24,13 @@ class TemplateKaryawan
             self::KOLOM,
             [28, 22, 6, 22, 20, 20, 28, 12],
             [1, 5],
-            [2 => ['L', 'P'], 3 => Karyawan::JABATAN, 4 => Karyawan::STATUS_KEPEGAWAIAN, 7 => ['Ya', 'Tidak']],
+            [
+                1 => TemplateXlsx::panjangTepat(16, 'NIK 16 digit angka, tanpa spasi.'),
+                2 => TemplateXlsx::daftar(['L', 'P'], 'Pilih L (laki-laki) atau P (perempuan).'),
+                3 => TemplateXlsx::daftar(Karyawan::JABATAN, 'Pilih jabatan dari daftar.', ketat: false),
+                4 => TemplateXlsx::daftar(Karyawan::STATUS_KEPEGAWAIAN, 'Pilih status kepegawaian.', ketat: false),
+                7 => TemplateXlsx::daftar(['Ya', 'Tidak'], 'Ya = dibuatkan akun staf untuk masuk aplikasi.'),
+            ],
         );
     }
 }

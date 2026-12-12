@@ -16,6 +16,11 @@ class Guru extends Model
 
     protected $guarded = [];
 
+    /** Status kepegawaian umum (saran pada formulir dan pilihan template; nilai lain dari Dapodik tetap diterima). */
+    public const STATUS_KEPEGAWAIAN = ['PNS', 'PPPK', 'GTY/PTY', 'GTT/PTT Provinsi', 'GTT/PTT Kab/Kota', 'Guru Honor Sekolah', 'Tenaga Honor Sekolah', 'Lainnya'];
+
+    public const JENIS_PTK = ['Guru Mapel', 'Guru BK', 'Guru Kelas', 'Guru Pendamping Khusus', 'Kepala Sekolah', 'Tenaga Administrasi Sekolah', 'Lainnya'];
+
     protected function casts(): array
     {
         return ['tanggal_lahir' => 'date'];

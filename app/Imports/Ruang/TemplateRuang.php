@@ -25,7 +25,12 @@ class TemplateRuang
             self::KOLOM,
             [12, 28, 24, 12, 20, 16, 12, 36],
             [0],
-            [2 => array_values(JenisRuang::opsi()), 5 => array_values(KondisiRuang::opsi())],
+            [
+                2 => TemplateXlsx::daftar(array_values(JenisRuang::opsi()), 'Pilih jenis ruang dari daftar.'),
+                3 => TemplateXlsx::bulat(0, 65000, 'Jumlah orang, angka bulat.'),
+                5 => TemplateXlsx::daftar(array_values(KondisiRuang::opsi()), 'Pilih kondisi ruang.'),
+                6 => TemplateXlsx::desimal('Luas dalam m2, angka (boleh desimal).'),
+            ],
         );
     }
 }

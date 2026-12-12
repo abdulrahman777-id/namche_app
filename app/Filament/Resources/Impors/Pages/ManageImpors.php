@@ -25,6 +25,11 @@ class ManageImpors extends ManageRecords
                 ->icon(Heroicon::OutlinedArrowDownTray)
                 ->color('gray')
                 ->url(route('template-jadwal.unduh')),
+            Action::make('template_guru')
+                ->label('Unduh template guru (GTT)')
+                ->icon(Heroicon::OutlinedArrowDownTray)
+                ->color('gray')
+                ->url(route('template-guru.unduh')),
             Action::make('template_karyawan')
                 ->label('Unduh template karyawan')
                 ->icon(Heroicon::OutlinedArrowDownTray)

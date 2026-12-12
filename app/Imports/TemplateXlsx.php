@@ -25,13 +25,42 @@ final class TemplateXlsx
     private const MAKS_PANJANG_DAFTAR = 255;
 
     /**
+     * Pilihan dari daftar (dropdown). $ketat=false: nilai lain tetap boleh setelah peringatan (mis. istilah Dapodik).
+     *
+     * @param  list<string>  $daftar
+     * @return array<string, mixed>
+     */
+    public static function daftar(array $daftar, string $petunjuk = 'Pilih dari daftar.', bool $ketat = true): array
+    {
+        return ['tipe' => 'list', 'daftar' => $daftar, 'petunjuk' => $petunjuk, 'ketat' => $ketat];
+    }
+
+    /** Teks dengan panjang tepat (mis. NIK 16 digit). @return array<string, mixed> */
+    public static function panjangTepat(int $panjang, string $petunjuk): array
+    {
+        return ['tipe' => 'textLength', 'operator' => 'equal', 'nilai' => (string) $panjang, 'petunjuk' => $petunjuk, 'ketat' => true];
+    }
+
+    /** Bilangan bulat dalam rentang. @return array<string, mixed> */
+    public static function bulat(int $min, int $maks, string $petunjuk): array
+    {
+        return ['tipe' => 'whole', 'operator' => 'between', 'nilai' => (string) $min, 'nilai2' => (string) $maks, 'petunjuk' => $petunjuk, 'ketat' => true];
+    }
+
+    /** Angka desimal tidak negatif. @return array<string, mixed> */
+    public static function desimal(string $petunjuk): array
+    {
+        return ['tipe' => 'decimal', 'operator' => 'greaterThanOrEqual', 'nilai' => '0', 'petunjuk' => $petunjuk, 'ketat' => true];
+    }
+
+    /**
      * @param  list<string>  $catatan  baris keterangan di atas header
      * @param  list<string>  $kolom  judul kolom (baris header tepat setelah catatan)
      * @param  list<int>  $lebar  lebar kolom per indeks
      * @param  list<int>  $kolomTeks  indeks kolom (mulai 0) berformat teks
-     * @param  array<int, list<string>>  $pilihan  indeks kolom => daftar pilihan dropdown
+     * @param  array<int, array<string, mixed>>  $validasi  indeks kolom => aturan (lihat daftar(), panjangTepat(), bulat(), desimal())
      */
-    public static function tulis(string $path, array $catatan, array $kolom, array $lebar, array $kolomTeks = [], array $pilihan = []): void
+    public static function tulis(string $path, array $catatan, array $kolom, array $lebar, array $kolomTeks = [], array $validasi = []): void
     {
         $opsi = new Options;
         foreach ($lebar as $i => $w) {
@@ -46,15 +75,14 @@ final class TemplateXlsx
         $writer->addRow(Row::fromValues($kolom, (new Style)->setFontBold()));
         $writer->close();
 
-        self::sunting($path, count($catatan) + 1, $lebar, $kolomTeks, $pilihan);
+        self::sunting($path, count($catatan) + 1, $kolomTeks, $validasi);
     }
 
     /**
-     * @param  list<int>  $lebar
      * @param  list<int>  $kolomTeks
-     * @param  array<int, list<string>>  $pilihan
+     * @param  array<int, array<string, mixed>>  $validasi
      */
-    private static function sunting(string $path, int $barisHeader, array $lebar, array $kolomTeks, array $pilihan): void
+    private static function sunting(string $path, int $barisHeader, array $kolomTeks, array $validasi): void
     {
         $zip = new ZipArchive;
         if ($zip->open($path) !== true) {
@@ -74,21 +102,14 @@ final class TemplateXlsx
             $zip->addFromString('xl/styles.xml', $gaya);
         }
 
-        if ($pilihan !== []) {
+        if ($validasi !== []) {
             $awal = $barisHeader + 1;
             $akhir = $barisHeader + self::BARIS_DATA;
             $xml = '';
-            foreach ($pilihan as $i => $daftar) {
-                $rumus = implode(',', $daftar);
-                if (str_contains($rumus, '"') || strlen($rumus) > self::MAKS_PANJANG_DAFTAR) {
-                    throw new InvalidArgumentException('Daftar pilihan terlalu panjang atau memuat tanda kutip.');
-                }
-                $huruf = self::huruf($i);
-                $xml .= '<dataValidation type="list" allowBlank="1" showInputMessage="1" showErrorMessage="1" errorStyle="stop"'
-                    .' errorTitle="Pilihan tidak valid" error="Pilih salah satu dari daftar." sqref="'.$huruf.$awal.':'.$huruf.$akhir.'">'
-                    .'<formula1>"'.htmlspecialchars($rumus, ENT_XML1 | ENT_QUOTES).'"</formula1></dataValidation>';
+            foreach ($validasi as $i => $aturan) {
+                $xml .= self::aturanXml((string) $aturan['tipe'], $aturan, self::huruf($i).$awal.':'.self::huruf($i).$akhir);
             }
-            $blok = '<dataValidations count="'.count($pilihan).'">'.$xml.'</dataValidations>';
+            $blok = '<dataValidations count="'.count($validasi).'">'.$xml.'</dataValidations>';
             $sheet = str_contains($sheet, '<legacyDrawing')
                 ? str_replace('<legacyDrawing', $blok.'<legacyDrawing', $sheet)
                 : str_replace('</worksheet>', $blok.'</worksheet>', $sheet);
@@ -96,6 +117,31 @@ final class TemplateXlsx
 
         $zip->addFromString('xl/worksheets/sheet1.xml', $sheet);
         $zip->close();
+    }
+
+    /** @param  array<string, mixed>  $a */
+    private static function aturanXml(string $tipe, array $a, string $rentang): string
+    {
+        $e = fn (string $teks) => htmlspecialchars($teks, ENT_XML1 | ENT_QUOTES);
+        $ketat = (bool) ($a['ketat'] ?? true);
+        $petunjuk = (string) ($a['petunjuk'] ?? '');
+
+        if ($tipe === 'list') {
+            $rumus = implode(',', $a['daftar']);
+            if (str_contains($rumus, '"') || strlen($rumus) > self::MAKS_PANJANG_DAFTAR) {
+                throw new InvalidArgumentException('Daftar pilihan terlalu panjang atau memuat tanda kutip.');
+            }
+            $isi = '<formula1>"'.$e($rumus).'"</formula1>';
+            $galat = $ketat ? 'Pilih salah satu dari daftar.' : 'Nilai ini tidak ada di daftar. Lanjutkan hanya bila memang istilah yang benar.';
+        } else {
+            $isi = '<formula1>'.$e((string) $a['nilai']).'</formula1>'.(isset($a['nilai2']) ? '<formula2>'.$e((string) $a['nilai2']).'</formula2>' : '');
+            $galat = $petunjuk;
+        }
+
+        return '<dataValidation type="'.$tipe.'"'.($tipe === 'list' ? '' : ' operator="'.$a['operator'].'"')
+            .' errorStyle="'.($ketat ? 'stop' : 'warning').'" allowBlank="1" showInputMessage="1" showErrorMessage="1"'
+            .' promptTitle="Petunjuk" prompt="'.$e($petunjuk).'" errorTitle="Isian tidak sesuai" error="'.$e($galat).'" sqref="'.$rentang.'">'
+            .$isi.'</dataValidation>';
     }
 
     private static function huruf(int $indeks): string

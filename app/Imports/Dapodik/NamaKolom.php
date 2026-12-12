@@ -17,6 +17,25 @@ final class NamaKolom
         return trim($teks);
     }
 
+    /**
+     * Samakan huruf besar/kecil dengan entri daftar bila cocok; selain itu kembalikan teks apa adanya.
+     *
+     * @param  list<string>  $daftar
+     */
+    public static function samakanDenganDaftar(?string $nilai, array $daftar): ?string
+    {
+        if ($nilai === null) {
+            return null;
+        }
+        foreach ($daftar as $item) {
+            if (mb_strtolower($item) === mb_strtolower($nilai)) {
+                return $item;
+            }
+        }
+
+        return $nilai;
+    }
+
     /** Ubah nilai sel menjadi teks bersih; angka tidak memakai notasi ilmiah. */
     public static function teks(mixed $nilai): ?string
     {

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Gurus\Schemas;
 
+use App\Models\Guru;
 use App\Services\Fonnte\NomorWa;
 use App\Services\Fonnte\PengaturanFonnte;
 use Filament\Forms\Components\DatePicker;
@@ -42,8 +43,8 @@ class GuruForm
                     ->columns(2)
                     ->schema([
                         TextInput::make('status_kepegawaian')->label('Status kepegawaian')
-                            ->datalist(['PNS', 'PPPK', 'Guru Honor Sekolah', 'Tenaga Honor Sekolah']),
-                        TextInput::make('jenis_ptk')->label('Jenis PTK')->maxLength(255),
+                            ->datalist(Guru::STATUS_KEPEGAWAIAN),
+                        TextInput::make('jenis_ptk')->label('Jenis PTK')->maxLength(255)->datalist(Guru::JENIS_PTK),
                         TextInput::make('tugas_tambahan')->label('Tugas tambahan')->maxLength(255)
                             ->helperText('Dasar usulan role (wali kelas, waka, dll.); role tetap dikonfirmasi admin.'),
                         TextInput::make('kode_asc')->label('Kode aSc')->maxLength(50)

@@ -85,11 +85,11 @@ class ImporKaryawan extends ImporXlsxSederhana
             $this->catat($nomor, $nama, 'peringatan', "Nomor {$kontak} tidak tampak seperti nomor ponsel; tetap disimpan apa adanya.");
         }
 
-        $jabatan = $this->cocokkan($ambil('jabatan'), Karyawan::JABATAN);
+        $jabatan = NamaKolom::samakanDenganDaftar($ambil('jabatan'), Karyawan::JABATAN);
         if ($jabatan !== null && ! in_array($jabatan, Karyawan::JABATAN, true)) {
             $this->catat($nomor, $nama, 'peringatan', "Jabatan \"{$jabatan}\" tidak ada di daftar; tetap disimpan apa adanya.");
         }
-        $status = $this->cocokkan($ambil('status kepegawaian'), Karyawan::STATUS_KEPEGAWAIAN);
+        $status = NamaKolom::samakanDenganDaftar($ambil('status kepegawaian'), Karyawan::STATUS_KEPEGAWAIAN);
         if ($status !== null && ! in_array($status, Karyawan::STATUS_KEPEGAWAIAN, true)) {
             $this->catat($nomor, $nama, 'peringatan', "Status kepegawaian \"{$status}\" tidak ada di daftar; tetap disimpan apa adanya.");
         }
@@ -144,24 +144,5 @@ class ImporKaryawan extends ImporXlsxSederhana
     private function ya(?string $nilai): bool
     {
         return in_array(mb_strtolower((string) $nilai), ['ya', 'y', 'yes', '1', 'true'], true);
-    }
-
-    /**
-     * Samakan huruf besar/kecil dengan entri daftar bila cocok; selain itu kembalikan teks apa adanya.
-     *
-     * @param  list<string>  $daftar
-     */
-    private function cocokkan(?string $nilai, array $daftar): ?string
-    {
-        if ($nilai === null) {
-            return null;
-        }
-        foreach ($daftar as $item) {
-            if (mb_strtolower($item) === mb_strtolower($nilai)) {
-                return $item;
-            }
-        }
-
-        return $nilai;
     }
 }

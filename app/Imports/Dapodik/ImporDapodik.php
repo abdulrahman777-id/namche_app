@@ -142,8 +142,8 @@ class ImporDapodik implements ProsesImpor
             'jk' => NamaKolom::jenisKelamin($baris['jk'] ?? null),
             'tempat_lahir' => $ambil('tempat lahir'),
             'tanggal_lahir' => $tanggalLahir,
-            'status_kepegawaian' => $ambil('status kepegawaian'),
-            'jenis_ptk' => $ambil('jenis ptk'),
+            'status_kepegawaian' => NamaKolom::samakanDenganDaftar($ambil('status kepegawaian'), Guru::STATUS_KEPEGAWAIAN),
+            'jenis_ptk' => NamaKolom::samakanDenganDaftar($ambil('jenis ptk'), Guru::JENIS_PTK),
             'tugas_tambahan' => $tugas,
             'alamat' => $this->gabungAlamat($baris, [
                 'alamat jalan' => '', 'rt' => 'RT ', 'rw' => 'RW ', 'desa kelurahan' => '', 'kecamatan' => 'Kec. ',

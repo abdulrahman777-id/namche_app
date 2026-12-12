@@ -6,6 +6,7 @@ use App\Enums\JenisImpor;
 use App\Enums\JenisRuang;
 use App\Enums\Peran;
 use App\Imports\Dapodik\PembacaDapodik;
+use App\Imports\Dapodik\TemplateGuru;
 use App\Imports\Karyawan\TemplateKaryawan;
 use App\Imports\Ruang\TemplateRuang;
 use App\Models\Guru;
@@ -221,9 +222,39 @@ describe('template Excel', function () {
         $zip->close();
         unlink($path);
 
-        expect($sheet)->toContain('<dataValidations count="2">')->toContain('sqref="C6:C505"')->toContain('sqref="F6:F505"')
+        expect($sheet)->toContain('<dataValidations count="4">')->toContain('sqref="C6:C505"')->toContain('sqref="F6:F505"')
             ->toContain('Ruang kelas,Laboratorium')->toContain('Baik,Rusak ringan,Rusak berat')
+            ->toContain('type="whole" operator="between"')->toContain('type="decimal" operator="greaterThanOrEqual"')
             ->and($sheet)->toMatch('/<col style="\d+" min="1" max="1"/');
+    });
+
+    it('template guru memuat dropdown status kepegawaian (GTT) dan jenis PTK, NIK 16 digit, serta kolom teks', function () {
+        $path = tempnam(sys_get_temp_dir(), 'tpl').'.xlsx';
+        app(TemplateGuru::class)->tulis($path);
+
+        $zip = new ZipArchive;
+        $zip->open($path);
+        $sheet = $zip->getFromName('xl/worksheets/sheet1.xml');
+        $zip->close();
+        unlink($path);
+
+        expect($sheet)->toContain('GTT/PTT Provinsi')->toContain('Guru Honor Sekolah')->toContain('Guru Mapel,Guru BK')
+            ->toContain('type="textLength" operator="equal"')->toContain('sqref="H6:H505"')->toContain('sqref="I6:I505"')
+            ->and($sheet)->toContain('errorStyle="warning"')->and(preg_match_all('/<col style="\d+"/', $sheet))->toBe(7);
+    });
+
+    it('guru tidak tetap dari template guru terimpor lengkap dengan akun dan status disamakan dengan daftar', function () {
+        $path = 'impor/gtt-'.uniqid().'.xlsx';
+        BerkasTemplate::buat(Storage::disk('local')->path($path), TemplateGuru::KOLOM, [[
+            'Nama' => 'Rina GTT', 'NIK' => '3471000000000301', 'NIP' => null, 'NUPTK' => null, 'JK' => 'P',
+            'Status Kepegawaian' => 'gtt/ptt provinsi', 'Jenis PTK' => 'guru mapel', 'HP' => '081200000301', 'Email' => null,
+        ]]);
+        $impor = app(BuatPratinjauImpor::class)->jalankan($path, 'gtt.xlsx', JenisImpor::Guru);
+        terapkanTemplate($impor);
+
+        $guru = Guru::query()->where('nik', '3471000000000301')->first();
+        expect($guru->status_kepegawaian)->toBe('GTT/PTT Provinsi')->and($guru->jenis_ptk)->toBe('Guru Mapel')
+            ->and($guru->nip)->toBeNull()->and(User::query()->find($guru->user_id)->username)->toBe('3471000000000301');
     });
 
     it('template yang sudah diisi tetap terbaca (NIK disimpan sebagai teks)', function () {
