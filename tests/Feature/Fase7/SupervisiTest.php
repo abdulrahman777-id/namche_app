@@ -54,7 +54,7 @@ afterEach(fn () => Carbon::setTestNow());
 
 describe('kategori', function () {
     it('mengelompokkan sesi menurut prioritas dan mengabaikan yang belum berlangsung', function () {
-        expect($this->supervisi->hitung($this->dari, $this->sampai, null, null))->toBe(['belum_diisi' => 1, 'pengganti' => 2, 'terlambat' => 1, 'tepat_waktu' => 1]);
+        expect($this->supervisi->hitung($this->dari, $this->sampai, null, null))->toBe(['belum_diisi' => 1, 'izin' => 0, 'pengganti' => 2, 'terlambat' => 1, 'tepat_waktu' => 1]);
 
         $ids = fn (string $k) => $this->supervisi->kueri($this->dari, $this->sampai, null, null, $k)->pluck('s.id')->sort()->values()->all();
         expect($ids('tepat_waktu'))->toBe([$this->tepat->id])
@@ -73,7 +73,7 @@ describe('kategori', function () {
     it('guru pengganti pada sesi belum diisi tetap dihitung belum diisi', function () {
         $this->belumDiisi->update(['guru_id_aktual' => $this->d['dewi']->id]);
 
-        expect($this->supervisi->hitung($this->dari, $this->sampai, null, null))->toMatchArray(['belum_diisi' => 1, 'pengganti' => 2]);
+        expect($this->supervisi->hitung($this->dari, $this->sampai, null, null))->toMatchArray(['belum_diisi' => 1, 'izin' => 0, 'pengganti' => 2]);
     });
 
     it('hari kemarin yang belum diisi langsung belum diisi', function () {
@@ -94,9 +94,9 @@ describe('kategori', function () {
     });
 
     it('filter guru, kelas, dan rentang tanggal', function () {
-        expect($this->supervisi->hitung($this->dari, $this->sampai, $this->d['dewi']->id, null))->toBe(['belum_diisi' => 0, 'pengganti' => 2, 'terlambat' => 0, 'tepat_waktu' => 0])
-            ->and($this->supervisi->hitung($this->dari, $this->sampai, null, $this->d['k2']->id))->toBe(['belum_diisi' => 0, 'pengganti' => 0, 'terlambat' => 0, 'tepat_waktu' => 0])
-            ->and($this->supervisi->hitung(Carbon::parse('2026-12-01'), Carbon::parse('2026-12-02'), null, null))->toBe(['belum_diisi' => 0, 'pengganti' => 0, 'terlambat' => 1, 'tepat_waktu' => 1]);
+        expect($this->supervisi->hitung($this->dari, $this->sampai, $this->d['dewi']->id, null))->toBe(['belum_diisi' => 0, 'izin' => 0, 'pengganti' => 2, 'terlambat' => 0, 'tepat_waktu' => 0])
+            ->and($this->supervisi->hitung($this->dari, $this->sampai, null, $this->d['k2']->id))->toBe(['belum_diisi' => 0, 'izin' => 0, 'pengganti' => 0, 'terlambat' => 0, 'tepat_waktu' => 0])
+            ->and($this->supervisi->hitung(Carbon::parse('2026-12-01'), Carbon::parse('2026-12-02'), null, null))->toBe(['belum_diisi' => 0, 'izin' => 0, 'pengganti' => 0, 'terlambat' => 1, 'tepat_waktu' => 1]);
     });
 });
 

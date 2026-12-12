@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Pemantauan\Widgets\IzinGuruMendatang;
 use App\Filament\Pemantauan\Widgets\JamKosongHariIni;
 use App\Filament\Pemantauan\Widgets\RingkasanMengajarBulanIni;
 use App\Filament\Widgets\GuruPiketHariIni;
@@ -34,6 +35,7 @@ class PemantauanPanelProvider extends PanelProvider
                 RingkasanMengajarBulanIni::class,
                 KehadiranHariIni::class,
                 JamKosongHariIni::class,
+                IzinGuruMendatang::class,
                 TrenKehadiran::class,
                 GuruPiketHariIni::class,
                 PengumumanTerbaru::class,

@@ -55,10 +55,10 @@ it('merekap bulan per guru terjadwal: mengajar, digantikan, dan jam kosong', fun
     $rekap = app(RekapGuruMengajar::class)->bulan(Carbon::parse('2026-12-15'));
     $budi = $rekap->firstWhere('guru_id', $this->d['budi']->id);
 
-    expect($budi)->toMatchArray(['terjadwal' => 5, 'tepat_waktu' => 1, 'terlambat' => 1, 'pengganti' => 1, 'jam_kosong' => 2, 'persen' => 40])
+    expect($budi)->toMatchArray(['terjadwal' => 5, 'tepat_waktu' => 1, 'terlambat' => 1, 'pengganti' => 1, 'izin' => 0, 'jam_kosong' => 2, 'persen' => 40])
         ->and($rekap->pluck('guru_id')->all())->not->toContain($this->d['dewi']->id);
 
-    expect(app(RekapGuruMengajar::class)->total($rekap))->toBe(['terjadwal' => 5, 'mengajar' => 2, 'pengganti' => 1, 'jam_kosong' => 2, 'persen' => 40]);
+    expect(app(RekapGuruMengajar::class)->total($rekap))->toBe(['terjadwal' => 5, 'mengajar' => 2, 'pengganti' => 1, 'izin' => 0, 'jam_kosong' => 2, 'persen' => 40]);
 });
 
 it('rekap hanya menghitung bulan yang dipilih dan dapat disaring per guru', function () {

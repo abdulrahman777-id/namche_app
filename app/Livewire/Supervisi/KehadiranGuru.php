@@ -134,7 +134,7 @@ class KehadiranGuru extends Component
         return view('livewire.supervisi.kehadiran-guru', [
             'lingkup' => $lingkup,
             'sesi' => $sesi,
-            'kategoriSesi' => $sesi->getCollection()->mapWithKeys(fn (SesiPembelajaran $s) => [$s->id => $supervisi->kategoriSesi($s)]),
+            'kategoriSesi' => collect($supervisi->kategoriBanyak($sesi->getCollection()->pluck('id'))),
             'hitung' => $supervisi->hitung($dari, $sampai, $guruId, $kelasId),
             'kategoriOpsi' => SupervisiSesi::KATEGORI,
             'guruOpsi' => Guru::query()->orderBy('nama')->pluck('nama', 'id'),

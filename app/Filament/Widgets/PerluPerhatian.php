@@ -17,8 +17,8 @@ use App\Models\NotifikasiWa;
 use App\Models\PasswordAwal;
 use App\Models\PengajuanIzin;
 use App\Models\PengajuanIzinJam;
-use App\Models\SesiPembelajaran;
 use App\Models\TahunAjaran;
+use App\Services\Supervisi\SupervisiSesi;
 use Filament\Widgets\Widget;
 
 /** Daftar hal yang perlu ditindak admin; yang sudah beres tampil di bawah dengan tanda centang. */
@@ -56,9 +56,8 @@ class PerluPerhatian extends Widget
         ];
         $item[] = [
             'label' => 'Jam kosong 7 hari terakhir (sesi belum diisi lengkap)',
-            'jumlah' => SesiPembelajaran::query()->belumLengkap()
-                ->whereDate('tanggal', '>=', now()->subDays(7)->toDateString())->whereDate('tanggal', '<', now()->toDateString())
-                ->whereIn('kelas_id', $kelasIds)->count(),
+            // Jam kosong sebenarnya: sesi berizin disetujui tidak dihitung.
+            'jumlah' => app(SupervisiSesi::class)->hitung(now()->subDays(7)->startOfDay(), now()->subDay()->startOfDay(), null, null)['belum_diisi'],
             'ikon' => 'heroicon-o-clipboard-document-check', 'url' => null,
         ];
         $item[] = [

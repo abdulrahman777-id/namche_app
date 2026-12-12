@@ -101,7 +101,7 @@ class SupervisiMengajar extends Page implements HasSchemas, HasTable
     public function table(Table $table): Table
     {
         $supervisi = app(SupervisiSesi::class);
-        $warna = ['belum_diisi' => 'danger', 'pengganti' => 'info', 'terlambat' => 'warning', 'tepat_waktu' => 'success'];
+        $warna = ['belum_diisi' => 'danger', 'izin' => 'primary', 'pengganti' => 'info', 'terlambat' => 'warning', 'tepat_waktu' => 'success'];
 
         return $table
             ->query(fn () => $this->kueriSesi())
@@ -137,7 +137,7 @@ class SupervisiMengajar extends Page implements HasSchemas, HasTable
             ->deferFilters(false)
             ->recordActions([
                 Action::make('pengganti')->label('Tugaskan pengganti')->icon(Heroicon::OutlinedUserPlus)
-                    ->visible(fn (SesiPembelajaran $r) => $supervisi->kategoriSesi($r) === 'belum_diisi' && Gate::allows('tugaskanPengganti', $r))
+                    ->visible(fn (SesiPembelajaran $r) => in_array($supervisi->kategoriSesi($r), ['belum_diisi', 'izin'], true) && Gate::allows('tugaskanPengganti', $r))
                     ->schema([
                         Select::make('guru_id')->label('Guru pengganti')->required()->searchable()
                             ->options(fn () => Guru::query()->orderBy('nama')->pluck('nama', 'id')),

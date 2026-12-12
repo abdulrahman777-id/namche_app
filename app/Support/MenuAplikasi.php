@@ -4,6 +4,8 @@ namespace App\Support;
 
 use App\Enums\Izin;
 use App\Enums\Peran;
+use App\Enums\StatusIzin;
+use App\Models\IzinMengajar;
 use App\Models\User;
 use App\Services\Bk\LingkupBk;
 use App\Services\Dashboard\LingkupDashboard;
@@ -67,6 +69,7 @@ class MenuAplikasi
         $persetujuan = fn () => $guruId() !== null || $user->hasAnyRole([Peran::WaliKelas->value, Peran::Waka->value]);
 
         $jumlahPersetujuan = fn () => $denganAngka ? $this->antrean->jumlah($user) : 0;
+        $izinMengajarMenunggu = fn () => $denganAngka && $guruId() !== null ? IzinMengajar::query()->where('guru_id', $guruId())->where('status', StatusIzin::Diajukan->value)->count() : 0;
         $pengumumanBaru = fn () => $denganAngka ? $this->audiens->untuk($user)->where('created_at', '>=', now()->subDays(3))->count() : 0;
 
         $daftar = [
@@ -75,6 +78,7 @@ class MenuAplikasi
             [fn () => $this->lingkup->untuk($user) !== null, 'dashboard', 'Dashboard kehadiran', 'Dashboard', fn () => 'Kehadiran per kelas, tren, dan alpa berulang', 'dashboard', 'chart-bar-square', 'toska', fn () => 0],
             [fn () => $punyaAnak() || ($user->can(Izin::AjukanIzinPerJam->value) && $user->siswa !== null), 'izin', $orangTua ? 'Izin anak' : 'Izin tidak mengikuti pelajaran', 'Izin', fn () => $orangTua ? 'Ajukan izin sakit atau keperluan keluarga' : 'Ajukan izin untuk jam pelajaran tertentu', 'izin', 'document-text', 'kunyit', fn () => 0],
             [$persetujuan, 'persetujuan', 'Persetujuan izin', 'Persetujuan', fn ($n) => $n > 0 ? $n.' menunggu keputusan Anda' : 'Tidak ada pengajuan yang menunggu', 'persetujuan', 'check-badge', 'kunyit', $jumlahPersetujuan],
+            [fn () => $guruId() !== null && $user->can(Izin::AjukanIzinMengajar->value), 'izin_mengajar', 'Izin mengajar', 'Izin mengajar', fn ($n) => $n > 0 ? $n.' pengajuan menunggu keputusan' : 'Ajukan izin tidak mengajar', 'izin.mengajar', 'document-minus', 'kunyit', $izinMengajarMenunggu],
             [fn () => true, 'pengumuman', 'Pengumuman', 'Pengumuman', fn ($n) => $n > 0 ? $n.' baru dalam tiga hari terakhir' : 'Kabar dan edaran dari sekolah', 'pengumuman', 'megaphone', 'saga', $pengumumanBaru],
             [fn () => $user->can(Izin::KoreksiPresensi->value) && ($user->hasRole(Peran::SuperAdmin->value) || $punyaKelasWali()), 'rekap', 'Rekap kelas dan koreksi presensi', 'Rekap', fn () => 'Ringkasan kelas perwalian Anda', 'wali.rekap', 'table-cells', 'daun', fn () => 0],
             [fn () => $pimpinan() || $wakaKurikulum() || ($user->can(Izin::LihatJurnalKelas->value) && $punyaKelasWali()), 'jurnal', 'Jurnal mengajar', 'Jurnal', fn () => 'Catatan materi dari setiap sesi', 'jurnal', 'book-open', 'toska', fn () => 0],

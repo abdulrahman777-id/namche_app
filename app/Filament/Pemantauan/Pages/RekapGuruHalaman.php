@@ -66,7 +66,7 @@ class RekapGuruHalaman extends Page
         return array_key_exists($this->bulan, $this->opsiBulan()) ? Carbon::createFromFormat('Y-m-d', $this->bulan.'-01')->startOfDay() : now()->startOfMonth();
     }
 
-    /** @return Collection<int, array{guru_id: int, nama: string, terjadwal: int, tepat_waktu: int, terlambat: int, pengganti: int, jam_kosong: int, persen: int}> */
+    /** @return Collection<int, array{guru_id: int, nama: string, terjadwal: int, tepat_waktu: int, terlambat: int, pengganti: int, izin: int, jam_kosong: int, persen: int}> */
     public function rekap(): Collection
     {
         return app(RekapGuruMengajar::class)->bulan($this->bulanTerpilih());
@@ -84,12 +84,12 @@ class RekapGuruHalaman extends Page
         $writer->openToFile($path);
         $writer->getCurrentSheet()->setName('Rekap per guru');
         $writer->addRow(Row::fromValues(['Rekap mengajar '.$bulan->locale('id')->translatedFormat('F Y')]));
-        $writer->addRow(Row::fromValues(['Mengajar = presensi dan kemajuan kelas tersimpan. Jam kosong = sesi sudah lewat tanpa itu. Persen = mengajar / terjadwal.']));
-        $writer->addRow(Row::fromValues(['Guru', 'Terjadwal', 'Tepat waktu', 'Terlambat', 'Digantikan', 'Jam kosong', 'Persen mengajar']));
+        $writer->addRow(Row::fromValues(['Mengajar = presensi dan kemajuan kelas tersimpan. Jam kosong = sesi sudah lewat tanpa itu dan tanpa izin disetujui. Persen = mengajar / (terjadwal - izin).']));
+        $writer->addRow(Row::fromValues(['Guru', 'Terjadwal', 'Tepat waktu', 'Terlambat', 'Digantikan', 'Izin disetujui', 'Jam kosong', 'Persen mengajar']));
         foreach ($rekap as $r) {
             // Nama diawali karakter rumus dinetralkan agar tidak dijalankan Excel.
             $nama = preg_match('/^[=+\-@\t\r]/', $r['nama']) === 1 ? "'".$r['nama'] : $r['nama'];
-            $writer->addRow(Row::fromValues([$nama, $r['terjadwal'], $r['tepat_waktu'], $r['terlambat'], $r['pengganti'], $r['jam_kosong'], $r['persen']]));
+            $writer->addRow(Row::fromValues([$nama, $r['terjadwal'], $r['tepat_waktu'], $r['terlambat'], $r['pengganti'], $r['izin'], $r['jam_kosong'], $r['persen']]));
         }
         $writer->close();
         $audit->jalankan('rekap-guru.ekspor', null, null, ['format' => 'xlsx', 'bulan' => $bulan->format('Y-m')]);

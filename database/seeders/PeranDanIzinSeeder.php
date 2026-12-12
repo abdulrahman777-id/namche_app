@@ -36,26 +36,26 @@ class PeranDanIzinSeeder extends Seeder
             Peran::KepalaSekolah->value => [
                 Izin::LihatDataIndukSemua, Izin::LihatPresensiSemua, Izin::LihatJurnalSemua,
                 Izin::LihatCatatanBk, Izin::DashboardSekolah, Izin::LihatAuditLog,
-                Izin::AksesPanelPemantauan,
+                Izin::AksesPanelPemantauan, Izin::SetujuiIzinMengajar,
             ],
             // Waka: Policy memeriksa bidang (Kurikulum untuk jurnal, Kesiswaan untuk dispensasi).
             Peran::Waka->value => [
                 Izin::LihatDataIndukSemua, Izin::LihatPresensiSemua, Izin::LihatJurnalSemua,
                 Izin::SetujuiDispensasi, Izin::TugaskanGuruPengganti, Izin::KelolaPengumuman, Izin::DashboardSekolah,
-                Izin::AksesPanelPemantauan,
+                Izin::AksesPanelPemantauan, Izin::AjukanIzinMengajar,
             ],
             Peran::WaliKelas->value => [
                 Izin::KoreksiPresensi, Izin::LihatPresensiTerbatas, Izin::LihatJurnalKelas,
-                Izin::SetujuiIzinHarian,
+                Izin::SetujuiIzinHarian, Izin::AjukanIzinMengajar,
             ],
             Peran::Guru->value => [
-                Izin::IsiPresensiJurnal, Izin::LihatPresensiTerbatas, Izin::SetujuiIzinPerJam,
+                Izin::IsiPresensiJurnal, Izin::LihatPresensiTerbatas, Izin::SetujuiIzinPerJam, Izin::AjukanIzinMengajar,
             ],
             Peran::GuruPiket->value => [
                 Izin::SetujuiIzinPerJam,
             ],
             Peran::GuruBk->value => [
-                Izin::LihatPresensiTerbatas, Izin::KelolaCatatanBk,
+                Izin::LihatPresensiTerbatas, Izin::KelolaCatatanBk, Izin::AjukanIzinMengajar,
             ],
             Peran::Siswa->value => [
                 Izin::LihatPresensiTerbatas, Izin::AjukanIzinPerJam,

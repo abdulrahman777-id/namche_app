@@ -56,11 +56,11 @@ it('menu aplikasi setiap peran sesuai matriks', function () {
         'super_admin' => ['dashboard', 'pengumuman', 'rekap', 'jurnal', 'supervisi'],
         'admin_tu' => ['dashboard', 'pengumuman', 'supervisi'],
         'kepala_sekolah' => ['dashboard', 'pengumuman', 'jurnal', 'supervisi', 'bk'],
-        'waka_kesiswaan' => ['dashboard', 'persetujuan', 'pengumuman', 'supervisi'],
-        'waka_kurikulum' => ['dashboard', 'persetujuan', 'pengumuman', 'jurnal', 'supervisi'],
-        'wali_kelas' => ['dashboard', 'persetujuan', 'pengumuman', 'rekap', 'jurnal'],
-        'guru' => ['sesi', 'persetujuan', 'pengumuman'],
-        'guru_bk' => ['dashboard', 'persetujuan', 'pengumuman', 'bk'],
+        'waka_kesiswaan' => ['dashboard', 'persetujuan', 'izin_mengajar', 'pengumuman', 'supervisi'],
+        'waka_kurikulum' => ['dashboard', 'persetujuan', 'izin_mengajar', 'pengumuman', 'jurnal', 'supervisi'],
+        'wali_kelas' => ['dashboard', 'persetujuan', 'izin_mengajar', 'pengumuman', 'rekap', 'jurnal'],
+        'guru' => ['sesi', 'persetujuan', 'izin_mengajar', 'pengumuman'],
+        'guru_bk' => ['dashboard', 'persetujuan', 'izin_mengajar', 'pengumuman', 'bk'],
         'siswa' => ['presensi', 'izin', 'pengumuman'],
         'orang_tua' => ['presensi', 'izin', 'pengumuman'],
     ];
@@ -104,6 +104,8 @@ it('izin sensitif dipegang peran yang tepat', function () {
 
     expect($pemegang(Izin::PengaturanFonnte))->toBe(['super_admin'])
         ->and($pemegang(Izin::KelolaModul))->toBe(['super_admin'])
+        ->and($pemegang(Izin::SetujuiIzinMengajar))->toBe(['kepala_sekolah'])
+        ->and($pemegang(Izin::AjukanIzinMengajar))->toBe(['waka_kesiswaan', 'waka_kurikulum', 'wali_kelas', 'guru', 'guru_bk'])
         ->and($pemegang(Izin::AksesPanelPemantauan))->toBe(['super_admin', 'kepala_sekolah', 'waka_kesiswaan', 'waka_kurikulum'])
         ->and($pemegang(Izin::KoreksiPresensi))->toBe(['super_admin', 'wali_kelas'])
         ->and($pemegang(Izin::LihatAuditLog))->toBe(['super_admin', 'kepala_sekolah'])

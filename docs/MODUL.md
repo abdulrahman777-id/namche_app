@@ -37,3 +37,10 @@ modul Presensi dan jurnal; bila modul dimatikan, halamannya hilang. Cakupan data
 Sesi dihitung **terisi** (guru mengajar) bila presensi dan kemajuan kelas tersimpan. Sesi yang jam selesainya
 lewat tanpa itu adalah **jam kosong**. Satu sumber aturan: `SesiPembelajaran::terisiLengkap()` / scope `terisiLengkap`
 dan `belumLengkap`, serta ekspresi SQL `SupervisiSesi::kasus()` yang dipakai supervisi dan rekap bulanan per guru.
+
+## Izin tidak mengajar guru
+Diajukan guru (`/izin-mengajar`), diputuskan Kepala Sekolah di panel pemantauan; Waka Kurikulum hanya bila
+Kepala Sekolah menyalakan delegasi (`PenyetujuIzinMengajar`). Izin berstatus disetujui menutup sesi yang lewat tanpa
+terisi menjadi kategori `izin` (ekspresi `SupervisiSesi::kasus()`), sehingga tidak menjadi jam kosong; persen mengajar
+pada rekap tidak memasukkan sesi berizin sebagai pembagi. Batas: sesudah hari H paling lama 3 hari
+(`AjukanIzinMengajar::BATAS_HARI_SESUDAH`), rentang paling panjang 14 hari.

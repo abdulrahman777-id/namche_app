@@ -20,6 +20,7 @@ use App\Livewire\Izin\FormIzinHarian;
 use App\Livewire\Izin\FormIzinPerJam;
 use App\Livewire\Izin\IzinSaya;
 use App\Livewire\Izin\Persetujuan;
+use App\Livewire\IzinMengajar\IzinMengajarSaya;
 use App\Livewire\Jurnal\DaftarJurnal;
 use App\Livewire\LupaPassword;
 use App\Livewire\Masuk;
@@ -71,6 +72,7 @@ Route::middleware('auth')->group(function () {
             Route::get('/izin/{izin}', DetailIzin::class)->name('izin.detail')->whereNumber('izin');
             Route::get('/izin/{izin}/lampiran', LampiranIzinController::class)->name('izin.lampiran')->whereNumber('izin');
             Route::get('/persetujuan', Persetujuan::class)->name('persetujuan');
+            Route::get('/izin-mengajar', IzinMengajarSaya::class)->name('izin.mengajar');
 
             Route::get('/presensi', PresensiSaya::class)->name('presensi.saya');
         });

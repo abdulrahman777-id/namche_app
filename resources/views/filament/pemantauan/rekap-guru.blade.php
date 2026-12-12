@@ -17,7 +17,7 @@
     </div>
 
     <x-filament::section heading="Rekap per guru"
-        description="Mengajar = presensi dan kemajuan kelas tersimpan. Jam kosong = sesi sudah lewat tanpa itu. Guru dengan jam kosong terbanyak di atas.">
+        description="Mengajar = presensi dan kemajuan kelas tersimpan. Jam kosong = sesi sudah lewat tanpa itu dan tanpa izin disetujui. Guru dengan jam kosong terbanyak di atas.">
         @if ($rekap->isEmpty())
             <p>Belum ada sesi yang lewat pada bulan ini.</p>
         @else
@@ -30,6 +30,7 @@
                             <th style="padding:.5rem;text-align:right">Tepat waktu</th>
                             <th style="padding:.5rem;text-align:right">Terlambat</th>
                             <th style="padding:.5rem;text-align:right">Digantikan</th>
+                            <th style="padding:.5rem;text-align:right">Izin disetujui</th>
                             <th style="padding:.5rem;text-align:right">Jam kosong</th>
                             <th style="padding:.5rem;text-align:right">Mengajar</th>
                         </tr>
@@ -42,6 +43,7 @@
                                 <td style="padding:.5rem;text-align:right">{{ $r['tepat_waktu'] }}</td>
                                 <td style="padding:.5rem;text-align:right">{{ $r['terlambat'] }}</td>
                                 <td style="padding:.5rem;text-align:right">{{ $r['pengganti'] }}</td>
+                                <td style="padding:.5rem;text-align:right">{{ $r['izin'] }}</td>
                                 <td style="padding:.5rem;text-align:right;font-weight:700;{{ $r['jam_kosong'] > 0 ? 'color:#b93a2c' : '' }}">{{ $r['jam_kosong'] }}</td>
                                 <td style="padding:.5rem;text-align:right">{{ $r['persen'] }}%</td>
                             </tr>

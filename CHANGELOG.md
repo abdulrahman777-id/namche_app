@@ -2,6 +2,12 @@
 
 Dokumen keputusan rinci per fase ada di `docs/FASE-N.md`.
 
+## Izin tidak mengajar guru (Tahap 3)
+- **Guru mengajukan izin tidak mengajar** di aplikasi (menu **Izin mengajar**): jenis (sakit, tugas dinas/pelatihan, keperluan pribadi/keluarga, lainnya), rentang tanggal atau jam tertentu pada satu hari, dan alasan. Boleh diajukan sebelum hari izin, atau sesudahnya paling lama **3 hari**; rentang paling panjang 14 hari; pengajuan yang bertumpuk ditolak. Guru dapat membatalkan pengajuan yang menunggu (yang sudah disetujui hanya sebelum hari pertama izin).
+- **Kepala Sekolah memutuskan** di panel pemantauan (**Izin mengajar guru**: setujui, atau tolak dengan alasan). Kepala Sekolah dapat **mendelegasikan** kepada Waka Kurikulum lewat tombol di halaman itu (dapat dicabut kapan saja); tidak seorang pun dapat memutuskan izinnya sendiri. Semua keputusan tercatat di audit log.
+- **Dampak**: sesi yang sudah lewat tanpa terisi tetapi guru terjadwalnya berizin disetujui berstatus **Izin disetujui**, bukan jam kosong, di supervisi, dasbor, dan rekap. Rekap per guru mendapat kolom *Izin disetujui*; persen mengajar dihitung dari sesi yang tidak berizin. Waka Kurikulum menugaskan guru pengganti dari Supervisi mengajar (juga untuk sesi berizin). Dasbor pemantauan memuat kartu **Izin mengajar guru** (menunggu keputusan dan guru berizin 7 hari ke depan).
+- Tabel baru `izin_mengajar` (migrasi `2026_12_14_000001`) dan izin `ajukan-izin-mengajar` serta `setujui-izin-mengajar`. **Jalankan `php artisan migrate --force` dan `php artisan db:seed --class=PeranDanIzinSeeder --force`.**
+
 ## Panel pemantauan dan aturan jam kosong (Tahap 2)
 - **Panel desktop baru `/pemantauan`** untuk Kepala Sekolah dan Wakil Kepala Sekolah (juga dapat dibuka Super Admin): dasbor (ringkasan mengajar bulan ini, kehadiran hari ini, jam kosong hari ini, tren, guru piket, pengumuman), **Supervisi mengajar** (tabel dengan penyaring tanggal, status, guru, kelas) dan **Rekap per guru** (per bulan, dapat diunduh Excel). Cakupan penuh untuk Kepala Sekolah, Super Admin, dan Waka Kurikulum; Waka lain hanya melihat jam kosong tanpa jurnal dan tanpa rekap. Waka Kurikulum dapat menugaskan guru pengganti dari tabel.
 - Panel ini memakai **email dan autentikasi dua langkah** seperti panel admin. Izin baru `akses-panel-pemantauan`. Aksi baru **Atur email** (Akun → Data akun) untuk mengisi email akun guru/Waka/Kepala Sekolah; akun Super Admin hanya dapat diubah Super Admin. **Jalankan `php artisan db:seed --class=PeranDanIzinSeeder --force`.**
