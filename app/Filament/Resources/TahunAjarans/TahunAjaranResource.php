@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\TahunAjarans;
 
 use App\Actions\Akademik\AktifkanTahunAjaran;
+use App\Filament\Clusters\PeriodeAkademik\PeriodeAkademikCluster;
 use App\Filament\Concerns\UntukPengelolaDataInduk;
 use App\Filament\Resources\TahunAjarans\Pages\ManageTahunAjarans;
 use App\Models\TahunAjaran;
@@ -32,7 +33,9 @@ class TahunAjaranResource extends Resource
 
     protected static ?string $navigationLabel = 'Tahun ajaran';
 
-    protected static ?int $navigationSort = 5;
+    protected static ?int $navigationSort = 1;
+
+    protected static ?string $cluster = PeriodeAkademikCluster::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCalendarDays;
 

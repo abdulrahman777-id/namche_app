@@ -10,6 +10,8 @@ class ManageSemesters extends ManageRecords
 {
     protected static string $resource = SemesterResource::class;
 
+    protected static ?string $breadcrumb = 'Semester';
+
     protected function getHeaderActions(): array
     {
         return [

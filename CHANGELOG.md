@@ -4,6 +4,7 @@ Dokumen keputusan rinci per fase ada di `docs/FASE-N.md`.
 
 ## Menu admin lebih ringkas
 - Siswa, Guru, dan Karyawan disatukan dalam satu menu **Pengguna** (grup Data Induk) dengan tiga tab. Alamat halaman kini `/admin/pengguna/siswas`, `/admin/pengguna/gurus`, `/admin/pengguna/karyawans`; `/admin/pengguna` langsung membuka tab Siswa.
+- Tahun ajaran dan Semester disatukan dalam menu **Tahun ajaran dan semester** dengan dua tab (`/admin/periode-akademik/tahun-ajarans`, `/admin/periode-akademik/semesters`).
 
 ## Tampilan baru
 - Warna dari logo sekolah (toska, hijau daun, kunyit, merah saga), motif kawung, huruf Plus Jakarta Sans (di-host sendiri). Lihat docs/TEMA.md.

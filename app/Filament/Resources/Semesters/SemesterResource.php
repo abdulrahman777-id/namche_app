@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Semesters;
 
 use App\Actions\Akademik\AktifkanSemester;
+use App\Filament\Clusters\PeriodeAkademik\PeriodeAkademikCluster;
 use App\Filament\Concerns\UntukPengelolaDataInduk;
 use App\Filament\Resources\Semesters\Pages\ManageSemesters;
 use App\Models\Semester;
@@ -33,9 +34,11 @@ class SemesterResource extends Resource
 
     protected static ?string $navigationLabel = 'Semester';
 
-    protected static ?int $navigationSort = 6;
+    protected static ?int $navigationSort = 2;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCalendarDays;
+    protected static ?string $cluster = PeriodeAkademikCluster::class;
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCalendar;
 
     public static function form(Schema $schema): Schema
     {

@@ -3,9 +3,12 @@
 use App\Enums\Peran;
 use App\Enums\TipeAkun;
 use App\Filament\Clusters\Pengguna\PenggunaCluster;
+use App\Filament\Clusters\PeriodeAkademik\PeriodeAkademikCluster;
 use App\Filament\Resources\Gurus\GuruResource;
 use App\Filament\Resources\Karyawans\KaryawanResource;
+use App\Filament\Resources\Semesters\SemesterResource;
 use App\Filament\Resources\Siswas\SiswaResource;
+use App\Filament\Resources\TahunAjarans\TahunAjaranResource;
 use App\Models\User;
 use Database\Seeders\PeranDanIzinSeeder;
 use Filament\Facades\Filament;
@@ -51,4 +54,24 @@ it('pengguna tanpa hak data induk tidak melihat menu Pengguna', function () {
     $this->actingAs($guru);
     expect(PenggunaCluster::canAccess())->toBeFalse()
         ->and(PenggunaCluster::shouldRegisterNavigation())->toBeFalse();
+});
+
+it('tahun ajaran dan semester berada di satu menu dengan dua tab', function () {
+    foreach ([TahunAjaranResource::class, SemesterResource::class] as $resource) {
+        expect($resource::getCluster())->toBe(PeriodeAkademikCluster::class)
+            ->and($resource::getNavigationGroup())->toBeNull();
+    }
+    expect(PeriodeAkademikCluster::getNavigationGroup())->toBe('Data Induk');
+
+    $this->actingAs($this->admin);
+    $label = collect(Filament::getNavigation())
+        ->flatMap(fn ($grup) => $grup->getItems())
+        ->map(fn ($item) => $item->getLabel());
+    expect($label)->toContain('Tahun ajaran dan semester')->not->toContain('Tahun ajaran')->not->toContain('Semester');
+
+    $this->get(TahunAjaranResource::getUrl())->assertOk()
+        ->assertSeeInOrder(['Tahun ajaran', 'Semester'])
+        ->assertSee(SemesterResource::getUrl(), false);
+    $this->get(SemesterResource::getUrl())->assertOk();
+    $this->get(PeriodeAkademikCluster::getUrl())->assertRedirect(TahunAjaranResource::getUrl());
 });

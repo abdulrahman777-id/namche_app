@@ -10,6 +10,8 @@ class ManageTahunAjarans extends ManageRecords
 {
     protected static string $resource = TahunAjaranResource::class;
 
+    protected static ?string $breadcrumb = 'Tahun ajaran';
+
     protected function getHeaderActions(): array
     {
         return [
