@@ -31,7 +31,7 @@ class WaliKelasResource extends Resource
 
     protected static ?string $navigationLabel = 'Wali kelas';
 
-    protected static ?int $navigationSort = 1;
+    protected static ?int $navigationSort = 3;
 
     protected static ?string $cluster = PenugasanCluster::class;
 

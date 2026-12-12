@@ -30,7 +30,7 @@ class PenugasanWakaResource extends Resource
 
     protected static ?string $navigationLabel = 'Wakil kepala sekolah';
 
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 5;
 
     protected static ?string $cluster = PenugasanCluster::class;
 

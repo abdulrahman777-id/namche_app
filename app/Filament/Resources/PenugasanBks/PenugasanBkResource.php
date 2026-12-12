@@ -31,7 +31,7 @@ class PenugasanBkResource extends Resource
 
     protected static ?string $navigationLabel = 'Guru BK per kelas';
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 4;
 
     protected static ?string $cluster = PenugasanCluster::class;
 

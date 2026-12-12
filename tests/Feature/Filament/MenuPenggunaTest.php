@@ -5,6 +5,8 @@ use App\Enums\TipeAkun;
 use App\Filament\Clusters\Pengguna\PenggunaCluster;
 use App\Filament\Clusters\Penugasan\PenugasanCluster;
 use App\Filament\Clusters\PeriodeAkademik\PeriodeAkademikCluster;
+use App\Filament\Resources\GuruMapels\GuruMapelResource;
+use App\Filament\Resources\GuruMengajars\GuruMengajarResource;
 use App\Filament\Resources\Gurus\GuruResource;
 use App\Filament\Resources\Karyawans\KaryawanResource;
 use App\Filament\Resources\MataPelajarans\MataPelajaranResource;
@@ -81,8 +83,8 @@ it('tahun ajaran dan semester berada di satu menu dengan dua tab', function () {
     $this->get(PeriodeAkademikCluster::getUrl())->assertRedirect(TahunAjaranResource::getUrl());
 });
 
-it('wali kelas, guru BK, dan wakil kepala sekolah berada di satu menu Penugasan dengan tiga tab', function () {
-    $resources = [WaliKelasResource::class, PenugasanBkResource::class, PenugasanWakaResource::class];
+it('menu Penugasan memuat lima tab: guru mapel, guru mengajar, wali kelas, guru BK, dan wakil kepala sekolah', function () {
+    $resources = [GuruMapelResource::class, GuruMengajarResource::class, WaliKelasResource::class, PenugasanBkResource::class, PenugasanWakaResource::class];
     foreach ($resources as $resource) {
         expect($resource::getCluster())->toBe(PenugasanCluster::class)
             ->and($resource::getNavigationGroup())->toBeNull();
@@ -94,14 +96,15 @@ it('wali kelas, guru BK, dan wakil kepala sekolah berada di satu menu Penugasan 
         ->flatMap(fn ($grup) => $grup->getItems())
         ->map(fn ($item) => $item->getLabel());
     expect($label)->toContain('Penugasan')
-        ->not->toContain('Wali kelas')->not->toContain('Guru BK per kelas')->not->toContain('Wakil kepala sekolah');
+        ->not->toContain('Wali kelas')->not->toContain('Guru BK per kelas')->not->toContain('Wakil kepala sekolah')
+        ->not->toContain('Guru mapel')->not->toContain('Guru mengajar');
 
     $this->get(WaliKelasResource::getUrl())->assertOk()
-        ->assertSeeInOrder(['Wali kelas', 'Guru BK per kelas', 'Wakil kepala sekolah']);
+        ->assertSeeInOrder(['Guru mapel', 'Guru mengajar', 'Wali kelas', 'Guru BK per kelas', 'Wakil kepala sekolah']);
     foreach ($resources as $resource) {
         $this->get($resource::getUrl())->assertOk();
     }
-    $this->get(PenugasanCluster::getUrl())->assertRedirect(WaliKelasResource::getUrl());
+    $this->get(PenugasanCluster::getUrl())->assertRedirect(GuruMapelResource::getUrl());
 });
 
 it('mata pelajaran berada di grup Data Induk, bukan Jadwal', function () {

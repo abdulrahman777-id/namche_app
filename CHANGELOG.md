@@ -5,7 +5,8 @@ Dokumen keputusan rinci per fase ada di `docs/FASE-N.md`.
 ## Menu admin lebih ringkas
 - Siswa, Guru, dan Karyawan disatukan dalam satu menu **Pengguna** (grup Data Induk) dengan tiga tab. Alamat halaman kini `/admin/pengguna/siswas`, `/admin/pengguna/gurus`, `/admin/pengguna/karyawans`; `/admin/pengguna` langsung membuka tab Siswa.
 - Tahun ajaran dan Semester disatukan dalam menu **Tahun ajaran dan semester** dengan dua tab (`/admin/periode-akademik/tahun-ajarans`, `/admin/periode-akademik/semesters`).
-- Wali kelas, Guru BK per kelas, dan Wakil kepala sekolah disatukan dalam menu **Penugasan** dengan tiga tab (`/admin/penugasan/wali-kelas`, `/admin/penugasan/penugasan-bks`, `/admin/penugasan/penugasan-wakas`). Grup Data Induk kini berisi lima menu.
+- Wali kelas, Guru BK per kelas, dan Wakil kepala sekolah disatukan dalam menu **Penugasan** (`/admin/penugasan/wali-kelas`, `/admin/penugasan/penugasan-bks`, `/admin/penugasan/penugasan-wakas`). Grup Data Induk kini berisi enam menu.
+- Menu **Penugasan** bertambah dua tab: **Guru mapel** (mata pelajaran yang dapat diampu tiap guru; boleh lebih dari satu) dan **Guru mengajar** (kelas yang diampu guru untuk suatu mata pelajaran, bisa memilih beberapa kelas sekaligus; mata pelajaran dibatasi pada yang sudah ditetapkan di Guru mapel). Tabel baru `guru_mata_pelajaran` dan `guru_mengajar` (migrasi `2026_12_12_000001`); jalankan `php artisan migrate`. Data ini belum dipakai untuk memeriksa jadwal pelajaran.
 - Menu **Mata pelajaran** dipindah dari grup Jadwal ke Data Induk.
 - Grup baru **Pengaturan** dengan tiga menu: **Data sekolah** (sebelumnya Identitas sekolah), **Akun** (tab *Data akun* dan *Password awal*; Password Awal tidak lagi berupa tautan terpisah) dan **WhatsApp** (tab *Pengaturan Fonnte*, *Templat pesan*, *Log pengiriman*). Alamat: `/admin/akun/akuns`, `/admin/akun/password-awal`, `/admin/whatsapp/pengaturan-fonnte`, `/admin/whatsapp/templat-was`, `/admin/whatsapp/notifikasi-was`.
 
