@@ -10,6 +10,7 @@ use App\Enums\TipeAkun;
 use App\Filament\Clusters\Akun\AkunCluster;
 use App\Filament\Resources\Akuns\Pages\ManageAkuns;
 use App\Models\User;
+use App\Services\Modul\AksesModul;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -92,6 +93,18 @@ class AkunResource extends Resource
                         ->action(function (User $record, array $data) {
                             app(KelolaPeranJabatan::class)->atur(auth()->user(), $record, $data['peran'] ?? []);
                             Notification::make()->success()->title('Peran diperbarui')->send();
+                        }),
+                    Action::make('atur_modul')->label('Atur modul')->icon(Heroicon::OutlinedSquares2x2)
+                        ->visible(fn () => (auth()->user()?->can(Izin::KelolaModul->value) ?? false) && app(AksesModul::class)->bisaDitugaskan() !== [])
+                        ->fillForm(fn (User $record) => ['modul' => app(AksesModul::class)->ditugaskan($record)])
+                        ->schema([
+                            CheckboxList::make('modul')->label('Modul yang dipakai')
+                                ->options(fn () => array_map(fn ($d) => $d->nama, app(AksesModul::class)->bisaDitugaskan()))
+                                ->helperText('Modul bawaan (presensi dan jurnal, BK) otomatis mengikuti peran. Di sini hanya modul yang ditugaskan per akun.'),
+                        ])
+                        ->action(function (User $record, array $data) {
+                            app(AksesModul::class)->atur($record, $data['modul'] ?? []);
+                            Notification::make()->success()->title('Modul diperbarui')->send();
                         }),
                     Action::make('reset_password')->label('Reset password')->icon(Heroicon::OutlinedKey)
                         ->requiresConfirmation()->modalDescription('Password baru dibuat acak dan dapat dicetak satu kali di Akun → Password awal.')

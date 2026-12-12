@@ -8,6 +8,8 @@ use App\Filament\Widgets\Concerns\DataKelasAktif;
 use App\Models\SesiPembelajaran;
 use App\Services\Dashboard\LingkupDashboard;
 use App\Services\Dashboard\RekapKehadiran;
+use App\Services\Modul\AksesModul;
+use App\Services\Modul\RegistriModul;
 use Filament\Widgets\Widget;
 
 /** Kehadiran siswa hari ini (semua kelas tahun ajaran aktif) dan kemajuan pengisian sesi oleh guru. */
@@ -21,6 +23,11 @@ class KehadiranHariIni extends Widget
 
     /** Dimuat bersama halaman (kueri ringan) agar tidak ada kotak kosong saat pertama dibuka. */
     protected static bool $isLazy = false;
+
+    public static function canView(): bool
+    {
+        return (bool) (auth()->user()?->can(Izin::DashboardSekolah->value) && app(AksesModul::class)->punyaSaya(RegistriModul::PRESENSI_JURNAL));
+    }
 
     protected static ?int $sort = -9;
 

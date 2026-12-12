@@ -2,6 +2,13 @@
 
 Dokumen keputusan rinci per fase ada di `docs/FASE-N.md`.
 
+## Arsitektur modul (Tahap 1)
+- Aplikasi kini dibagi menjadi **modul**. Daftar modul ada di kode (`App\Services\Modul\RegistriModul`); modul awal: **Presensi dan jurnal** dan **Bimbingan konseling**. Keduanya otomatis untuk semua peran, sehingga tampilan pengguna tidak berubah; hak di dalam modul tetap diatur role dan Policy.
+- Menu **Pengaturan → Modul** (Super Admin): saklar nyala/mati per modul. Modul yang dimatikan hilang dari menu aplikasi, menu panel admin, dan widget dasbor, dan alamatnya ditolak (403). Data tidak dihapus. Tercatat di audit log.
+- Aksi **Atur modul** di Akun → Data akun: menugaskan modul per akun (dan memberi role modul). Aksi ini baru tampil setelah ada modul yang dapat ditugaskan.
+- Widget dasbor admin kini dibatasi izin (kehadiran, tren, guru piket: izin dasbor sekolah dan modul presensi; siswa per tingkat: izin lihat data induk).
+- Izin baru `kelola-modul` (Super Admin) dan dua tabel baru `modul` dan `modul_pengguna` (migrasi `2026_12_13_000001`). **Jalankan `php artisan migrate --force` dan `php artisan db:seed --class=PeranDanIzinSeeder --force`.** Tes baru `MatriksPeranMenuTest` (jaring pengaman role x menu) dan `ModulTest`.
+
 ## Menu admin lebih ringkas
 - Dasbor admin dirancang ulang: kartu angka (siswa, guru, kelas, izin) kini dapat diklik, ditambah **Kehadiran hari ini** (persen hadir, enam status, kemajuan pengisian sesi), **Perlu perhatian** (izin menunggu, sesi belum diisi, guru tanpa mapel, kelas tanpa wali kelas, password awal menunggu, pesan WhatsApp gagal), **Tren kehadiran 14 hari**, **Siswa per tingkat**, **Guru piket hari ini**, dan **Pengumuman terbaru**.
 - Siswa, Guru, dan Karyawan disatukan dalam satu menu **Pengguna** (grup Data Induk) dengan tiga tab. Alamat halaman kini `/admin/pengguna/siswas`, `/admin/pengguna/gurus`, `/admin/pengguna/karyawans`; `/admin/pengguna` langsung membuka tab Siswa.

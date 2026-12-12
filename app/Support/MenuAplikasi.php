@@ -8,6 +8,8 @@ use App\Models\User;
 use App\Services\Bk\LingkupBk;
 use App\Services\Dashboard\LingkupDashboard;
 use App\Services\Izin\AntreanPersetujuan;
+use App\Services\Modul\AksesModul;
+use App\Services\Modul\RegistriModul;
 use App\Services\Pengumuman\AudiensPengumuman;
 use App\Services\PenugasanService;
 
@@ -23,6 +25,7 @@ class MenuAplikasi
         private LingkupBk $lingkupBk,
         private AntreanPersetujuan $antrean,
         private AudiensPengumuman $audiens,
+        private AksesModul $modul,
     ) {}
 
     /**
@@ -79,7 +82,15 @@ class MenuAplikasi
             [fn () => $this->lingkupBk->berhak($user), 'bk', 'Bimbingan konseling', 'BK', fn () => 'Catatan siswa bimbingan', 'bk', 'chat-bubble-left-right', 'saga', fn () => 0],
         ];
 
+        // Menu milik modul hanya muncul bila modulnya menyala dan pengguna termasuk di dalamnya (diperiksa lebih dulu: murah).
+        $modulMenu = ['bk' => RegistriModul::BK, 'pengumuman' => null];
+
         foreach ($daftar as [$tampil, $kunci, $judul, $label, $ket, $rute, $ikon, $warna, $angka]) {
+            $kunciModul = array_key_exists($kunci, $modulMenu) ? $modulMenu[$kunci] : RegistriModul::PRESENSI_JURNAL;
+            if ($kunciModul !== null && ! $this->modul->punya($user, $kunciModul)) {
+                continue;
+            }
+
             if ($tampil()) {
                 $n = (int) $angka();
                 yield ['kunci' => $kunci, 'judul' => $judul, 'label' => $label, 'ket' => $ket($n), 'url' => route($rute), 'rute' => $rute, 'ikon' => $ikon, 'warna' => $warna, 'angka' => $n];

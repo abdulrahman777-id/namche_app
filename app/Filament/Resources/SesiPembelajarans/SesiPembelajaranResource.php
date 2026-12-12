@@ -10,6 +10,8 @@ use App\Models\Guru;
 use App\Models\Kelas;
 use App\Models\SesiPembelajaran;
 use App\Models\TahunAjaran;
+use App\Services\Modul\AksesModul;
+use App\Services\Modul\RegistriModul;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
@@ -41,7 +43,7 @@ class SesiPembelajaranResource extends Resource
 
     public static function canAccess(): bool
     {
-        return auth()->user()?->can(Izin::TugaskanGuruPengganti->value) ?? false;
+        return (auth()->user()?->can(Izin::TugaskanGuruPengganti->value) ?? false) && app(AksesModul::class)->punyaSaya(RegistriModul::PRESENSI_JURNAL);
     }
 
     public static function canCreate(): bool

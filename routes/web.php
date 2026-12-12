@@ -59,26 +59,32 @@ Route::middleware('auth')->group(function () {
     Route::middleware(['paksa.ganti.password', 'paksa.verifikasi.wa'])->group(function () {
         Route::get('/beranda', Beranda::class)->name('beranda');
 
-        Route::get('/guru/sesi', SesiHariIni::class)->name('guru.sesi');
-        Route::get('/guru/sesi/{sesi}', IsiSesi::class)->name('guru.sesi.isi');
-        Route::get('/wali/rekap', RekapKelas::class)->name('wali.rekap');
-        Route::get('/jurnal', DaftarJurnal::class)->name('jurnal');
+        Route::middleware('modul:presensi_jurnal')->group(function () {
+            Route::get('/guru/sesi', SesiHariIni::class)->name('guru.sesi');
+            Route::get('/guru/sesi/{sesi}', IsiSesi::class)->name('guru.sesi.isi');
+            Route::get('/wali/rekap', RekapKelas::class)->name('wali.rekap');
+            Route::get('/jurnal', DaftarJurnal::class)->name('jurnal');
 
-        Route::get('/izin', IzinSaya::class)->name('izin');
-        Route::get('/izin/harian/baru', FormIzinHarian::class)->name('izin.harian.baru');
-        Route::get('/izin/jam/baru', FormIzinPerJam::class)->name('izin.jam.baru');
-        Route::get('/izin/{izin}', DetailIzin::class)->name('izin.detail')->whereNumber('izin');
-        Route::get('/izin/{izin}/lampiran', LampiranIzinController::class)->name('izin.lampiran')->whereNumber('izin');
-        Route::get('/persetujuan', Persetujuan::class)->name('persetujuan');
+            Route::get('/izin', IzinSaya::class)->name('izin');
+            Route::get('/izin/harian/baru', FormIzinHarian::class)->name('izin.harian.baru');
+            Route::get('/izin/jam/baru', FormIzinPerJam::class)->name('izin.jam.baru');
+            Route::get('/izin/{izin}', DetailIzin::class)->name('izin.detail')->whereNumber('izin');
+            Route::get('/izin/{izin}/lampiran', LampiranIzinController::class)->name('izin.lampiran')->whereNumber('izin');
+            Route::get('/persetujuan', Persetujuan::class)->name('persetujuan');
 
-        Route::get('/presensi', PresensiSaya::class)->name('presensi.saya');
+            Route::get('/presensi', PresensiSaya::class)->name('presensi.saya');
+        });
 
-        Route::get('/bk', DaftarSiswaBk::class)->name('bk');
-        Route::get('/bk/siswa/{siswa}', CatatanSiswa::class)->name('bk.siswa')->whereNumber('siswa');
-        Route::get('/supervisi', KehadiranGuru::class)->name('supervisi');
-        Route::get('/dashboard', KehadiranSekolah::class)->name('dashboard');
-        Route::get('/dashboard/ekspor', EksporDashboardController::class)->name('dashboard.ekspor')->middleware('throttle:10,1');
-        Route::get('/dashboard/cetak', CetakDashboardController::class)->name('dashboard.cetak')->middleware('throttle:10,1');
+        Route::middleware('modul:bk')->group(function () {
+            Route::get('/bk', DaftarSiswaBk::class)->name('bk');
+            Route::get('/bk/siswa/{siswa}', CatatanSiswa::class)->name('bk.siswa')->whereNumber('siswa');
+        });
+        Route::middleware('modul:presensi_jurnal')->group(function () {
+            Route::get('/supervisi', KehadiranGuru::class)->name('supervisi');
+            Route::get('/dashboard', KehadiranSekolah::class)->name('dashboard');
+            Route::get('/dashboard/ekspor', EksporDashboardController::class)->name('dashboard.ekspor')->middleware('throttle:10,1');
+            Route::get('/dashboard/cetak', CetakDashboardController::class)->name('dashboard.cetak')->middleware('throttle:10,1');
+        });
         Route::get('/pengumuman', DaftarPengumuman::class)->name('pengumuman');
         Route::get('/pengumuman/kelola', KelolaPengumuman::class)->name('pengumuman.kelola');
     });

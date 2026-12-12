@@ -103,6 +103,7 @@ it('izin sensitif dipegang peran yang tepat', function () {
     $pemegang = fn (Izin $izin) => collect($semua)->filter(fn (User $u) => User::query()->findOrFail($u->id)->can($izin->value))->keys()->all();
 
     expect($pemegang(Izin::PengaturanFonnte))->toBe(['super_admin'])
+        ->and($pemegang(Izin::KelolaModul))->toBe(['super_admin'])
         ->and($pemegang(Izin::KoreksiPresensi))->toBe(['super_admin', 'wali_kelas'])
         ->and($pemegang(Izin::LihatAuditLog))->toBe(['super_admin', 'kepala_sekolah'])
         ->and($pemegang(Izin::LihatCatatanBk))->toBe(['kepala_sekolah'])
@@ -122,7 +123,7 @@ it('sidebar panel Super Admin memuat seluruh menu dan grup Pengaturan lengkap', 
         'Data Induk' => ['Impor Dapodik', 'Pengguna', 'Kelas', 'Mata pelajaran', 'Tahun ajaran dan semester', 'Penugasan'],
         'Jadwal' => ['Jam pelajaran', 'Jadwal pelajaran', 'Jadwal piket tetap', 'Piket pengganti per tanggal', 'Hari libur', 'Pengaturan presensi dan izin'],
         'Presensi' => ['Sesi pembelajaran', 'Perizinan'],
-        'Pengaturan' => ['Data sekolah', 'Akun', 'WhatsApp'],
+        'Pengaturan' => ['Data sekolah', 'Akun', 'WhatsApp', 'Modul'],
     ]);
 });
 

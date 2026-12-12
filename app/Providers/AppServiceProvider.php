@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Services\Modul\AksesModul;
 use App\Services\PengaturanSekolah;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
@@ -14,6 +15,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->scoped(PengaturanSekolah::class);
+        $this->app->scoped(AksesModul::class);
     }
 
     /**

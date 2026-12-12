@@ -2,6 +2,7 @@
 
 namespace App\Filament\Widgets;
 
+use App\Enums\Izin;
 use App\Models\Kelas;
 use App\Models\TahunAjaran;
 use Filament\Widgets\Widget;
@@ -16,6 +17,11 @@ class SiswaPerTingkat extends Widget
 
     /** Dimuat bersama halaman (kueri ringan) agar tidak ada kotak kosong saat pertama dibuka. */
     protected static bool $isLazy = false;
+
+    public static function canView(): bool
+    {
+        return (bool) (auth()->user()?->can(Izin::LihatDataIndukSemua->value));
+    }
 
     protected static ?int $sort = -6;
 

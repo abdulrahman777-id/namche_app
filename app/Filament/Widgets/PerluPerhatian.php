@@ -33,6 +33,11 @@ class PerluPerhatian extends Widget
     /** Dimuat bersama halaman (kueri ringan) agar tidak ada kotak kosong saat pertama dibuka. */
     protected static bool $isLazy = false;
 
+    public static function canView(): bool
+    {
+        return (bool) (auth()->user()?->can(Izin::DashboardSekolah->value));
+    }
+
     protected static ?int $sort = -8;
 
     /** @return array<string, mixed> */

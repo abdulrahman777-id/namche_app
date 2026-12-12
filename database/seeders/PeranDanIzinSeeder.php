@@ -26,6 +26,7 @@ class PeranDanIzinSeeder extends Seeder
                 Izin::LihatDataIndukSemua, Izin::KoreksiPresensi, Izin::LihatPresensiSemua,
                 Izin::LihatJurnalSemua, Izin::PengaturanFonnte, Izin::DashboardSekolah,
                 Izin::LihatAuditLog, Izin::TugaskanGuruPengganti, Izin::KelolaPengumuman, Izin::AksesPanelAdmin,
+                Izin::KelolaModul,
             ],
             Peran::AdminTu->value => [
                 Izin::KelolaAkun, Izin::KelolaDataInduk, Izin::KelolaJadwalPiket,

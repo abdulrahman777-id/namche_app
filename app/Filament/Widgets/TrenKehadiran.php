@@ -2,8 +2,11 @@
 
 namespace App\Filament\Widgets;
 
+use App\Enums\Izin;
 use App\Filament\Widgets\Concerns\DataKelasAktif;
 use App\Services\Dashboard\RekapKehadiran;
+use App\Services\Modul\AksesModul;
+use App\Services\Modul\RegistriModul;
 use Filament\Widgets\ChartWidget;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Carbon;
@@ -15,6 +18,11 @@ class TrenKehadiran extends ChartWidget
 
     /** Dimuat bersama halaman (kueri ringan) agar tidak ada kotak kosong saat pertama dibuka. */
     protected static bool $isLazy = false;
+
+    public static function canView(): bool
+    {
+        return (bool) (auth()->user()?->can(Izin::DashboardSekolah->value) && app(AksesModul::class)->punyaSaya(RegistriModul::PRESENSI_JURNAL));
+    }
 
     protected static ?int $sort = -7;
 

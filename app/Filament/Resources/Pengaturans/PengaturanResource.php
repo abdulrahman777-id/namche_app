@@ -2,9 +2,12 @@
 
 namespace App\Filament\Resources\Pengaturans;
 
+use App\Enums\Izin;
 use App\Filament\Concerns\UntukPengelolaJadwal;
 use App\Filament\Resources\Pengaturans\Pages\ManagePengaturans;
 use App\Models\Pengaturan;
+use App\Services\Modul\AksesModul;
+use App\Services\Modul\RegistriModul;
 use App\Services\PengaturanSekolah;
 use BackedEnum;
 use Filament\Actions\EditAction;
@@ -18,6 +21,11 @@ use Filament\Tables\Table;
 class PengaturanResource extends Resource
 {
     use UntukPengelolaJadwal;
+
+    public static function canAccess(): bool
+    {
+        return (auth()->user()?->can(Izin::KelolaJadwalPiket->value) ?? false) && app(AksesModul::class)->punyaSaya(RegistriModul::PRESENSI_JURNAL);
+    }
 
     protected static ?string $model = Pengaturan::class;
 

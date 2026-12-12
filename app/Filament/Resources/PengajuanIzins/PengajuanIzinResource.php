@@ -7,6 +7,8 @@ use App\Enums\JenisIzin;
 use App\Enums\StatusIzin;
 use App\Filament\Resources\PengajuanIzins\Pages\ManagePengajuanIzins;
 use App\Models\PengajuanIzin;
+use App\Services\Modul\AksesModul;
+use App\Services\Modul\RegistriModul;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
@@ -36,7 +38,7 @@ class PengajuanIzinResource extends Resource
 
     public static function canAccess(): bool
     {
-        return auth()->user()?->can(Izin::LihatPresensiSemua->value) ?? false;
+        return (auth()->user()?->can(Izin::LihatPresensiSemua->value) ?? false) && app(AksesModul::class)->punyaSaya(RegistriModul::PRESENSI_JURNAL);
     }
 
     public static function canCreate(): bool

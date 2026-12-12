@@ -33,10 +33,10 @@ function itemSidebar(User $user): array
     )->all();
 }
 
-it('grup Pengaturan memuat Data sekolah, Akun, dan WhatsApp sebagai tiga menu', function () {
+it('grup Pengaturan memuat Data sekolah, Akun, dan WhatsApp sebagai menu, ditambah Modul', function () {
     $nav = itemSidebar($this->sa);
 
-    expect($nav['Pengaturan'])->toBe(['Data sekolah', 'Akun', 'WhatsApp'])
+    expect($nav['Pengaturan'])->toBe(['Data sekolah', 'Akun', 'WhatsApp', 'Modul'])
         ->and($nav)->not->toHaveKey('WhatsApp')->not->toHaveKey('Akun')
         ->and(array_keys($nav))->toContain('Data Induk')
         ->and($nav['Data Induk'])->not->toContain('Identitas sekolah');
