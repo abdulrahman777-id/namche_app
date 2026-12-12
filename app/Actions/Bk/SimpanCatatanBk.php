@@ -8,6 +8,7 @@ use App\Models\CatatanBk;
 use App\Models\Siswa;
 use App\Models\User;
 use App\Services\Bk\LingkupBk;
+use App\Services\Keamanan\PenyaringKonten;
 use App\Services\PenugasanService;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Carbon;
@@ -41,6 +42,7 @@ class SimpanCatatanBk
         $jenis = JenisCatatanBk::tryFrom((string) ($data['jenis'] ?? ''));
         $isi = trim((string) ($data['isi'] ?? ''));
         $tindak = trim((string) ($data['tindak_lanjut'] ?? ''));
+        PenyaringKonten::pastikan(['isi' => $isi, 'tindak_lanjut' => $tindak]);
         $galat = [];
 
         if ($jenis === null) {

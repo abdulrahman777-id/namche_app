@@ -9,6 +9,7 @@ use App\Models\SesiPembelajaran;
 use App\Models\Siswa;
 use App\Models\User;
 use App\Services\Fonnte\PemberitahuanWa;
+use App\Services\Keamanan\PenyaringKonten;
 use App\Services\Presensi\RosterSesi;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
@@ -34,6 +35,7 @@ class KoreksiPresensi
         if ($alasan === '') {
             throw ValidationException::withMessages(['alasan' => 'Alasan koreksi wajib diisi.']);
         }
+        PenyaringKonten::pastikan(['alasan' => $alasan, 'keterangan' => $keterangan]);
 
         if (! $this->roster->siswa($sesi)->contains('id', $siswa->id)) {
             throw ValidationException::withMessages(['siswa' => 'Siswa bukan anggota kelas pada sesi ini.']);

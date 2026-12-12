@@ -9,6 +9,7 @@ use App\Models\SesiPembelajaran;
 use App\Models\User;
 use App\Services\Fonnte\PemberitahuanWa;
 use App\Services\Izin\IzinPresensiService;
+use App\Services\Keamanan\PenyaringKonten;
 use App\Services\Presensi\JendelaPengisian;
 use App\Services\Presensi\RosterSesi;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -40,6 +41,11 @@ class SimpanSesiGuru
         if ($alasan = $this->jendela->alasanTertutup($sesi)) {
             throw ValidationException::withMessages(['sesi' => $alasan]);
         }
+
+        PenyaringKonten::pastikan(array_merge(
+            array_map(fn ($v) => is_scalar($v) ? (string) $v : null, array_intersect_key($jurnal, array_flip(['materi', 'kegiatan', 'kemajuan_kelas', 'catatan']))),
+            ['keterangan' => implode("\n", array_map(fn ($b) => (string) ($b['keterangan'] ?? ''), $presensi))],
+        ));
 
         $materi = trim((string) ($jurnal['materi'] ?? ''));
         if ($selesai && $materi === '') {

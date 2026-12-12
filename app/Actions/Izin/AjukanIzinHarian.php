@@ -10,6 +10,7 @@ use App\Models\PengajuanIzin;
 use App\Models\Siswa;
 use App\Models\User;
 use App\Services\Fonnte\PemberitahuanWa;
+use App\Services\Keamanan\PenyaringKonten;
 use App\Services\PengaturanSekolah;
 use Carbon\CarbonInterface;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -57,6 +58,7 @@ class AjukanIzinHarian
         if (mb_strlen($alasan) > 1000) {
             throw ValidationException::withMessages(['alasan' => 'Alasan maksimal 1000 karakter.']);
         }
+        PenyaringKonten::pastikan(['alasan' => $alasan]);
         if ($selesai->lt($mulai)) {
             throw ValidationException::withMessages(['tanggalSelesai' => 'Tanggal selesai tidak boleh sebelum tanggal mulai.']);
         }

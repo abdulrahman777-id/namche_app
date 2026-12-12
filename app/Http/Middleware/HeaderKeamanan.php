@@ -7,8 +7,8 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Header keamanan untuk semua respons web. CSP sengaja hanya memuat arahan yang tidak merusak Livewire/Filament
- * (Alpine memerlukan eval dan skrip inline); respons yang sudah menetapkan CSP sendiri (lampiran) tidak ditimpa.
+ * Header keamanan untuk semua respons web. CSP membatasi sumber ke alamat aplikasi sendiri tetapi tetap mengizinkan
+ * skrip inline dan eval (diperlukan Alpine/Livewire/Filament); respons yang sudah menetapkan CSP sendiri (lampiran) tidak ditimpa.
  */
 class HeaderKeamanan
 {
@@ -27,8 +27,11 @@ class HeaderKeamanan
             $respons->headers->set($nama, $nilai);
         }
 
+        // Aplikasi ini tidak untuk dicari mesin pencari: tidak ada halaman publik, dan ini mencegah halaman sisipan terindeks.
+        $respons->headers->set('X-Robots-Tag', 'noindex, nofollow, noarchive, nosnippet');
+
         if (! $respons->headers->has('Content-Security-Policy')) {
-            $respons->headers->set('Content-Security-Policy', "frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'");
+            $respons->headers->set('Content-Security-Policy', $this->csp());
         }
 
         if ($request->isSecure() && app()->isProduction()) {
@@ -36,5 +39,21 @@ class HeaderKeamanan
         }
 
         return $respons;
+    }
+
+    /**
+     * Skrip inline dan eval tetap diperlukan Livewire/Alpine/Filament, tetapi semua sumber dibatasi ke 'self':
+     * skrip, gambar, font, dan sambungan dari situs luar (iklan, pelacak, judi online) tidak akan dimuat.
+     */
+    private function csp(): string
+    {
+        $dasar = "frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'";
+        if (! config('keamanan.csp_ketat', true)) {
+            return $dasar;
+        }
+
+        return "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; "
+            ."img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; "
+            ."frame-src 'none'; media-src 'self'; ".$dasar;
     }
 }

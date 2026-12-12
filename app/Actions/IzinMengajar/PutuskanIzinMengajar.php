@@ -7,6 +7,7 @@ use App\Enums\StatusIzin;
 use App\Models\IzinMengajar;
 use App\Models\User;
 use App\Services\Fonnte\PemberitahuanWaGuru;
+use App\Services\Keamanan\PenyaringKonten;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -26,6 +27,7 @@ class PutuskanIzinMengajar
         if (! $setuju && $catatan === '') {
             throw ValidationException::withMessages(['catatan' => 'Alasan penolakan wajib diisi.']);
         }
+        PenyaringKonten::pastikan(['catatan' => $catatan]);
         if (mb_strlen($catatan) > 500) {
             throw ValidationException::withMessages(['catatan' => 'Catatan paling banyak 500 karakter.']);
         }

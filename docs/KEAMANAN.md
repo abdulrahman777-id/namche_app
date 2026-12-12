@@ -31,9 +31,22 @@ Khusus akun orang tua dengan nomor terverifikasi. Respons permintaan selalu sama
 - **Sesi**: ID sesi diregenerasi saat login, sesi dibatalkan saat keluar, remember-me tidak bawaan, `must_change_password` dipaksa middleware.
 - **Ekspor Excel**: OpenSpout menulis string sebagai teks (bukan rumus), sehingga nama berawalan `=` tidak menjadi rumus.
 
+## Spam judi online dan iklan
+
+Aplikasi tertutup (tanpa pendaftaran umum, semua halaman perlu login, tidak diindeks mesin pencari), sehingga jalur spam hanya lewat akun sah atau penyusupan. Lapisan pertahanan:
+
+- **Masukan**: `PenyaringKonten` menolak tautan dan frasa judi/iklan (termasuk yang disamarkan) pada semua teks bebas; pengumuman staf boleh bertautan resmi.
+- **Keluaran**: Blade di-escape; tidak ada tampilan HTML/markdown dari masukan pengguna; pesan WhatsApp menyembunyikan isian pengguna yang bertautan/beriklan; kode verifikasi dibatasi per akun dan per nomor tujuan.
+- **Peramban**: CSP membatasi sumber ke domain sendiri; `X-Robots-Tag: noindex` dan `robots.txt` melarang indeks; tidak ada sumber daya pihak ketiga (font dan avatar dihosting sendiri).
+- **Server**: nginx hanya mengeksekusi `index.php`; unggahan disimpan di disk privat; pemeriksaan kesehatan `berkas_publik` mendeteksi berkas asing/skrip PHP di `public/`.
+- **Rantai pasok**: `composer audit` dan `npm audit --omit=dev` bersih pada rilis ini; perbarui dependensi tiap bulan.
+- **Bila situs diretas**: ganti semua password dan `APP_KEY`, periksa `git status` di server (perubahan yang tak dikenal), jalankan `php artisan kesehatan:periksa`, dan pulihkan dari backup.
+
+Catatan: ini pengerasan berlapis, bukan uji penetrasi oleh pihak ketiga.
+
 ## Risiko yang diterima / perlu perhatian pemilik
 
-1. **CSP tanpa pembatasan skrip**: Livewire/Alpine/Filament membutuhkan skrip inline dan `eval`; CSP penuh (nonce) belum diterapkan. Pertahanan utama tetap escape keluaran. Dapat diperketat setelah ada build CSP-compatible.
+1. **CSP mengizinkan skrip inline dan `eval`** (dibutuhkan Livewire/Alpine/Filament), tetapi **semua sumber dibatasi ke domain sendiri** (`default-src 'self'`, tanpa bingkai, tanpa koneksi keluar), sehingga skrip atau iklan pihak ketiga tidak dapat dimuat. Pertahanan utama tetap escape keluaran. `CSP_KETAT=false` mengembalikan CSP lama bila ada yang terblokir.
 2. **Salinan offline di perangkat**: lihat docs/FASE-7.md; tekan *Keluar* di perangkat bersama.
 3. **Fonnte memakai WhatsApp tidak resmi**: nomor pengirim dapat diblokir; pantau perangkat dan siapkan nomor cadangan.
 4. **Autentikasi dua langkah (2FA) admin sudah wajib** (`WAJIB_2FA_ADMIN=true`, bawaan): akun Super Admin/TU harus menyiapkan aplikasi autentikator (Google Authenticator, Aegis, dsb.) sebelum memakai `/admin`, dan menerima kode pemulihan sekali pakai. Rahasia 2FA tersimpan terenkripsi (APP_KEY). Sesi yang dibuat lewat `/masuk` (aplikasi guru) tidak melewati tantangan kode, sehingga membuka `/admin` dari sesi itu memaksa keluar dan masuk ulang di halaman panel. Sisa risiko: ponsel autentikator hilang → Super Admin lain mereset 2FA di *Pengaturan → Akun → Data akun*, atau `php artisan akun:reset-2fa <username>` di server.

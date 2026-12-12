@@ -96,13 +96,17 @@ server {
     add_header Referrer-Policy "strict-origin-when-cross-origin" always;
 
     location / { try_files $uri $uri/ /index.php?$query_string; }
-    location ~ \.php$ {
+    # Hanya index.php yang dieksekusi; skrip PHP lain di public/ (misalnya webshell) menghasilkan 404.
+    location ~ ^/index\.php(/|$) {
         include snippets/fastcgi-php.conf;
         fastcgi_pass unix:/run/php/php8.3-fpm.sock;
     }
+    location ~* \.(php|phtml|phar|pht|php[3-8])$ { return 404; }
     location ~ /\.(?!well-known).* { deny all; }
 }
 ```
+
+Contoh lengkap (batas laju, cache aset) ada di `deploy/nginx.conf.example`.
 
 Aktifkan situs, lalu pasang sertifikat: `sudo certbot --nginx -d sekolah.example.sch.id`.
 

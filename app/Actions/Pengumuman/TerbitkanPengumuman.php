@@ -10,6 +10,7 @@ use App\Models\Kelas;
 use App\Models\Pengumuman;
 use App\Models\TahunAjaran;
 use App\Models\User;
+use App\Services\Keamanan\PenyaringKonten;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -35,6 +36,8 @@ class TerbitkanPengumuman
 
         $judul = trim($judul);
         $isi = trim($isi);
+        // Staf berhak boleh menyertakan tautan resmi (mis. formulir sekolah); frasa judi dan iklan tetap ditolak.
+        PenyaringKonten::pastikan(['judul' => $judul, 'isi' => $isi], izinkanTautan: true);
         $galat = [];
 
         if ($judul === '') {

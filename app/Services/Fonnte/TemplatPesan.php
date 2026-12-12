@@ -4,10 +4,14 @@ namespace App\Services\Fonnte;
 
 use App\Enums\KejadianWa;
 use App\Models\TemplatWa;
+use App\Services\Keamanan\PenyaringKonten;
 
 /** Templat pesan per kejadian (FR-17). Tanpa baris di tabel, templat bawaan enum dipakai dan aktif. */
 class TemplatPesan
 {
+    /** Placeholder yang berisi ketikan pengguna biasa (bukan pengumuman staf). */
+    private const DARI_PENGGUNA = ['alasan', 'nama_siswa', 'guru', 'kelas', 'mapel', 'jenis', 'daftar'];
+
     /** @var array<string, TemplatWa>|null */
     private ?array $cache = null;
 
@@ -37,7 +41,11 @@ class TemplatPesan
         $isi ??= $this->isi($kejadian);
 
         $pesan = preg_replace_callback('/\{(\w+)\}/', function (array $cocok) use ($data) {
-            return $this->bersih((string) ($data[$cocok[1]] ?? ''));
+            $nilai = $this->bersih((string) ($data[$cocok[1]] ?? ''));
+
+            // Teks ketikan pengguna tidak boleh membawa tautan atau iklan ke WhatsApp orang lain (data lama atau jalur lain).
+            return in_array($cocok[1], self::DARI_PENGGUNA, true) && (PenyaringKonten::adaTautan($nilai) || PenyaringKonten::adaFrasaSpam($nilai))
+                ? '[teks disembunyikan]' : $nilai;
         }, $isi) ?? $isi;
 
         return trim($pesan);

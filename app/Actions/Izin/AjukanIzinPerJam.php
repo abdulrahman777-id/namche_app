@@ -16,6 +16,7 @@ use App\Models\Siswa;
 use App\Models\User;
 use App\Services\Fonnte\PemberitahuanWa;
 use App\Services\Izin\KelasSiswa;
+use App\Services\Keamanan\PenyaringKonten;
 use Carbon\CarbonInterface;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Carbon;
@@ -51,6 +52,7 @@ class AjukanIzinPerJam
         if (mb_strlen($alasan) > 1000) {
             throw ValidationException::withMessages(['alasan' => 'Alasan maksimal 1000 karakter.']);
         }
+        PenyaringKonten::pastikan(['alasan' => $alasan]);
         if ($tanggal->lt($hariIni) || $tanggal->gt($hariIni->copy()->addDays(self::MAKS_HARI_KE_DEPAN))) {
             throw ValidationException::withMessages(['tanggal' => 'Tanggal harus hari ini sampai '.self::MAKS_HARI_KE_DEPAN.' hari ke depan.']);
         }

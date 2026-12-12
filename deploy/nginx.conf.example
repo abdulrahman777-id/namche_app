@@ -21,11 +21,14 @@ server {
     location /build/ { expires 1y; add_header Cache-Control "public, immutable"; try_files $uri =404; }
     location = /sw.js { add_header Cache-Control "no-cache"; try_files $uri =404; }
 
-    location ~ \.php$ {
+    # Hanya index.php yang boleh dieksekusi. Skrip PHP lain di public/ (misalnya webshell atau halaman
+    # judi/iklan hasil peretasan) tidak akan dijalankan, jadi hanya menghasilkan 404.
+    location ~ ^/index\.php(/|$) {
         include snippets/fastcgi-php.conf;
         fastcgi_pass unix:/run/php/php8.3-fpm.sock;
         fastcgi_read_timeout 60s;
     }
+    location ~* \.(php|phtml|phar|pht|php[3-8])$ { return 404; }
     location ~ /\.(?!well-known).* { deny all; }
     location ~ ^/(storage|vendor|database|tests|bootstrap|\.git) { deny all; }
 }

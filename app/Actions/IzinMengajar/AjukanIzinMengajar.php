@@ -8,6 +8,7 @@ use App\Enums\StatusIzin;
 use App\Models\IzinMengajar;
 use App\Models\User;
 use App\Services\Fonnte\PemberitahuanWaGuru;
+use App\Services\Keamanan\PenyaringKonten;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
@@ -42,6 +43,8 @@ class AjukanIzinMengajar
         $selesai = $this->tanggal($data['tanggal_selesai'] ?? null) ?? $mulai;
         $jamDari = $this->jam($data['jam_dari'] ?? null);
         $jamSampai = $this->jam($data['jam_sampai'] ?? null) ?? $jamDari;
+
+        PenyaringKonten::pastikan(['alasan' => $alasan]);
 
         $galat = [];
         if ($jenis === null) {

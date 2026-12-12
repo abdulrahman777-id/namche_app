@@ -21,6 +21,14 @@ class PemeriksaKesehatan
 
     public const BATAS_DISK_PERSEN_KOSONG = 15;
 
+    /** Isi sah folder public/ (tingkat atas). Selain ini dianggap asing: bisa halaman iklan/judi atau webshell yang diselipkan. */
+    public const ISI_PUBLIK_SAH = [
+        '.htaccess', '.well-known', 'build', 'css', 'favicon.ico', 'fonts', 'hot', 'icons', 'images', 'index.php',
+        'js', 'manifest.webmanifest', 'offline.html', 'robots.txt', 'storage', 'sw.js',
+    ];
+
+    private const EKSTENSI_SKRIP = ['php', 'phtml', 'phar', 'pht', 'php3', 'php4', 'php5', 'php7', 'php8', 'phps'];
+
     public function __construct(private PengaturanFonnte $fonnte, private KlienFonnte $klien) {}
 
     /**
@@ -37,6 +45,7 @@ class PemeriksaKesehatan
             'sesi_hari_ini' => fn () => $this->sesiHariIni(),
             'whatsapp' => fn () => $this->whatsapp($cekPerangkat),
             'disk' => fn () => $this->disk(),
+            'berkas_publik' => fn () => $this->berkasPublik(),
         ] as $nama => $cek) {
             try {
                 [$status, $pesan] = $cek();
@@ -159,5 +168,51 @@ class PemeriksaKesehatan
         return $persen < self::BATAS_DISK_PERSEN_KOSONG
             ? ['peringatan', "Ruang disk kosong tinggal {$persen}%."]
             : ['ok', "Ruang disk kosong {$persen}%."];
+    }
+
+    /**
+     * Deteksi dini berkas asing di public/: situs yang diretas biasanya disusupi halaman "doorway" judi/iklan
+     * atau skrip PHP tambahan. Aplikasi ini hanya punya index.php sebagai satu-satunya skrip PHP publik.
+     *
+     * @return array{0: string, 1: string}
+     */
+    private function berkasPublik(): array
+    {
+        $akar = public_path();
+        if (! is_dir($akar)) {
+            return ['peringatan', 'Folder public tidak dapat dibaca.'];
+        }
+
+        $asing = [];
+        foreach (scandir($akar) ?: [] as $nama) {
+            if ($nama !== '.' && $nama !== '..' && ! in_array($nama, self::ISI_PUBLIK_SAH, true)) {
+                $asing[] = $nama;
+            }
+        }
+
+        $skrip = [];
+        $iterator = new \RecursiveIteratorIterator(
+            new \RecursiveDirectoryIterator($akar, \FilesystemIterator::SKIP_DOTS),
+            \RecursiveIteratorIterator::LEAVES_ONLY,
+        );
+        foreach ($iterator as $berkas) {
+            /** @var \SplFileInfo $berkas */
+            if (! $berkas->isFile() || is_link($berkas->getPathname())) {
+                continue;
+            }
+            $relatif = ltrim(substr($berkas->getPathname(), strlen($akar)), DIRECTORY_SEPARATOR);
+            if ($relatif !== 'index.php' && in_array(strtolower($berkas->getExtension()), self::EKSTENSI_SKRIP, true)) {
+                $skrip[] = $relatif;
+            }
+        }
+
+        if ($skrip !== []) {
+            return ['gagal', 'Skrip PHP tak dikenal di public/: '.implode(', ', array_slice($skrip, 0, 5)).'. Periksa segera (kemungkinan peretasan).'];
+        }
+        if ($asing !== []) {
+            return ['peringatan', 'Berkas/folder tak dikenal di public/: '.implode(', ', array_slice($asing, 0, 5)).'. Pastikan itu memang milik Anda.'];
+        }
+
+        return ['ok', 'Isi folder public sesuai yang diharapkan.'];
     }
 }

@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Services\Fonnte\PemberitahuanWa;
 use App\Services\Izin\HitungStatusIzin;
 use App\Services\Izin\IzinPresensiService;
+use App\Services\Keamanan\PenyaringKonten;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -71,6 +72,8 @@ class PutuskanIzin
         if (! $setuju && $catatan === '') {
             throw ValidationException::withMessages(['catatan' => 'Penolakan wajib disertai catatan.']);
         }
+
+        PenyaringKonten::pastikan(['catatan' => $catatan]);
 
         return $catatan === '' ? null : $catatan;
     }

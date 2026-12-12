@@ -29,6 +29,8 @@ class VerifikasiNomor
 
     public const MAKS_KIRIM_PER_JAM = 5;
 
+    public const MAKS_KODE_PER_NOMOR_PER_JAM = 6;
+
     public function __construct(private PengaturanFonnte $pengaturan, private AntreanWa $antrean, private CatatAudit $audit) {}
 
     /** Integrasi siap dan verifikasi diwajibkan: orang tua belum terverifikasi dialihkan ke halaman verifikasi. */
@@ -66,6 +68,13 @@ class VerifikasiNomor
 
         if (! $this->pengaturan->siapKirim()) {
             throw ValidationException::withMessages(['nomor' => 'Layanan WhatsApp sekolah belum aktif. Hubungi tata usaha untuk memverifikasi nomor Anda.']);
+        }
+
+        // Satu nomor (milik orang lain) tidak boleh dibanjiri kode dari banyak akun: batas per nomor tujuan.
+        $kodeKeNomor = NotifikasiWa::query()->where('kejadian', KejadianWa::Verifikasi->value)
+            ->where('target', $nomor)->where('created_at', '>', now()->subHour())->count();
+        if ($kodeKeNomor >= self::MAKS_KODE_PER_NOMOR_PER_JAM) {
+            throw ValidationException::withMessages(['nomor' => 'Nomor ini sudah menerima beberapa kode. Coba lagi satu jam lagi.']);
         }
 
         $terakhir = VerifikasiWa::query()->where('user_id', $user->id)->latest('id')->first();
