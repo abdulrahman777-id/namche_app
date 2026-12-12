@@ -11,6 +11,6 @@
 @else
     <div class="mt-3 flex gap-2">
         <button type="button" wire:click="mulaiTolak('{{ $kunci }}')" class="h-11 flex-1 rounded-lg bg-white text-sm font-medium text-red-700 ring-1 ring-red-200 hover:bg-red-50">Tolak</button>
-        <button type="button" wire:click="setujui('{{ $kunci }}')" wire:loading.attr="disabled" class="h-11 flex-1 rounded-lg bg-brand-700 text-sm font-medium text-white hover:bg-brand-800 disabled:opacity-60">Setujui</button>
+        <button type="button" wire:click="setujui('{{ $kunci }}')" wire:loading.attr="disabled" class="h-11 flex-1 rounded-xl bg-brand-700 text-sm font-bold text-white hover:bg-brand-800 disabled:opacity-60">Setujui</button>
     </div>
 @endif

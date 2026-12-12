@@ -1,10 +1,10 @@
 <div>
-    <div class="mb-6 text-center">
-        <h1 class="text-xl font-semibold">Lupa password</h1>
-        <p class="mt-1 text-sm text-slate-600">Khusus akun orang tua yang nomor WhatsApp-nya sudah terverifikasi.</p>
+    <div class="mb-7 text-center text-white">
+        <h1 class="text-2xl font-extrabold">Lupa password</h1>
+        <p class="mt-2 text-sm text-brand-100">Khusus akun orang tua yang nomor WhatsApp-nya sudah terverifikasi.</p>
     </div>
 
-    <div class="space-y-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-brand-100">
+    <div class="space-y-4 rounded-3xl bg-white p-6 shadow-xl shadow-brand-950/10 ring-1 ring-brand-100">
         @if ($tahap === 'identitas')
             <form wire:submit="minta" class="space-y-4">
                 <div>
@@ -13,7 +13,7 @@
                            class="block h-12 w-full rounded-lg border border-slate-300 px-3 text-base focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/30">
                     @error('identitas') <p class="mt-1 text-sm text-red-700" role="alert">{{ $message }}</p> @enderror
                 </div>
-                <button type="submit" wire:loading.attr="disabled" class="h-12 w-full rounded-lg bg-brand-700 text-base font-medium text-white hover:bg-brand-800 disabled:opacity-60">Kirim kode ke WhatsApp</button>
+                <button type="submit" wire:loading.attr="disabled" class="h-12 w-full rounded-xl bg-brand-700 text-base font-bold text-white hover:bg-brand-800 disabled:opacity-60">Kirim kode ke WhatsApp</button>
                 <p class="text-xs text-slate-600">Akun siswa dan guru: hubungi tata usaha untuk mengatur ulang password.</p>
             </form>
         @else
@@ -37,7 +37,7 @@
                     <input id="passwordBaru_confirmation" type="password" wire:model="passwordBaru_confirmation" autocomplete="new-password"
                            class="block h-12 w-full rounded-lg border border-slate-300 px-3 text-base focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/30">
                 </div>
-                <button type="submit" wire:loading.attr="disabled" class="h-12 w-full rounded-lg bg-brand-700 text-base font-medium text-white hover:bg-brand-800 disabled:opacity-60">Simpan password baru</button>
+                <button type="submit" wire:loading.attr="disabled" class="h-12 w-full rounded-xl bg-brand-700 text-base font-bold text-white hover:bg-brand-800 disabled:opacity-60">Simpan password baru</button>
                 <button type="button" wire:click="ulang" class="h-12 w-full rounded-lg bg-white text-base font-medium text-brand-800 ring-1 ring-brand-300 hover:bg-brand-50">Minta kode ulang / ganti NIS</button>
             </form>
         @endif

@@ -1,12 +1,12 @@
 <div>
-    <div class="mb-6 text-center">
-        <h1 class="text-xl font-semibold">Ganti password</h1>
+    <div class="mb-7 text-center text-white">
+        <h1 class="text-2xl font-extrabold">Ganti password</h1>
         @if (auth()->user()?->must_change_password)
-            <p class="mt-1 text-sm text-slate-600">Demi keamanan, ganti password awal Anda sebelum melanjutkan.</p>
+            <p class="mt-2 text-sm text-brand-100">Demi keamanan, ganti password awal Anda sebelum melanjutkan.</p>
         @endif
     </div>
 
-    <form wire:submit="simpan" class="space-y-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-brand-100">
+    <form wire:submit="simpan" class="space-y-4 rounded-3xl bg-white p-6 shadow-xl shadow-brand-950/10 ring-1 ring-brand-100">
         <div>
             <label for="passwordLama" class="mb-1 block text-sm font-medium">Password lama</label>
             <input id="passwordLama" type="password" wire:model="passwordLama" autocomplete="current-password"
@@ -29,7 +29,7 @@
         </div>
 
         <button type="submit" wire:loading.attr="disabled"
-                class="h-12 w-full rounded-lg bg-brand-700 text-base font-medium text-white hover:bg-brand-800 disabled:opacity-60">
+                class="h-12 w-full rounded-xl bg-brand-700 text-base font-bold text-white hover:bg-brand-800 disabled:opacity-60">
             Simpan password
         </button>
     </form>

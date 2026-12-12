@@ -1,7 +1,7 @@
 <div class="space-y-4">
     <a href="{{ route('bk') }}" class="inline-flex min-h-11 items-center text-brand-800">← Daftar siswa</a>
     <div>
-        <h1 class="text-xl font-semibold">{{ $siswa->nama }}</h1>
+        <h1 class="text-2xl font-extrabold text-brand-950">{{ $siswa->nama }}</h1>
         @if ($ringkasan) <p class="text-sm text-slate-600">{{ $ringkasan['kelas'] }}</p> @endif
     </div>
 
@@ -44,7 +44,7 @@
                 @error('tindak_lanjut') <p class="mt-1 text-sm text-red-700" role="alert">{{ $message }}</p> @enderror
             </div>
             <div class="flex gap-2">
-                <button type="submit" wire:loading.attr="disabled" class="h-12 flex-1 rounded-lg bg-brand-700 text-base font-medium text-white hover:bg-brand-800 disabled:opacity-60">Simpan catatan</button>
+                <button type="submit" wire:loading.attr="disabled" class="h-12 flex-1 rounded-xl bg-brand-700 text-base font-bold text-white hover:bg-brand-800 disabled:opacity-60">Simpan catatan</button>
                 @if ($catatanId) <button type="button" wire:click="batal" class="h-12 flex-1 rounded-lg bg-white text-base font-medium text-brand-800 ring-1 ring-brand-300 hover:bg-brand-50">Batal</button> @endif
             </div>
         </form>

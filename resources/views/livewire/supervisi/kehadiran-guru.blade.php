@@ -7,9 +7,8 @@
     ];
 @endphp
 <div class="space-y-4">
-    <a href="{{ route('beranda') }}" class="inline-flex min-h-11 items-center text-brand-800">← Beranda</a>
     <div>
-        <h1 class="text-xl font-semibold">Supervisi mengajar</h1>
+        <h1 class="text-2xl font-extrabold text-brand-950">Supervisi mengajar</h1>
         <p class="text-sm text-slate-600">@if ($lingkup === 'penuh') Jadwal terhadap sesi yang diisi guru. @else Sesi yang belum diisi, untuk ditindaklanjuti. @endif</p>
     </div>
 
@@ -102,7 +101,7 @@
                         </select>
                         @error('penggantiGuruId') <p class="text-sm text-red-700" role="alert">{{ $message }}</p> @enderror
                         <div class="flex gap-2">
-                            <button type="submit" class="h-12 flex-1 rounded-lg bg-brand-700 text-base font-medium text-white hover:bg-brand-800">Simpan</button>
+                            <button type="submit" class="h-12 flex-1 rounded-xl bg-brand-700 text-base font-bold text-white hover:bg-brand-800">Simpan</button>
                             <button type="button" wire:click="batalPengganti" class="h-12 flex-1 rounded-lg bg-white text-base font-medium text-brand-800 ring-1 ring-brand-300 hover:bg-brand-50">Batal</button>
                         </div>
                     </form>

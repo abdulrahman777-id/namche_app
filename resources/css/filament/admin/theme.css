@@ -1,0 +1,128 @@
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+
+@source '../../../../app/Filament/**/*';
+@source '../../../../resources/views/filament/**/*';
+
+/*
+ * Tema panel admin: palet dan motif yang sama dengan aplikasi siswa/orang tua (lihat docs/TEMA.md).
+ * Sidebar toska tua bermotif kawung, konten terang, aksen kunyit pada menu aktif.
+ */
+@theme {
+    --color-toska-50: #ecfafd;
+    --color-toska-100: #d1f1f8;
+    --color-toska-200: #a6e3f0;
+    --color-toska-300: #74d0e3;
+    --color-toska-700: #176780;
+    --color-toska-800: #145268;
+    --color-toska-900: #124356;
+    --color-toska-950: #0b2b39;
+    --color-kunyit-100: #feedc3;
+    --color-kunyit-200: #fcdb88;
+    --color-kunyit-300: #f9c552;
+    --color-kunyit-400: #f2ae2c;
+    --color-kunyit-900: #5e370c;
+    --color-kunyit-800: #7a470d;
+    --color-daun-100: #d7f2df;
+    --color-daun-800: #195031;
+    --color-saga-100: #fbdcd6;
+    --color-saga-800: #7d2921;
+    --color-latar: #f2f8f9;
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+}
+
+.kawung {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cg fill='white' fill-opacity='.04' stroke='white' stroke-opacity='.13' stroke-width='1'%3E%3Cellipse cx='10' cy='10' rx='11.5' ry='5.6' transform='rotate(45 10 10)'/%3E%3Cellipse cx='30' cy='10' rx='11.5' ry='5.6' transform='rotate(-45 30 10)'/%3E%3Cellipse cx='10' cy='30' rx='11.5' ry='5.6' transform='rotate(-45 10 30)'/%3E%3Cellipse cx='30' cy='30' rx='11.5' ry='5.6' transform='rotate(45 30 30)'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 44px 44px;
+}
+
+.fi-body {
+    @apply bg-latar;
+}
+
+/* Topbar putih dengan garis kunyit tipis di bawah. */
+.fi-topbar {
+    @apply shadow-none ring-0;
+    border-bottom: 3px solid var(--color-kunyit-400);
+}
+
+.fi-logo {
+    @apply font-extrabold text-toska-950;
+}
+
+/* Sidebar: toska tua bermotif kawung pada semua ukuran layar. */
+.fi-sidebar,
+.fi-body .fi-sidebar {
+    @apply bg-toska-950;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cg fill='white' fill-opacity='.03' stroke='white' stroke-opacity='.08' stroke-width='1'%3E%3Cellipse cx='10' cy='10' rx='11.5' ry='5.6' transform='rotate(45 10 10)'/%3E%3Cellipse cx='30' cy='10' rx='11.5' ry='5.6' transform='rotate(-45 30 10)'/%3E%3Cellipse cx='10' cy='30' rx='11.5' ry='5.6' transform='rotate(-45 10 30)'/%3E%3Cellipse cx='30' cy='30' rx='11.5' ry='5.6' transform='rotate(45 30 30)'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 44px 44px;
+}
+
+.fi-sidebar-nav {
+    @apply gap-y-6;
+}
+
+.fi-sidebar-group-label {
+    @apply text-xs font-bold tracking-wide text-kunyit-200;
+}
+
+.fi-sidebar-group-btn .fi-icon,
+.fi-sidebar-group-collapse-btn,
+.fi-sidebar-group-collapse-btn .fi-icon {
+    @apply text-toska-300;
+}
+
+/* Menu cukup teks: ikon disembunyikan agar daftar menu rapi dan tidak ramai. */
+.fi-sidebar-item-btn > .fi-icon {
+    @apply hidden;
+}
+
+.fi-sidebar-item-label {
+    @apply font-semibold text-toska-100;
+}
+
+.fi-sidebar-item.fi-sidebar-item-has-url > .fi-sidebar-item-btn {
+    @apply hover:bg-white/10 focus-visible:bg-white/10;
+}
+
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+    @apply bg-kunyit-400 hover:bg-kunyit-300;
+
+    & > .fi-sidebar-item-label {
+        @apply font-bold text-toska-950;
+    }
+}
+
+.fi-sidebar-footer {
+    @apply border-white/10;
+}
+
+/* Judul halaman lebih tegas. */
+.fi-header-heading {
+    @apply font-extrabold tracking-tight text-toska-950;
+}
+
+/* Kepala tabel berwarna lembut. */
+.fi-ta-table thead th {
+    @apply bg-toska-50 text-toska-900;
+}
+
+/* Halaman masuk/2FA: latar toska bermotif kawung, kartu putih. */
+.fi-simple-layout {
+    @apply bg-toska-700;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cg fill='white' fill-opacity='.03' stroke='white' stroke-opacity='.12' stroke-width='1'%3E%3Cellipse cx='10' cy='10' rx='11.5' ry='5.6' transform='rotate(45 10 10)'/%3E%3Cellipse cx='30' cy='10' rx='11.5' ry='5.6' transform='rotate(-45 30 10)'/%3E%3Cellipse cx='10' cy='30' rx='11.5' ry='5.6' transform='rotate(-45 10 30)'/%3E%3Cellipse cx='30' cy='30' rx='11.5' ry='5.6' transform='rotate(45 30 30)'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 44px 44px;
+}
+
+.fi-simple-main {
+    @apply rounded-3xl shadow-2xl ring-0;
+    border-top: 6px solid var(--color-kunyit-400);
+}
+
+.fi-simple-header-heading {
+    @apply font-extrabold text-toska-950;
+}
+
+.fi-simple-layout-header .fi-user-menu-trigger,
+.fi-simple-layout-header .fi-icon-btn {
+    @apply text-white;
+}

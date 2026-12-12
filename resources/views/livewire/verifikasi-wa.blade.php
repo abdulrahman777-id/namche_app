@@ -1,8 +1,7 @@
 <div class="space-y-4">
-    <a href="{{ route('beranda') }}" class="inline-flex min-h-11 items-center text-brand-800">← Beranda</a>
 
     <div>
-        <h1 class="text-xl font-semibold">Nomor WhatsApp</h1>
+        <h1 class="text-2xl font-extrabold text-brand-950">Nomor WhatsApp</h1>
         <p class="text-sm text-slate-600">Sekolah mengirim kabar kehadiran dan keputusan izin ke nomor ini.</p>
     </div>
 
@@ -31,7 +30,7 @@
                     @error('nomor') <p class="mt-1 text-sm text-red-700" role="alert">{{ $message }}</p> @enderror
                 </div>
                 <button type="submit" wire:loading.attr="disabled" @disabled(! $layananSiap)
-                        class="h-12 w-full rounded-lg bg-brand-700 text-base font-medium text-white hover:bg-brand-800 disabled:opacity-60">Kirim kode verifikasi</button>
+                        class="h-12 w-full rounded-xl bg-brand-700 text-base font-bold text-white hover:bg-brand-800 disabled:opacity-60">Kirim kode verifikasi</button>
             </form>
         @else
             <form wire:submit="periksa" class="space-y-4">
@@ -44,7 +43,7 @@
                            class="block h-12 w-full rounded-lg border border-slate-300 px-3 text-center text-xl tracking-[0.4em] focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/30">
                     @error('kode') <p class="mt-1 text-sm text-red-700" role="alert">{{ $message }}</p> @enderror
                 </div>
-                <button type="submit" wire:loading.attr="disabled" class="h-12 w-full rounded-lg bg-brand-700 text-base font-medium text-white hover:bg-brand-800 disabled:opacity-60">Verifikasi</button>
+                <button type="submit" wire:loading.attr="disabled" class="h-12 w-full rounded-xl bg-brand-700 text-base font-bold text-white hover:bg-brand-800 disabled:opacity-60">Verifikasi</button>
                 <div class="flex gap-2">
                     <button type="button" wire:click="kirimKode" class="h-12 flex-1 rounded-lg bg-white text-base font-medium text-brand-800 ring-1 ring-brand-300 hover:bg-brand-50">Kirim ulang kode</button>
                     <button type="button" wire:click="ubahNomor" class="h-12 flex-1 rounded-lg bg-white text-base font-medium text-brand-800 ring-1 ring-brand-300 hover:bg-brand-50">Ganti nomor</button>

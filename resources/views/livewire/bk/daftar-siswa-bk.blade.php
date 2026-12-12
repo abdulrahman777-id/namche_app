@@ -1,7 +1,6 @@
 <div class="space-y-4">
-    <a href="{{ route('beranda') }}" class="inline-flex min-h-11 items-center text-brand-800">← Beranda</a>
     <div>
-        <h1 class="text-xl font-semibold">Bimbingan konseling</h1>
+        <h1 class="text-2xl font-extrabold text-brand-950">Bimbingan konseling</h1>
         <p class="text-sm text-slate-600">Pola ketidakhadiran {{ $jendela }} hari terakhir @if ($bacaSaja) · hanya baca @endif</p>
     </div>
 

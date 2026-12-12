@@ -1,6 +1,6 @@
 <div class="space-y-4">
     <div>
-        <h1 class="text-xl font-semibold">Jurnal mengajar</h1>
+        <h1 class="text-2xl font-extrabold text-brand-950">Jurnal mengajar</h1>
         <p class="text-sm text-slate-600">{{ $semua ? 'Seluruh sekolah.' : 'Kelas yang Anda ampu sebagai wali kelas.' }}</p>
     </div>
 

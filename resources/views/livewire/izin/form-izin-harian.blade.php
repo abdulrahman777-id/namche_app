@@ -1,7 +1,7 @@
 <div class="space-y-4">
     <a href="{{ route('izin') }}" class="inline-flex items-center gap-1 text-sm text-brand-700 hover:underline">← Daftar izin</a>
     <div>
-        <h1 class="text-xl font-semibold">Ajukan izin harian</h1>
+        <h1 class="text-2xl font-extrabold text-brand-950">Ajukan izin harian</h1>
         <p class="text-sm text-slate-600">Untuk {{ $siswa?->nama }}</p>
     </div>
 
@@ -48,6 +48,6 @@
         </div>
 
         <button type="submit" wire:loading.attr="disabled" wire:target="kirim"
-                class="h-12 w-full rounded-lg bg-brand-700 text-base font-medium text-white hover:bg-brand-800 disabled:opacity-60">Kirim pengajuan</button>
+                class="h-12 w-full rounded-xl bg-brand-700 text-base font-bold text-white hover:bg-brand-800 disabled:opacity-60">Kirim pengajuan</button>
     </form>
 </div>

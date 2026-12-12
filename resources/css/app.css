@@ -11,7 +11,11 @@ html.offline [wire\:click] {
 }
 
 @theme {
-    /* Palet dari logo sekolah. 400 = warna toska logo; 600+ memenuhi kontras teks putih (AA). */
+    /*
+     * Palet dari logo sekolah (lihat docs/TEMA.md):
+     * toska = latar logo, daun = daun di logo, kunyit = bingkai emas, saga = pita merah.
+     * Teks putih hanya di atas tingkat 600 ke atas (kontras AA).
+     */
     --color-brand-50: #ecfafd;
     --color-brand-100: #d1f1f8;
     --color-brand-200: #a6e3f0;
@@ -23,8 +27,89 @@ html.offline [wire\:click] {
     --color-brand-800: #145268;
     --color-brand-900: #124356;
     --color-brand-950: #0b2b39;
-    --color-emas: #b6a37d; /* warna rim logo; hanya untuk aksen dekoratif */
 
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    --color-daun-50: #effaf2;
+    --color-daun-100: #d7f2df;
+    --color-daun-200: #afe3c0;
+    --color-daun-500: #2f9a5a;
+    --color-daun-600: #237d48;
+    --color-daun-700: #1d653b;
+    --color-daun-800: #195031;
+    --color-daun-900: #133d26;
+
+    --color-kunyit-50: #fff8e8;
+    --color-kunyit-100: #feedc3;
+    --color-kunyit-200: #fcdb88;
+    --color-kunyit-300: #f9c552;
+    --color-kunyit-400: #f2ae2c;
+    --color-kunyit-500: #dc9212;
+    --color-kunyit-700: #95580a;
+    --color-kunyit-800: #7a470d;
+    --color-kunyit-900: #5e370c;
+
+    --color-saga-50: #fdf1ef;
+    --color-saga-100: #fbdcd6;
+    --color-saga-200: #f5b8ad;
+    --color-saga-500: #d24a3b;
+    --color-saga-600: #b93a2c;
+    --color-saga-700: #992f25;
+    --color-saga-800: #7d2921;
+
+    --color-emas: #b6a37d; /* rim logo; hanya aksen dekoratif, bukan teks */
+    --color-latar: #f2f8f9;
+
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+}
+
+@layer base {
+    h1,
+    h2,
+    h3 {
+        letter-spacing: -0.015em;
+    }
+
+    /* Fokus keyboard yang jelas di semua latar: garis kunyit tebal. */
+    :focus-visible {
+        outline: 3px solid var(--color-kunyit-400);
+        outline-offset: 2px;
+    }
+}
+
+@layer components {
+    /*
+     * Motif kawung (batik Yogyakarta): empat kelopak bertemu di satu titik, berulang.
+     * .kawung = garis putih tipis di atas latar berwarna; .kawung-lembut = garis toska di atas latar terang.
+     */
+    .kawung {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cg fill='white' fill-opacity='.05' stroke='white' stroke-opacity='.2' stroke-width='1'%3E%3Cellipse cx='10' cy='10' rx='11.5' ry='5.6' transform='rotate(45 10 10)'/%3E%3Cellipse cx='30' cy='10' rx='11.5' ry='5.6' transform='rotate(-45 30 10)'/%3E%3Cellipse cx='10' cy='30' rx='11.5' ry='5.6' transform='rotate(-45 10 30)'/%3E%3Cellipse cx='30' cy='30' rx='11.5' ry='5.6' transform='rotate(45 30 30)'/%3E%3C/g%3E%3Cg fill='white' fill-opacity='.35'%3E%3Ccircle cx='20' cy='20' r='1.6'/%3E%3Ccircle cx='0' cy='0' r='1.6'/%3E%3Ccircle cx='40' cy='0' r='1.6'/%3E%3Ccircle cx='0' cy='40' r='1.6'/%3E%3Ccircle cx='40' cy='40' r='1.6'/%3E%3C/g%3E%3C/svg%3E");
+        background-size: 44px 44px;
+    }
+
+    .kawung-lembut {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cg fill='none' stroke='%231d819b' stroke-opacity='.12' stroke-width='1'%3E%3Cellipse cx='10' cy='10' rx='11.5' ry='5.6' transform='rotate(45 10 10)'/%3E%3Cellipse cx='30' cy='10' rx='11.5' ry='5.6' transform='rotate(-45 30 10)'/%3E%3Cellipse cx='10' cy='30' rx='11.5' ry='5.6' transform='rotate(-45 10 30)'/%3E%3Cellipse cx='30' cy='30' rx='11.5' ry='5.6' transform='rotate(45 30 30)'/%3E%3C/g%3E%3C/svg%3E");
+        background-size: 44px 44px;
+    }
+
+    /* Ubin menu beranda: warna dari kelas pemakai; teks dan jarak seragam. */
+    .ubin {
+        @apply flex min-h-28 flex-col justify-between gap-3 rounded-2xl p-4 transition-colors duration-150;
+    }
+
+    .ubin-judul {
+        @apply text-lg leading-snug font-bold;
+    }
+
+    .ubin-ket {
+        @apply text-sm leading-snug;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
 }

@@ -1,6 +1,6 @@
 <div class="space-y-5">
     <div>
-        <h1 class="text-xl font-semibold">Sesi mengajar</h1>
+        <h1 class="text-2xl font-extrabold text-brand-950">Sesi mengajar</h1>
         <p class="text-sm text-slate-600">Pilih sesi untuk mengisi presensi dan jurnal.</p>
     </div>
 

@@ -4,7 +4,7 @@
 @endphp
 <div class="space-y-5">
     <div>
-        <h1 class="text-xl font-semibold">Persetujuan izin</h1>
+        <h1 class="text-2xl font-extrabold text-brand-950">Persetujuan izin</h1>
         <p class="text-sm text-slate-600">Pengajuan yang menunggu keputusan Anda.</p>
     </div>
 

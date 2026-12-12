@@ -16,7 +16,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
-#[Layout('layouts.sekolah')]
+#[Layout('layouts.aplikasi')]
 #[Title('Beranda')]
 class Beranda extends Component
 {

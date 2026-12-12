@@ -90,7 +90,7 @@
                 <button type="button" wire:click="simpan" wire:loading.attr="disabled"
                         class="h-12 flex-1 rounded-lg bg-white text-base font-medium text-brand-800 ring-1 ring-brand-300 hover:bg-brand-50 disabled:opacity-60">Simpan</button>
                 <button type="button" wire:click="simpanDanSelesai" wire:loading.attr="disabled"
-                        class="h-12 flex-1 rounded-lg bg-brand-700 text-base font-medium text-white hover:bg-brand-800 disabled:opacity-60">Simpan &amp; selesai</button>
+                        class="h-12 flex-1 rounded-xl bg-brand-700 text-base font-bold text-white hover:bg-brand-800 disabled:opacity-60">Simpan &amp; selesai</button>
             </div>
         </div>
     @endif

@@ -1,7 +1,7 @@
 <div class="space-y-4">
     <a href="{{ route('izin') }}" class="inline-flex items-center gap-1 text-sm text-brand-700 hover:underline">← Daftar izin</a>
     <div>
-        <h1 class="text-xl font-semibold">Izin tidak mengikuti pelajaran</h1>
+        <h1 class="text-2xl font-extrabold text-brand-950">Izin tidak mengikuti pelajaran</h1>
         <p class="text-sm text-slate-600">Pilih jam yang akan Anda tinggalkan. Guru pengajar tiap jam dan guru piket harus menyetujui.</p>
     </div>
 
@@ -37,6 +37,6 @@
             @error('alasan') <p class="mt-1 text-sm text-red-700" role="alert">{{ $message }}</p> @enderror
         </div>
 
-        <button type="submit" wire:loading.attr="disabled" class="h-12 w-full rounded-lg bg-brand-700 text-base font-medium text-white hover:bg-brand-800 disabled:opacity-60">Kirim pengajuan</button>
+        <button type="submit" wire:loading.attr="disabled" class="h-12 w-full rounded-xl bg-brand-700 text-base font-bold text-white hover:bg-brand-800 disabled:opacity-60">Kirim pengajuan</button>
     </form>
 </div>

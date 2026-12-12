@@ -3,9 +3,8 @@
     $tingkatRomawi = [10 => 'X', 11 => 'XI', 12 => 'XII'];
 @endphp
 <div class="space-y-4">
-    <a href="{{ route('beranda') }}" class="inline-flex min-h-11 items-center text-brand-800">← Beranda</a>
     <div>
-        <h1 class="text-xl font-semibold">Dashboard kehadiran</h1>
+        <h1 class="text-2xl font-extrabold text-brand-950">Dashboard kehadiran</h1>
         <p class="text-sm text-slate-600">{{ $data['dari']->translatedFormat('d F Y') }}@if (! $data['dari']->isSameDay($data['sampai'])) – {{ $data['sampai']->translatedFormat('d F Y') }}@endif
             @if ($data['terbatas']) · kelas yang Anda ampu @endif</p>
     </div>

@@ -1,17 +1,19 @@
 <div>
-    <div class="mb-6 text-center">
-        <img src="{{ asset('images/logo-sman6.png') }}" alt="Logo SMAN 6 Yogyakarta" width="96" height="96" class="mx-auto mb-3 size-24 object-contain">
-        <h1 class="text-xl font-semibold">Aplikasi Sekolah SMAN 6 Yogyakarta</h1>
-        <p class="mt-1 text-sm text-slate-600">Masuk untuk melanjutkan.</p>
+    <div class="mb-7 text-center text-white">
+        <span class="mx-auto mb-4 flex size-24 items-center justify-center rounded-full bg-white shadow-lg shadow-brand-950/25 ring-4 ring-kunyit-300">
+            <img src="{{ asset('images/logo-sman6.png') }}" alt="Logo SMAN 6 Yogyakarta" width="80" height="80" class="size-20 object-contain">
+        </span>
+        <h1 class="text-2xl font-extrabold leading-tight sm:text-[1.7rem]">Aplikasi Sekolah<br>SMAN 6 Yogyakarta</h1>
+        <p class="mt-2 text-sm text-brand-100">Presensi, izin, dan kabar sekolah dalam satu tempat.</p>
     </div>
 
     @if (session('status'))
         <p class="mb-4 rounded-lg bg-green-50 px-4 py-3 text-sm text-green-800 ring-1 ring-green-200" role="status">{{ session('status') }}</p>
     @endif
 
-    <form wire:submit="masuk" class="space-y-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-brand-100">
+    <form wire:submit="masuk" class="space-y-4 rounded-3xl bg-white p-6 shadow-xl shadow-brand-950/10 ring-1 ring-brand-100">
         <div>
-            <label for="identitas" class="mb-1 block text-sm font-medium">Username atau email</label>
+            <label for="identitas" class="mb-1 block text-sm font-semibold text-brand-950">Username atau email</label>
             <input id="identitas" type="text" wire:model="identitas" autocomplete="username"
                    inputmode="text" autocapitalize="none" autofocus
                    class="block h-12 w-full rounded-lg border border-slate-300 px-3 text-base focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/30">
@@ -20,7 +22,7 @@
         </div>
 
         <div>
-            <label for="password" class="mb-1 block text-sm font-medium">Password</label>
+            <label for="password" class="mb-1 block text-sm font-semibold text-brand-950">Password</label>
             <input id="password" type="password" wire:model="password" autocomplete="current-password"
                    class="block h-12 w-full rounded-lg border border-slate-300 px-3 text-base focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/30">
             @error('password') <p class="mt-1 text-sm text-red-700" role="alert">{{ $message }}</p> @enderror
@@ -32,9 +34,9 @@
         </label>
 
         <button type="submit" wire:loading.attr="disabled"
-                class="h-12 w-full rounded-lg bg-brand-700 text-base font-medium text-white hover:bg-brand-800 disabled:opacity-60">
+                class="h-12 w-full rounded-xl bg-brand-700 text-base font-bold text-white hover:bg-brand-800 disabled:opacity-60">
             Masuk
         </button>
-        <p class="text-center text-sm"><a href="{{ route('lupa.password') }}" class="text-brand-800 underline">Lupa password? (orang tua)</a></p>
+        <p class="text-center text-sm"><a href="{{ route('lupa.password') }}" class="font-semibold text-brand-700 underline decoration-kunyit-400 decoration-2 underline-offset-4 hover:text-brand-900">Lupa password? (orang tua)</a></p>
     </form>
 </div>

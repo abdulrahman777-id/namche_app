@@ -1,6 +1,6 @@
 <div class="space-y-4">
     <div>
-        <h1 class="text-xl font-semibold">{{ $sebagaiOrangTua ? 'Izin anak' : 'Izin saya' }}</h1>
+        <h1 class="text-2xl font-extrabold text-brand-950">{{ $sebagaiOrangTua ? 'Izin anak' : 'Izin saya' }}</h1>
         <p class="text-sm text-slate-600">{{ $siswa->nama }}</p>
     </div>
 
@@ -14,7 +14,7 @@
     @endif
 
     <a href="{{ $sebagaiOrangTua ? route('izin.harian.baru') : route('izin.jam.baru') }}"
-       class="flex h-14 items-center justify-center rounded-lg bg-brand-700 text-base font-medium text-white hover:bg-brand-800">
+       class="flex h-14 items-center justify-center rounded-2xl bg-kunyit-400 text-base font-bold text-kunyit-900 hover:bg-kunyit-300">
         {{ $sebagaiOrangTua ? 'Ajukan izin harian' : 'Ajukan izin tidak mengikuti pelajaran' }}
     </a>
 
@@ -25,18 +25,18 @@
     <ul class="space-y-2">
         @forelse ($izin as $i)
             @php
-                $warna = ['diajukan' => 'bg-amber-100 text-amber-900', 'disetujui' => 'bg-green-100 text-green-900', 'ditolak' => 'bg-red-100 text-red-900', 'dibatalkan' => 'bg-slate-100 text-slate-700'][$i->status->value];
+                $warna = ['diajukan' => 'bg-kunyit-100 text-kunyit-900', 'disetujui' => 'bg-daun-100 text-daun-900', 'ditolak' => 'bg-saga-100 text-saga-800', 'dibatalkan' => 'bg-slate-100 text-slate-700'][$i->status->value];
             @endphp
             <li class="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-brand-100">
                 <div class="flex items-start gap-3">
                     <div class="min-w-0 flex-1">
-                        <a href="{{ route('izin.detail', $i) }}" class="font-medium text-brand-800 hover:underline">{{ $i->jenis->label() }}</a>
+                        <a href="{{ route('izin.detail', $i) }}" class="font-bold text-brand-900 hover:underline">{{ $i->jenis->label() }}</a>
                         <p class="text-sm text-slate-600">{{ $i->tanggalTampil() }}
                             @if ($i->jam->isNotEmpty()) · jam ke-{{ $i->jam->map(fn ($j) => $j->jamPelajaran->urutan)->sort()->join(', ') }} @endif
                         </p>
                         <p class="mt-1 truncate text-sm text-slate-700">{{ $i->alasan }}</p>
                     </div>
-                    <span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-medium {{ $warna }}">{{ $i->status->label() }}</span>
+                    <span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-bold {{ $warna }}">{{ $i->status->label() }}</span>
                 </div>
                 @if ($i->status === \App\Enums\StatusIzin::Diajukan)
                     <button type="button" wire:click="batalkan({{ $i->id }})" wire:confirm="Batalkan pengajuan ini?"

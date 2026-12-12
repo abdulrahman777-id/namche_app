@@ -2,6 +2,12 @@
 
 Dokumen keputusan rinci per fase ada di `docs/FASE-N.md`.
 
+## Tampilan baru
+- Warna dari logo sekolah (toska, hijau daun, kunyit, merah saga), motif kawung, huruf Plus Jakarta Sans (di-host sendiri). Lihat docs/TEMA.md.
+- Beranda: pita sambutan dan menu berupa ubin berwarna menurut fungsi (tanpa ikon); halaman masuk, presensi, izin, pengumuman diperbarui.
+- Panel admin: tema khusus (sidebar toska bermotif kawung, menu tanpa ikon, aksen kunyit), pita sambutan dasbor dengan angka ringkas, mode gelap dimatikan.
+- Perbaikan: font aplikasi sebelumnya tidak pernah termuat; kini dimuat dengan `Vite::fonts()`.
+
 ## Setelah Fase 8 — akun admin dan keamanan
 - **2FA wajib untuk panel admin** (aplikasi autentikator + kode pemulihan; rahasia terenkripsi). Sesi dari `/masuk` diminta masuk ulang saat membuka `/admin`. Dapat dimatikan sementara dengan `WAJIB_2FA_ADMIN=false` (tidak disarankan).
 - **Halaman *Akun dan peran***: daftar akun guru/staf, *Buat akun staf*, *Atur peran jabatan* (Super Admin, Admin TU, Kepala Sekolah; Super Admin terakhir dilindungi; tercatat di audit), atur ulang password, reset 2FA. Perintah `akun:reset-2fa`.

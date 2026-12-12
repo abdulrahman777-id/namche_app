@@ -6,7 +6,7 @@
  *   12 jam, dihapus saat keluar/masuk, dan tidak pernah memuat halaman sensitif (BK, lampiran, admin, persetujuan).
  * - Aksi tulis tidak pernah di-cache; di perangkat offline antarmuka menampilkan pesan (lihat resources/js/app.js).
  */
-const VERSI = 'sman6-v2';
+const VERSI = 'sman6-v3';
 const DATA = 'sman6-data-v2';
 const OFFLINE_URL = '/offline.html';
 const MASA_BERLAKU_MS = 12 * 60 * 60 * 1000;

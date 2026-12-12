@@ -1,6 +1,6 @@
 <div class="space-y-4">
     <div>
-        <h1 class="text-xl font-semibold">Rekap kelas</h1>
+        <h1 class="text-2xl font-extrabold text-brand-950">Rekap kelas</h1>
         <p class="text-sm text-slate-600">Presensi semua jam pada satu hari. Ketuk sel untuk mengoreksi.</p>
     </div>
 
@@ -43,7 +43,7 @@
             @error('siswa') <p class="text-sm text-red-700" role="alert">{{ $message }}</p> @enderror
             <div class="flex gap-2">
                 <button type="button" wire:click="batalKoreksi" class="h-11 flex-1 rounded-lg bg-white text-sm font-medium ring-1 ring-brand-300 hover:bg-brand-50">Batal</button>
-                <button type="submit" class="h-11 flex-1 rounded-lg bg-brand-700 text-sm font-medium text-white hover:bg-brand-800">Simpan koreksi</button>
+                <button type="submit" class="h-11 flex-1 rounded-xl bg-brand-700 text-sm font-bold text-white hover:bg-brand-800">Simpan koreksi</button>
             </div>
         </form>
     @endif
