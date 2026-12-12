@@ -24,7 +24,7 @@ beforeEach(function () {
     app(SimpanSesiGuru::class)->jalankan($this->d['sesi'], $this->d['userBudi'], [
         $this->d['siswa']['Budi']->id => ['status' => 'alpa'],
         $this->d['siswa']['Citra']->id => ['status' => 'sakit', 'keterangan' => 'Demam'],
-    ], ['materi' => 'Persamaan linear', 'kegiatan' => 'Latihan soal'], true);
+    ], ['materi' => 'Persamaan linear', 'kegiatan' => 'Latihan soal', 'kemajuan_kelas' => 'Bab 1'], true);
 });
 
 afterEach(fn () => Carbon::setTestNow());

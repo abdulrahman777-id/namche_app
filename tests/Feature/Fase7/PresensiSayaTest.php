@@ -17,8 +17,8 @@ beforeEach(function () {
     $this->seed(PeranDanIzinSeeder::class);
     $this->d = siapkanIzin();
     // Ani: jam 1 alpa; jam 2 sakit; Budi hadir semua.
-    app(SimpanSesiGuru::class)->jalankan($this->d['sesi'], $this->d['userBudi'], [$this->d['siswa']['Ani']->id => ['status' => 'alpa', 'keterangan' => 'Tanpa kabar']], ['materi' => 'Aljabar'], true);
-    app(SimpanSesiGuru::class)->jalankan($this->d['sesi2'], $this->d['userDewi'], [$this->d['siswa']['Ani']->id => ['status' => 'sakit', 'keterangan' => 'Demam']], ['materi' => 'Sel'], true);
+    app(SimpanSesiGuru::class)->jalankan($this->d['sesi'], $this->d['userBudi'], [$this->d['siswa']['Ani']->id => ['status' => 'alpa', 'keterangan' => 'Tanpa kabar']], ['materi' => 'Aljabar', 'kemajuan_kelas' => 'Bab 1'], true);
+    app(SimpanSesiGuru::class)->jalankan($this->d['sesi2'], $this->d['userDewi'], [$this->d['siswa']['Ani']->id => ['status' => 'sakit', 'keterangan' => 'Demam']], ['materi' => 'Sel', 'kemajuan_kelas' => 'Bab 2'], true);
 });
 
 afterEach(fn () => Carbon::setTestNow());

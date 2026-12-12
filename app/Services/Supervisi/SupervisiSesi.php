@@ -10,7 +10,8 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Jadwal terhadap sesi terisi (FR-19). Kategori, berurutan menurut prioritas:
- *  - belum_diisi: sesi sudah lewat (jam selesai terlampaui) tetapi belum diisi guru;
+ *  - belum_diisi ("jam kosong"): sesi sudah lewat (jam selesai terlampaui) tetapi presensi dan kemajuan kelas belum
+ *    tersimpan lengkap (guru dianggap tidak mengajar);
  *  - pengganti: diajar guru pengganti (terlepas dari ketepatan waktu pengisian);
  *  - terlambat: terisi setelah hari sesi;
  *  - tepat_waktu: terisi pada hari sesi.
@@ -19,7 +20,7 @@ use Illuminate\Support\Facades\DB;
 class SupervisiSesi
 {
     public const KATEGORI = [
-        'belum_diisi' => 'Belum diisi',
+        'belum_diisi' => 'Jam kosong',
         'pengganti' => 'Guru pengganti',
         'terlambat' => 'Terisi terlambat',
         'tepat_waktu' => 'Terisi tepat waktu',
@@ -79,10 +80,10 @@ class SupervisiSesi
     public function kategoriSesi(SesiPembelajaran $sesi, ?Carbon $sekarang = null): string
     {
         $sekarang ??= now();
-        $sesi->loadMissing('jadwal.jamPelajaran');
+        $sesi->loadMissing('jadwal.jamPelajaran', 'jurnal');
         $berakhir = $sesi->tanggal->copy()->setTimeFromTimeString($sesi->jadwal->jamPelajaran->jam_selesai);
 
-        if ($sesi->status === SesiPembelajaran::BELUM) {
+        if (! $sesi->terisiLengkap()) {
             return $berakhir->lte($sekarang) ? 'belum_diisi' : 'belum_berlangsung';
         }
         if ($sesi->adaGuruPengganti()) {
@@ -95,14 +96,14 @@ class SupervisiSesi
     /**
      * Ekspresi SQL kategori. Nilai waktu sekarang berasal dari aplikasi (bukan masukan pengguna) dan di-quote.
      */
-    private function kasus(): string
+    public function kasus(): string
     {
         $pdo = DB::connection()->getPdo();
         $hari = $pdo->quote(now()->toDateString());
         $jam = $pdo->quote(now()->format('H:i:s'));
 
         return "CASE
-            WHEN s.status = 'belum' THEN
+            WHEN s.status = 'belum' OR NOT EXISTS (SELECT 1 FROM jurnal_mengajar jm WHERE jm.sesi_id = s.id AND TRIM(COALESCE(jm.kemajuan_kelas, '')) <> '') THEN
                 CASE WHEN DATE(s.tanggal) < {$hari} OR (DATE(s.tanggal) = {$hari} AND jp.jam_selesai <= {$jam}) THEN 'belum_diisi' ELSE 'belum_berlangsung' END
             WHEN s.guru_id_aktual <> j.guru_id THEN 'pengganti'
             WHEN s.diisi_pada IS NOT NULL AND DATE(s.diisi_pada) > DATE(s.tanggal) THEN 'terlambat'

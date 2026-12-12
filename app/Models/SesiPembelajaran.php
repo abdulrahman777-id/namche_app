@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -65,6 +66,30 @@ class SesiPembelajaran extends Model
     public function jurnal(): HasOne
     {
         return $this->hasOne(JurnalMengajar::class, 'sesi_id');
+    }
+
+    /**
+     * Sesi dianggap terisi (guru mengajar) bila presensi tersimpan dan kemajuan kelas tersimpan.
+     * Sesi yang lewat dan tidak memenuhi ini dihitung jam kosong.
+     *
+     * @param  Builder<SesiPembelajaran>  $kueri
+     */
+    public function scopeTerisiLengkap(Builder $kueri): void
+    {
+        $kueri->where('status', '<>', self::BELUM)->whereHas('jurnal', fn (Builder $j) => $j->whereRaw("trim(coalesce(kemajuan_kelas, '')) <> ''"));
+    }
+
+    /** @param  Builder<SesiPembelajaran>  $kueri */
+    public function scopeBelumLengkap(Builder $kueri): void
+    {
+        $kueri->where(fn (Builder $q) => $q->where('status', self::BELUM)
+            ->orWhereDoesntHave('jurnal', fn (Builder $j) => $j->whereRaw("trim(coalesce(kemajuan_kelas, '')) <> ''")));
+    }
+
+    /** Presensi dan kemajuan kelas sudah tersimpan (instans). */
+    public function terisiLengkap(): bool
+    {
+        return $this->status !== self::BELUM && trim((string) $this->jurnal?->kemajuan_kelas) !== '';
     }
 
     /** Guru aktual berbeda dari guru terjadwal. */

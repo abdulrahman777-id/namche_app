@@ -76,13 +76,16 @@ it('menyimpan presensi dan jurnal dari formulir', function () {
         ->and($this->d['sesi']->refresh()->status)->toBe('terisi');
 });
 
-it('menandai selesai memerlukan materi', function () {
+it('menandai selesai memerlukan materi dan kemajuan kelas', function () {
     $t = Livewire::actingAs($this->d['userBudi'])->test(IsiSesi::class, ['sesi' => $this->d['sesi']]);
 
     $t->call('simpanDanSelesai')->assertHasErrors(['materi']);
     expect($this->d['sesi']->refresh()->status)->toBe('belum');
 
-    $t->set('materi', 'Bab 1')->call('simpanDanSelesai')->assertHasNoErrors()->assertSee('Sesi ditandai selesai');
+    $t->set('materi', 'Bab 1')->call('simpanDanSelesai')->assertHasErrors(['kemajuan_kelas']);
+    expect($this->d['sesi']->refresh()->status)->toBe('belum');
+
+    $t->set('kemajuan_kelas', 'Sampai bab 1')->call('simpanDanSelesai')->assertHasNoErrors()->assertSee('Sesi ditandai selesai');
     expect($this->d['sesi']->refresh()->status)->toBe('selesai');
 });
 

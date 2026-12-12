@@ -75,7 +75,14 @@
             <p id="materi-info" class="mt-1 text-xs text-slate-500">Wajib diisi sebelum sesi ditandai selesai.</p>
             @error('materi') <p class="mt-1 text-sm text-red-700" role="alert">{{ $message }}</p> @enderror
         </div>
-        @foreach (['kegiatan' => 'Kegiatan', 'kemajuan_kelas' => 'Kemajuan kelas', 'catatan' => 'Catatan'] as $kolom => $label)
+        <div>
+            <label for="kemajuan_kelas" class="mb-1 block text-sm font-medium">Kemajuan kelas <span class="text-red-700" aria-hidden="true">*</span></label>
+            <textarea id="kemajuan_kelas" wire:model="kemajuan_kelas" rows="2" @disabled(! $bolehIsi) aria-describedby="kemajuan-info"
+                      class="block w-full rounded-lg border border-slate-300 px-3 py-2 text-base disabled:bg-slate-50 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/30"></textarea>
+            <p id="kemajuan-info" class="mt-1 text-xs text-slate-500">Sesi dihitung terisi (guru mengajar) bila presensi dan kemajuan kelas sudah tersimpan.</p>
+            @error('kemajuan_kelas') <p class="mt-1 text-sm text-red-700" role="alert">{{ $message }}</p> @enderror
+        </div>
+        @foreach (['kegiatan' => 'Kegiatan', 'catatan' => 'Catatan'] as $kolom => $label)
             <div>
                 <label for="{{ $kolom }}" class="mb-1 block text-sm font-medium">{{ $label }}</label>
                 <textarea id="{{ $kolom }}" wire:model="{{ $kolom }}" rows="2" @disabled(! $bolehIsi)

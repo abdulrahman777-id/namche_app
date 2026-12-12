@@ -3,15 +3,13 @@
 namespace App\Livewire\Supervisi;
 
 use App\Actions\Sesi\TugaskanGuruPengganti;
-use App\Enums\Izin;
-use App\Enums\Peran;
 use App\Exceptions\BentrokJadwal;
 use App\Models\Guru;
 use App\Models\Kelas;
 use App\Models\SesiPembelajaran;
 use App\Models\TahunAjaran;
 use App\Models\User;
-use App\Services\PenugasanService;
+use App\Services\Supervisi\LingkupSupervisi;
 use App\Services\Supervisi\SupervisiSesi;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Carbon;
@@ -74,14 +72,7 @@ class KehadiranGuru extends Component
     /** @return 'penuh'|'tindak_lanjut'|null */
     private function lingkup(): ?string
     {
-        $user = $this->pengguna();
-
-        if ($user->hasAnyRole([Peran::SuperAdmin->value, Peran::KepalaSekolah->value])
-            || ($user->can(Izin::LihatJurnalSemua->value) && app(PenugasanService::class)->adalahWakaBidang($user, 'Kurikulum'))) {
-            return 'penuh';
-        }
-
-        return $user->can(Izin::LihatPresensiSemua->value) ? 'tindak_lanjut' : null;
+        return app(LingkupSupervisi::class)->untuk($this->pengguna());
     }
 
     public function bukaJurnal(int $sesiId): void

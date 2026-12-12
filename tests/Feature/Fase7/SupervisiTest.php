@@ -22,6 +22,10 @@ function sesiSupervisi(array $d, string $tanggal, string $status, ?string $diisi
     $sesi = SesiPembelajaran::query()->where('jadwal_pelajaran_id', $jadwal->id)->whereDate('tanggal', $tanggal)->first()
         ?? SesiPembelajaran::query()->create(['jadwal_pelajaran_id' => $jadwal->id, 'tanggal' => $tanggal, 'kelas_id' => $jadwal->kelas_id, 'guru_id_aktual' => $jadwal->guru_id, 'status' => 'belum']);
     $sesi->update(['status' => $status, 'diisi_pada' => $diisi, 'guru_id_aktual' => ($aktual ?? $jadwal->guru)->id]);
+    if ($status !== 'belum') {
+        // Terisi = presensi dan kemajuan kelas tersimpan.
+        JurnalMengajar::query()->updateOrCreate(['sesi_id' => $sesi->id], ['materi' => 'Materi uji', 'kemajuan_kelas' => 'Bab selesai']);
+    }
 
     return $sesi->refresh();
 }
@@ -106,7 +110,7 @@ describe('hak akses', function () {
     it('TU dan Waka Kesiswaan hanya melihat daftar belum diisi', function () {
         foreach ([$this->tu, $this->d['userWakaKes']] as $user) {
             $html = Livewire::actingAs($user)->test(KehadiranGuru::class)
-                ->assertSee('Belum diisi')->assertDontSee('Terisi tepat waktu')
+                ->assertSee('Jam kosong')->assertDontSee('Terisi tepat waktu')
                 ->set('kategori', 'tepat_waktu') // dipaksa dari klien: tetap belum diisi
                 ->assertViewHas('sesi', fn ($s) => $s->total() === 1 && $s->first()->id === $this->belumDiisi->id)->html();
             expect($html)->not->toContain('Lihat jurnal');
@@ -124,7 +128,7 @@ describe('hak akses', function () {
 
 describe('jurnal dan penugasan pengganti', function () {
     it('Kepala Sekolah membuka jurnal terkait', function () {
-        JurnalMengajar::query()->create(['sesi_id' => $this->tepat->id, 'materi' => 'Persamaan kuadrat', 'kegiatan' => 'Diskusi']);
+        JurnalMengajar::query()->updateOrCreate(['sesi_id' => $this->tepat->id], ['materi' => 'Persamaan kuadrat', 'kegiatan' => 'Diskusi']);
 
         Livewire::actingAs($this->kepsek)->test(KehadiranGuru::class)->set('dari', '2026-12-01')
             ->assertDontSee('Persamaan kuadrat')

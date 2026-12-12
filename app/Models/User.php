@@ -103,6 +103,9 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
 
     public function canAccessPanel(Panel $panel): bool
     {
-        return $this->can(Izin::AksesPanelAdmin->value);
+        return $this->can(match ($panel->getId()) {
+            'pemantauan' => Izin::AksesPanelPemantauan->value,
+            default => Izin::AksesPanelAdmin->value,
+        });
     }
 }

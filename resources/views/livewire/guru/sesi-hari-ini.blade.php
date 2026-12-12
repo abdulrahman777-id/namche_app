@@ -15,6 +15,11 @@
                     @php
                         $label = ['belum' => 'Belum diisi', 'terisi' => 'Terisi', 'selesai' => 'Selesai'][$s->status] ?? $s->status;
                         $warna = ['belum' => 'bg-amber-100 text-amber-900', 'terisi' => 'bg-sky-100 text-sky-900', 'selesai' => 'bg-green-100 text-green-900'][$s->status] ?? 'bg-slate-100 text-slate-800';
+                        // Tersimpan tetapi kemajuan kelas masih kosong: belum dihitung mengajar.
+                        if ($s->status !== 'belum' && ! $s->terisiLengkap()) {
+                            $label = 'Kemajuan kelas belum diisi';
+                            $warna = 'bg-amber-100 text-amber-900';
+                        }
                     @endphp
                     <li>
                         <a href="{{ route('guru.sesi.isi', $s) }}"

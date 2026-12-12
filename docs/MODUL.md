@@ -26,3 +26,14 @@ Aplikasi dibagi menjadi modul. Tujuannya: setiap pengguna hanya melihat menu mod
    dengan pemeriksaan modul yang sama.
 3. Tambahkan tes di `tests/Feature/ModulTest.php` dan perbarui `MatriksPeranMenuTest` bila hak akses berubah.
 4. Rilis: `migrate` + `db:seed --class=PeranDanIzinSeeder`. Modul baru langsung menyala; matikan di Pengaturan → Modul bila belum siap.
+
+## Panel pemantauan (`/pemantauan`)
+Panel desktop kedua untuk Kepala Sekolah dan Waka (izin `akses-panel-pemantauan`), terpisah dari panel admin. Akunnya
+harus punya email (Akun → Atur email) dan menyiapkan autentikasi dua langkah saat masuk pertama. Isinya mengikuti
+modul Presensi dan jurnal; bila modul dimatikan, halamannya hilang. Cakupan data ditentukan `LingkupSupervisi`
+(penuh: Kepala Sekolah, Super Admin, Waka Kurikulum; tindak lanjut: Waka lain, TU).
+
+## Aturan sesi terisi dan jam kosong
+Sesi dihitung **terisi** (guru mengajar) bila presensi dan kemajuan kelas tersimpan. Sesi yang jam selesainya
+lewat tanpa itu adalah **jam kosong**. Satu sumber aturan: `SesiPembelajaran::terisiLengkap()` / scope `terisiLengkap`
+dan `belumLengkap`, serta ekspresi SQL `SupervisiSesi::kasus()` yang dipakai supervisi dan rekap bulanan per guru.

@@ -32,5 +32,6 @@ enum Izin: string
     case TugaskanGuruPengganti = 'tugaskan-guru-pengganti'; // TU/SA; waka hanya bidang Kurikulum
     case KelolaPengumuman = 'kelola-pengumuman'; // TU/SA; waka
     case AksesPanelAdmin = 'akses-panel-admin';
+    case AksesPanelPemantauan = 'akses-panel-pemantauan'; // panel desktop pemantauan (Kepala Sekolah, Waka)
     case KelolaModul = 'kelola-modul'; // saklar modul dan penugasan modul per akun (Super Admin)
 }

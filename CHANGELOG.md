@@ -2,6 +2,12 @@
 
 Dokumen keputusan rinci per fase ada di `docs/FASE-N.md`.
 
+## Panel pemantauan dan aturan jam kosong (Tahap 2)
+- **Panel desktop baru `/pemantauan`** untuk Kepala Sekolah dan Wakil Kepala Sekolah (juga dapat dibuka Super Admin): dasbor (ringkasan mengajar bulan ini, kehadiran hari ini, jam kosong hari ini, tren, guru piket, pengumuman), **Supervisi mengajar** (tabel dengan penyaring tanggal, status, guru, kelas) dan **Rekap per guru** (per bulan, dapat diunduh Excel). Cakupan penuh untuk Kepala Sekolah, Super Admin, dan Waka Kurikulum; Waka lain hanya melihat jam kosong tanpa jurnal dan tanpa rekap. Waka Kurikulum dapat menugaskan guru pengganti dari tabel.
+- Panel ini memakai **email dan autentikasi dua langkah** seperti panel admin. Izin baru `akses-panel-pemantauan`. Aksi baru **Atur email** (Akun → Data akun) untuk mengisi email akun guru/Waka/Kepala Sekolah; akun Super Admin hanya dapat diubah Super Admin. **Jalankan `php artisan db:seed --class=PeranDanIzinSeeder --force`.**
+- **Aturan terisi/jam kosong**: sesi dihitung terisi (guru mengajar) bila **presensi dan kemajuan kelas tersimpan**; sesi yang sudah lewat tanpa itu dihitung **jam kosong** (sebelumnya "belum diisi"). Kemajuan kelas kini wajib untuk menandai sesi selesai, dan layar guru memberi tanda bila kemajuan kelas belum diisi. Berlaku di supervisi, dasbor admin, dan rekap.
+- Terlambat mengisi tetap dihitung mengajar (ditandai terlambat); sesi yang diajar guru pengganti dicatat sebagai "digantikan" pada guru terjadwal.
+
 ## Arsitektur modul (Tahap 1)
 - Aplikasi kini dibagi menjadi **modul**. Daftar modul ada di kode (`App\Services\Modul\RegistriModul`); modul awal: **Presensi dan jurnal** dan **Bimbingan konseling**. Keduanya otomatis untuk semua peran, sehingga tampilan pengguna tidak berubah; hak di dalam modul tetap diatur role dan Policy.
 - Menu **Pengaturan → Modul** (Super Admin): saklar nyala/mati per modul. Modul yang dimatikan hilang dari menu aplikasi, menu panel admin, dan widget dasbor, dan alamatnya ditolak (403). Data tidak dihapus. Tercatat di audit log.

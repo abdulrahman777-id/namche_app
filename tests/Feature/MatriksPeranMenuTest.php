@@ -104,6 +104,7 @@ it('izin sensitif dipegang peran yang tepat', function () {
 
     expect($pemegang(Izin::PengaturanFonnte))->toBe(['super_admin'])
         ->and($pemegang(Izin::KelolaModul))->toBe(['super_admin'])
+        ->and($pemegang(Izin::AksesPanelPemantauan))->toBe(['super_admin', 'kepala_sekolah', 'waka_kesiswaan', 'waka_kurikulum'])
         ->and($pemegang(Izin::KoreksiPresensi))->toBe(['super_admin', 'wali_kelas'])
         ->and($pemegang(Izin::LihatAuditLog))->toBe(['super_admin', 'kepala_sekolah'])
         ->and($pemegang(Izin::LihatCatatanBk))->toBe(['kepala_sekolah'])

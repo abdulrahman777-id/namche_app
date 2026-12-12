@@ -28,7 +28,7 @@ class SimpanSesiGuru
     /**
      * @param  array<int|string, array{status?: string, keterangan?: string|null}>  $presensi  siswa_id => data
      * @param  array{materi?: ?string, kegiatan?: ?string, kemajuan_kelas?: ?string, catatan?: ?string}  $jurnal
-     * @param  bool  $selesai  tandai sesi selesai (materi jurnal wajib diisi)
+     * @param  bool  $selesai  tandai sesi selesai (materi dan kemajuan kelas jurnal wajib diisi)
      *
      * @throws AuthorizationException
      * @throws ValidationException
@@ -44,6 +44,9 @@ class SimpanSesiGuru
         $materi = trim((string) ($jurnal['materi'] ?? ''));
         if ($selesai && $materi === '') {
             throw ValidationException::withMessages(['materi' => 'Materi wajib diisi sebelum sesi ditandai selesai.']);
+        }
+        if ($selesai && $this->bersih($jurnal['kemajuan_kelas'] ?? null) === null) {
+            throw ValidationException::withMessages(['kemajuan_kelas' => 'Kemajuan kelas wajib diisi sebelum sesi ditandai selesai; sesi baru dihitung terisi bila presensi dan kemajuan kelas tersimpan.']);
         }
 
         $siswaIds = $this->roster->siswa($sesi)->pluck('id')->map(fn ($i) => (int) $i)->all();

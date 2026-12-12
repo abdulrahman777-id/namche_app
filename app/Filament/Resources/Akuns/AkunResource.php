@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Akuns;
 
+use App\Actions\Akun\AturEmailAkun;
 use App\Actions\Akun\KelolaPeranJabatan;
 use App\Actions\Akun\ResetPasswordAction;
 use App\Enums\Izin;
@@ -15,6 +16,7 @@ use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Forms\Components\CheckboxList;
+use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -24,6 +26,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Validation\ValidationException;
 
 /** Akun guru dan staf: peran jabatan (Super Admin, TU, Kepala Sekolah), reset password, reset 2FA. */
 class AkunResource extends Resource
@@ -93,6 +96,23 @@ class AkunResource extends Resource
                         ->action(function (User $record, array $data) {
                             app(KelolaPeranJabatan::class)->atur(auth()->user(), $record, $data['peran'] ?? []);
                             Notification::make()->success()->title('Peran diperbarui')->send();
+                        }),
+                    Action::make('atur_email')->label('Atur email')->icon(Heroicon::OutlinedEnvelope)
+                        ->visible(fn (User $record) => ! $record->hasRole(Peran::SuperAdmin->value) || self::superAdmin())
+                        ->fillForm(fn (User $record) => ['email' => $record->email])
+                        ->schema([
+                            TextInput::make('email')->label('Email')->email()->required()->maxLength(190)
+                                ->helperText('Dipakai masuk ke panel desktop (admin atau pemantauan Kepala Sekolah dan Waka), bersama autentikasi dua langkah.'),
+                        ])
+                        ->action(function (User $record, array $data) {
+                            try {
+                                app(AturEmailAkun::class)->jalankan(auth()->user(), $record, $data['email']);
+                            } catch (ValidationException $e) {
+                                Notification::make()->danger()->title(collect($e->errors())->flatten()->first())->send();
+
+                                return;
+                            }
+                            Notification::make()->success()->title('Email diperbarui')->send();
                         }),
                     Action::make('atur_modul')->label('Atur modul')->icon(Heroicon::OutlinedSquares2x2)
                         ->visible(fn () => (auth()->user()?->can(Izin::KelolaModul->value) ?? false) && app(AksesModul::class)->bisaDitugaskan() !== [])

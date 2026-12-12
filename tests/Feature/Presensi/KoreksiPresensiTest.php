@@ -22,7 +22,7 @@ beforeEach(function () {
     $this->d = siapkanPresensi();
     app(SimpanSesiGuru::class)->jalankan($this->d['sesi'], $this->d['userBudi'], [
         $this->d['siswa']['Budi']->id => ['status' => 'alpa'],
-    ], ['materi' => 'Bab 1'], true);
+    ], ['materi' => 'Bab 1', 'kemajuan_kelas' => 'Bab 1'], true);
     $this->koreksi = fn (string $status = 'sakit', string $alasan = 'Surat dokter menyusul', $user = null, $siswa = null, ?string $ket = null) => app(KoreksiPresensi::class)
         ->jalankan($this->d['sesi'], $siswa ?? $this->d['siswa']['Budi'], StatusPresensi::from($status), $alasan, $user ?? $this->d['userSiti'], $ket);
 });

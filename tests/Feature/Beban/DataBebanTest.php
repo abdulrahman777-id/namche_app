@@ -56,7 +56,7 @@ it('guru uji dapat mengisi sesi hari ini yang dibentuk dari jadwal', function ()
     $guru = User::query()->where('username', 'bebanguru1')->first();
     $sesi = SesiPembelajaran::query()->whereDate('tanggal', today())->where('guru_id_aktual', $guru->guru->id)->first();
 
-    $diisi = app(SimpanSesiGuru::class)->jalankan($sesi, $guru, [], ['materi' => 'Uji'], true);
+    $diisi = app(SimpanSesiGuru::class)->jalankan($sesi, $guru, [], ['materi' => 'Uji', 'kemajuan_kelas' => 'Uji'], true);
 
     expect($diisi->status)->toBe('selesai');
 });

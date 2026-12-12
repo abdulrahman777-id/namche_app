@@ -37,11 +37,10 @@ class KehadiranHariIni extends Widget
         $hariIni = now()->startOfDay();
         $total = app(RekapKehadiran::class)->total(app(RekapKehadiran::class)->perKelas($hariIni, $hariIni->copy(), $this->kelasAktifIds()));
 
-        $sesi = SesiPembelajaran::query()->whereDate('tanggal', $hariIni->toDateString())
-            ->whereIn('kelas_id', $this->kelasAktifIds())
-            ->selectRaw('status, count(*) as jumlah')->groupBy('status')->pluck('jumlah', 'status');
-        $jumlahSesi = (int) $sesi->sum();
-        $belum = (int) ($sesi[SesiPembelajaran::BELUM] ?? 0);
+        // Terisi = presensi dan kemajuan kelas tersimpan; selainnya (yang sudah lewat) jam kosong.
+        $sesiHariIni = SesiPembelajaran::query()->whereDate('tanggal', $hariIni->toDateString())->whereIn('kelas_id', $this->kelasAktifIds());
+        $jumlahSesi = (clone $sesiHariIni)->count();
+        $terisi = (clone $sesiHariIni)->terisiLengkap()->count();
 
         $status = [];
         foreach ([
@@ -56,8 +55,8 @@ class KehadiranHariIni extends Widget
             'jamTercatat' => $total['total'],
             'status' => $status,
             'sesiTotal' => $jumlahSesi,
-            'sesiTerisi' => $jumlahSesi - $belum,
-            'sesiPersen' => $jumlahSesi > 0 ? (int) round(($jumlahSesi - $belum) / $jumlahSesi * 100) : 0,
+            'sesiTerisi' => $terisi,
+            'sesiPersen' => $jumlahSesi > 0 ? (int) round($terisi / $jumlahSesi * 100) : 0,
             'urlDashboard' => auth()->user()?->can(Izin::DashboardSekolah->value) && app(LingkupDashboard::class)->untuk(auth()->user()) !== null ? route('dashboard') : null,
         ];
     }

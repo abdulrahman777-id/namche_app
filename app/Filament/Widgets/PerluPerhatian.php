@@ -55,8 +55,8 @@ class PerluPerhatian extends Widget
             'ikon' => 'heroicon-o-document-text', 'url' => PengajuanIzinResource::canAccess() ? PengajuanIzinResource::getUrl() : null,
         ];
         $item[] = [
-            'label' => 'Sesi 7 hari terakhir belum diisi guru',
-            'jumlah' => SesiPembelajaran::query()->where('status', SesiPembelajaran::BELUM)
+            'label' => 'Jam kosong 7 hari terakhir (sesi belum diisi lengkap)',
+            'jumlah' => SesiPembelajaran::query()->belumLengkap()
                 ->whereDate('tanggal', '>=', now()->subDays(7)->toDateString())->whereDate('tanggal', '<', now()->toDateString())
                 ->whereIn('kelas_id', $kelasIds)->count(),
             'ikon' => 'heroicon-o-clipboard-document-check', 'url' => null,

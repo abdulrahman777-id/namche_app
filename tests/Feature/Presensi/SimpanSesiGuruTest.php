@@ -145,7 +145,7 @@ it('materi jurnal wajib sebelum sesi ditandai selesai', function () {
 
     expect($this->d['sesi']->refresh()->status)->toBe(SesiPembelajaran::BELUM);
 
-    ($this->simpan)([], ['materi' => 'Persamaan linear', 'kegiatan' => 'Latihan soal'], true);
+    ($this->simpan)([], ['materi' => 'Persamaan linear', 'kegiatan' => 'Latihan soal', 'kemajuan_kelas' => 'Bab 1 selesai'], true);
 
     $sesi = $this->d['sesi']->refresh();
     expect($sesi->status)->toBe(SesiPembelajaran::SELESAI)
@@ -170,7 +170,7 @@ it('satu sesi hanya punya satu jurnal dan jurnal diperbarui saat disimpan ulang'
 });
 
 it('sesi selesai tetap selesai saat disimpan ulang dengan materi, kembali terisi bila materi dikosongkan', function () {
-    ($this->simpan)([], ['materi' => 'Bab 1'], true);
+    ($this->simpan)([], ['materi' => 'Bab 1', 'kemajuan_kelas' => 'Bab 1'], true);
     ($this->simpan)([], ['materi' => 'Bab 1 revisi']);
     expect($this->d['sesi']->refresh()->status)->toBe(SesiPembelajaran::SELESAI);
 

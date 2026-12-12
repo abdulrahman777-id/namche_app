@@ -10,6 +10,7 @@ use App\Filament\Widgets\SambutanAdmin;
 use App\Filament\Widgets\SiswaPerTingkat;
 use App\Filament\Widgets\TrenKehadiran;
 use App\Models\JadwalPelajaran;
+use App\Models\JurnalMengajar;
 use App\Models\Pengumuman;
 use App\Models\PiketPengganti;
 use App\Models\Presensi;
@@ -39,6 +40,7 @@ function isiPresensiHariIni(array $d): void
     $j2 = JadwalPelajaran::query()->create(['kelas_id' => $d['k2']->id, 'mata_pelajaran_id' => $d['bio']->id, 'guru_id' => $d['siti']->id, 'hari' => $hari, 'jam_pelajaran_id' => $d['jam'][1]->id]);
 
     $terisi = SesiPembelajaran::query()->create(['jadwal_pelajaran_id' => $j1->id, 'tanggal' => now()->toDateString(), 'kelas_id' => $d['k1']->id, 'guru_id_aktual' => $d['budi']->id, 'status' => 'terisi']);
+    JurnalMengajar::query()->create(['sesi_id' => $terisi->id, 'materi' => 'Materi', 'kemajuan_kelas' => 'Bab 1']);
     SesiPembelajaran::query()->create(['jadwal_pelajaran_id' => $j2->id, 'tanggal' => now()->toDateString(), 'kelas_id' => $d['k2']->id, 'guru_id_aktual' => $d['siti']->id, 'status' => 'belum']);
 
     foreach (['hadir', 'hadir', 'terlambat', 'alpa'] as $i => $status) {

@@ -31,7 +31,7 @@ class SesiHariIni extends Component
         $mulai = now()->startOfDay()->subDays($jendela->batasHari());
 
         $sesi = SesiPembelajaran::query()
-            ->with(['kelas', 'jadwal.mataPelajaran', 'jadwal.jamPelajaran'])
+            ->with(['kelas', 'jadwal.mataPelajaran', 'jadwal.jamPelajaran', 'jurnal'])
             ->where('guru_id_aktual', $guruId)
             ->whereDate('tanggal', '>=', $mulai->toDateString())
             ->whereDate('tanggal', '<=', now()->toDateString())
