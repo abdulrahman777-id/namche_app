@@ -313,3 +313,9 @@ it('ruang tertutup bagi guru', function () {
 
     $this->actingAs($guru)->get(RuangResource::getUrl())->assertForbidden();
 });
+
+it('menu Impor memuat satu pulldown "Unduh template" berisi empat template', function () {
+    $this->get(ImporResource::getUrl())->assertOk()
+        ->assertSee('Unduh template')->assertSee('Template guru (GTT)')->assertSee('Template karyawan')
+        ->assertSee('Template ruang')->assertSee('Template jadwal (CSV)');
+});

@@ -148,6 +148,21 @@ describe('impor ruang', function () {
             ->and(Ruang::query()->where('nama', 'Lab Komputer')->first()->kondisi->label())->toBe('Rusak ringan');
     });
 
+    it('jenis Masjid/Mushola dan Ruang pertemuan dikenali, juga dengan penulisan singkat', function () {
+        terapkanTemplate(pratinjauTemplate(JenisImpor::Ruang, TemplateRuang::KOLOM, [
+            barisRuang(['Kode' => null, 'Nama Ruang' => 'Masjid Sekolah', 'Jenis Ruang' => 'Masjid/Mushola']),
+            barisRuang(['Kode' => null, 'Nama Ruang' => 'Mushola Lama', 'Jenis Ruang' => 'mushola']),
+            barisRuang(['Kode' => null, 'Nama Ruang' => 'Ruang Rapat', 'Jenis Ruang' => 'Pertemuan']),
+            barisRuang(['Kode' => null, 'Nama Ruang' => 'Ruang Tamu', 'Jenis Ruang' => 'Ruang pertemuan']),
+        ]));
+
+        expect(Ruang::query()->where('nama', 'Masjid Sekolah')->first()->jenis)->toBe(JenisRuang::Mushola)
+            ->and(Ruang::query()->where('nama', 'Mushola Lama')->first()->jenis)->toBe(JenisRuang::Mushola)
+            ->and(Ruang::query()->where('nama', 'Ruang Rapat')->first()->jenis)->toBe(JenisRuang::Pertemuan)
+            ->and(Ruang::query()->where('nama', 'Ruang Tamu')->first()->jenis)->toBe(JenisRuang::Pertemuan)
+            ->and(JenisRuang::opsi())->toContain('Masjid/Mushola', 'Ruang pertemuan');
+    });
+
     it('impor ulang tidak mengubah data (tanpa peduli huruf besar/kecil nama)', function () {
         terapkanTemplate(pratinjauTemplate(JenisImpor::Ruang, TemplateRuang::KOLOM, [barisRuang()]));
         $ulang = terapkanTemplate(pratinjauTemplate(JenisImpor::Ruang, TemplateRuang::KOLOM, [barisRuang(['Nama Ruang' => 'x e-1'])]));

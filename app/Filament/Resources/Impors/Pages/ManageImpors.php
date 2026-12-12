@@ -6,6 +6,7 @@ use App\Actions\Impor\BuatPratinjauImpor;
 use App\Enums\JenisImpor;
 use App\Filament\Resources\Impors\ImporResource;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Notifications\Notification;
@@ -20,26 +21,20 @@ class ManageImpors extends ManageRecords
     protected function getHeaderActions(): array
     {
         return [
-            Action::make('template_jadwal')
-                ->label('Unduh template CSV jadwal')
+            ActionGroup::make([
+                Action::make('template_guru')->label('Template guru (GTT)')->icon(Heroicon::OutlinedArrowDownTray)
+                    ->url(route('template-guru.unduh')),
+                Action::make('template_karyawan')->label('Template karyawan')->icon(Heroicon::OutlinedArrowDownTray)
+                    ->url(route('template-karyawan.unduh')),
+                Action::make('template_ruang')->label('Template ruang')->icon(Heroicon::OutlinedArrowDownTray)
+                    ->url(route('template-ruang.unduh')),
+                Action::make('template_jadwal')->label('Template jadwal (CSV)')->icon(Heroicon::OutlinedArrowDownTray)
+                    ->url(route('template-jadwal.unduh')),
+            ])
+                ->label('Unduh template')
                 ->icon(Heroicon::OutlinedArrowDownTray)
                 ->color('gray')
-                ->url(route('template-jadwal.unduh')),
-            Action::make('template_guru')
-                ->label('Unduh template guru (GTT)')
-                ->icon(Heroicon::OutlinedArrowDownTray)
-                ->color('gray')
-                ->url(route('template-guru.unduh')),
-            Action::make('template_karyawan')
-                ->label('Unduh template karyawan')
-                ->icon(Heroicon::OutlinedArrowDownTray)
-                ->color('gray')
-                ->url(route('template-karyawan.unduh')),
-            Action::make('template_ruang')
-                ->label('Unduh template ruang')
-                ->icon(Heroicon::OutlinedArrowDownTray)
-                ->color('gray')
-                ->url(route('template-ruang.unduh')),
+                ->button(),
             Action::make('impor_baru')
                 ->label('Impor baru')
                 ->icon(Heroicon::OutlinedArrowUpTray)

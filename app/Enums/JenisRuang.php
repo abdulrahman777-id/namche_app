@@ -14,6 +14,7 @@ enum JenisRuang: string
     case RuangBk = 'ruang_bk';
     case Uks = 'uks';
     case Mushola = 'mushola';
+    case Pertemuan = 'pertemuan';
     case Lapangan = 'lapangan';
     case Gudang = 'gudang';
     case Lainnya = 'lainnya';
@@ -30,7 +31,8 @@ enum JenisRuang: string
             self::RuangTu => 'Ruang TU',
             self::RuangBk => 'Ruang BK',
             self::Uks => 'UKS',
-            self::Mushola => 'Mushola',
+            self::Mushola => 'Masjid/Mushola',
+            self::Pertemuan => 'Ruang pertemuan',
             self::Lapangan => 'Lapangan/olahraga',
             self::Gudang => 'Gudang',
             self::Lainnya => 'Lainnya',
