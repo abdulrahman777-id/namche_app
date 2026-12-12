@@ -51,9 +51,21 @@
             <textarea id="alasan" wire:model="alasan" rows="3" maxlength="500" class="block w-full rounded-lg border border-slate-300 px-3 py-2 text-base focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/30"></textarea>
             @error('alasan') <p class="mt-1 text-sm text-red-700" role="alert">{{ $message }}</p> @enderror
         </div>
+        <div>
+            <label for="lampiran" class="mb-1 block text-sm font-medium">Lampiran (opsional)</label>
+            <input id="lampiran" type="file" wire:model="lampiran" accept="image/jpeg,image/png,application/pdf"
+                   class="block w-full text-sm file:mr-3 file:h-11 file:rounded-lg file:border-0 file:bg-brand-50 file:px-4 file:font-medium file:text-brand-800">
+            <p class="mt-1 text-xs text-slate-500">Surat dokter atau surat tugas. JPG, PNG, atau PDF; maksimal 3 MB.</p>
+            <div wire:loading wire:target="lampiran" class="mt-1 text-sm text-slate-600">Mengunggah…</div>
+            @if ($lampiran && ! $errors->has('lampiran'))
+                <p class="mt-1 flex items-center gap-2 text-sm text-green-800">Berkas siap dikirim.
+                    <button type="button" wire:click="hapusLampiran" class="text-red-700 underline">Hapus</button></p>
+            @endif
+            @error('lampiran') <p class="mt-1 text-sm text-red-700" role="alert">{{ $message }}</p> @enderror
+        </div>
         <p class="text-xs text-slate-500">Izin dapat diajukan sebelum hari izin, atau sesudahnya paling lama {{ $batasSesudah }} hari.</p>
 
-        <button type="submit" wire:loading.attr="disabled" class="h-12 w-full rounded-xl bg-brand-700 text-base font-bold text-white hover:bg-brand-800 disabled:opacity-60">Kirim pengajuan</button>
+        <button type="submit" wire:loading.attr="disabled" wire:target="ajukan" class="h-12 w-full rounded-xl bg-brand-700 text-base font-bold text-white hover:bg-brand-800 disabled:opacity-60">Kirim pengajuan</button>
     </form>
 
     <ul class="space-y-2">
@@ -67,6 +79,9 @@
                         <p class="font-bold text-brand-900">{{ $i->jenis->label() }}</p>
                         <p class="text-sm text-slate-600">{{ $i->rentangTampil() }}</p>
                         <p class="mt-1 text-sm text-slate-700">{{ $i->alasan }}</p>
+                        @if ($i->lampiran)
+                            <p class="mt-1 text-sm"><a href="{{ route('izin.mengajar.lampiran', $i) }}" target="_blank" rel="noopener" class="font-medium text-brand-700 underline">Lihat lampiran</a></p>
+                        @endif
                         @if ($i->catatan_keputusan)
                             <p class="mt-1 text-sm text-slate-600">Catatan Kepala Sekolah: {{ $i->catatan_keputusan }}</p>
                         @endif

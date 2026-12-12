@@ -44,3 +44,18 @@ Kepala Sekolah menyalakan delegasi (`PenyetujuIzinMengajar`). Izin berstatus dis
 terisi menjadi kategori `izin` (ekspresi `SupervisiSesi::kasus()`), sehingga tidak menjadi jam kosong; persen mengajar
 pada rekap tidak memasukkan sesi berizin sebagai pembagi. Batas: sesudah hari H paling lama 3 hari
 (`AjukanIzinMengajar::BATAS_HARI_SESUDAH`), rentang paling panjang 14 hari.
+
+## Notifikasi WhatsApp dan lampiran izin mengajar
+`PemberitahuanWaGuru` (di samping `PemberitahuanWa` untuk siswa/orang tua) mengantre pesan ke guru dan pimpinan lewat
+`AntreanWa` yang sama; nomor diambil dari `guru.no_wa`. Kejadian baru di `KejadianWa`: `izin_guru_baru`,
+`izin_guru_disetujui`, `izin_guru_ditolak`, `pengingat_sesi`, `ringkasan_jam_kosong`. Pengingat dan ringkasan dijalankan
+penjadwal (`presensi:ingatkan` 15:30, `presensi:ingatkan --ringkasan` 16:30, hari kerja) dan idempoten lewat kunci
+pencegah ganda per guru per hari. Pengingat mencakup sesi dalam jendela pengisian (`JendelaPengisian`) yang masih
+berkategori jam kosong; sesi berizin disetujui dikecualikan. Lampiran izin: `LampiranIzinMengajarController`,
+policy `IzinMengajarPolicy::lihat` (pemohon dan penyetuju).
+
+## Rencana berikutnya (belum dikerjakan)
+**Tahap 4 — modul baru** ditunda sampai modul Presensi dan jurnal berjalan baik di sekolah. Kandidat: modul Bimbingan
+konseling lanjutan, UKS, peminjaman ruang, perpustakaan. Cara menambahkan modul ada di bagian "Menambah modul baru".
+Catatan tambahan untuk Presensi dan jurnal yang belum dikerjakan: halaman persetujuan izin mengajar versi mobile untuk
+Kepala Sekolah (kini hanya panel desktop dan WhatsApp), jam kirim pengingat yang dapat diatur dari panel.

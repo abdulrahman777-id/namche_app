@@ -20,7 +20,10 @@ use App\Services\Supervisi\RekapGuruMengajar;
 use App\Services\Supervisi\SupervisiSesi;
 use Database\Seeders\PeranDanIzinSeeder;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -301,5 +304,66 @@ describe('panel pemantauan', function () {
 
         app(PutuskanIzinMengajar::class)->jalankan($this->ks, $this->izin, true);
         Livewire::test(IzinGuruMendatang::class)->assertSee('Budi')->assertSee('Tidak ada pengajuan yang menunggu');
+    });
+});
+
+describe('lampiran', function () {
+    it('guru melampirkan berkas saat mengajukan lewat halaman izin mengajar', function () {
+        Storage::fake('local');
+
+        Livewire::actingAs($this->d['userBudi'])->test(IzinMengajarSaya::class)
+            ->set('alasan', 'Demam tinggi sejak kemarin')->set('tanggal_mulai', '2026-12-09')->set('tanggal_selesai', '2026-12-09')
+            ->set('lampiran', UploadedFile::fake()->create('surat-dokter.pdf', 200, 'application/pdf'))
+            ->call('ajukan')->assertHasNoErrors()->assertSee('Lihat lampiran');
+
+        $izin = IzinMengajar::query()->firstOrFail();
+        expect($izin->lampiran)->toStartWith('izin-mengajar/');
+        Storage::disk('local')->assertExists($izin->lampiran);
+    });
+
+    it('berkas dibuang bila pengajuan ditolak aturan bisnis', function () {
+        Storage::fake('local');
+
+        Livewire::actingAs($this->d['userBudi'])->test(IzinMengajarSaya::class)
+            ->set('alasan', 'x')->set('lampiran', UploadedFile::fake()->image('bukti.png'))
+            ->call('ajukan')->assertHasErrors(['alasan']);
+
+        expect(Storage::disk('local')->allFiles('izin-mengajar'))->toBe([]);
+    });
+
+    it('aturan lampiran: JPG/PNG/PDF dari isi berkas, maksimal 3 MB, dan opsional', function () {
+        $periksa = fn ($berkas) => Validator::make(['lampiran' => $berkas], ['lampiran' => IzinMengajarSaya::ATURAN_LAMPIRAN])->passes();
+
+        expect($periksa(UploadedFile::fake()->image('a.jpg')))->toBeTrue()
+            ->and($periksa(UploadedFile::fake()->create('a.pdf', 100, 'application/pdf')))->toBeTrue()
+            ->and($periksa(UploadedFile::fake()->create('a.pdf', 4000, 'application/pdf')))->toBeFalse()
+            ->and($periksa(UploadedFile::fake()->create('a.exe', 10, 'application/x-msdownload')))->toBeFalse()
+            ->and($periksa(null))->toBeTrue();
+    });
+
+    it('hanya pemohon dan penyetuju yang dapat membuka lampiran', function () {
+        Storage::fake('local');
+        Storage::disk('local')->put('izin-mengajar/surat.pdf', '%PDF-1.4 uji');
+        $izin = app(AjukanIzinMengajar::class)->jalankan($this->d['userBudi'], dataIzin(), 'izin-mengajar/surat.pdf');
+
+        foreach ([$this->d['userBudi'], $this->ks] as $boleh) {
+            $this->actingAs($boleh)->get(route('izin.mengajar.lampiran', $izin))->assertOk()->assertHeader('X-Content-Type-Options', 'nosniff');
+        }
+        // Waka Kurikulum tanpa delegasi, guru lain, siswa, dan orang tua tidak berhak.
+        foreach ([$this->wakaKur, $this->d['userSiti'], $this->d['userAni'], $this->d['userOrtuAni']] as $tidak) {
+            $this->actingAs($tidak)->get(route('izin.mengajar.lampiran', $izin))->assertForbidden();
+        }
+
+        app(PenyetujuIzinMengajar::class)->atur($this->ks, true);
+        $this->actingAs($this->wakaKur)->get(route('izin.mengajar.lampiran', $izin))->assertOk();
+    });
+
+    it('mengembalikan 404 bila tidak ada lampiran atau berkas hilang', function () {
+        Storage::fake('local');
+        $tanpa = app(AjukanIzinMengajar::class)->jalankan($this->d['userBudi'], dataIzin());
+        $this->actingAs($this->d['userBudi'])->get(route('izin.mengajar.lampiran', $tanpa))->assertNotFound();
+
+        $hilang = app(AjukanIzinMengajar::class)->jalankan($this->d['userBudi'], dataIzin(['tanggal_mulai' => '2026-12-10', 'tanggal_selesai' => '2026-12-10']), 'izin-mengajar/tidak-ada.pdf');
+        $this->actingAs($this->d['userBudi'])->get(route('izin.mengajar.lampiran', $hilang))->assertNotFound();
     });
 });

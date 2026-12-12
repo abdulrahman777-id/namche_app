@@ -5,6 +5,7 @@ use App\Http\Controllers\CetakDashboardController;
 use App\Http\Controllers\CetakPasswordAwalController;
 use App\Http\Controllers\EksporDashboardController;
 use App\Http\Controllers\LampiranIzinController;
+use App\Http\Controllers\LampiranIzinMengajarController;
 use App\Http\Controllers\UnduhMasalahImporController;
 use App\Http\Controllers\UnduhTemplateGuruController;
 use App\Http\Controllers\UnduhTemplateJadwalController;
@@ -73,6 +74,7 @@ Route::middleware('auth')->group(function () {
             Route::get('/izin/{izin}/lampiran', LampiranIzinController::class)->name('izin.lampiran')->whereNumber('izin');
             Route::get('/persetujuan', Persetujuan::class)->name('persetujuan');
             Route::get('/izin-mengajar', IzinMengajarSaya::class)->name('izin.mengajar');
+            Route::get('/izin-mengajar/{izin}/lampiran', LampiranIzinMengajarController::class)->name('izin.mengajar.lampiran')->whereNumber('izin');
 
             Route::get('/presensi', PresensiSaya::class)->name('presensi.saya');
         });

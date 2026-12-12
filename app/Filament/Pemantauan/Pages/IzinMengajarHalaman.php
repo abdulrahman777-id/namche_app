@@ -95,6 +95,10 @@ class IzinMengajarHalaman extends Page implements HasSchemas, HasTable
                 TextColumn::make('rentang')->label('Tanggal')->state(fn (IzinMengajar $r) => $r->rentangTampil())->wrap(),
                 TextColumn::make('jenis')->label('Jenis')->formatStateUsing(fn (JenisIzinMengajar $state) => $state->label()),
                 TextColumn::make('alasan')->label('Alasan')->limit(70)->tooltip(fn (IzinMengajar $r) => $r->alasan)->wrap(),
+                TextColumn::make('lampiran')->label('Lampiran')
+                    ->state(fn (IzinMengajar $r) => $r->lampiran === null ? '—' : 'Lihat')
+                    ->url(fn (IzinMengajar $r) => $r->lampiran !== null && Gate::allows('lihat', $r) ? route('izin.mengajar.lampiran', $r) : null, shouldOpenInNewTab: true)
+                    ->color(fn (IzinMengajar $r) => $r->lampiran === null ? 'gray' : 'primary'),
                 TextColumn::make('status')->label('Status')->badge()
                     ->formatStateUsing(fn (StatusIzin $state) => $state->label())
                     ->color(fn (StatusIzin $state) => match ($state) {

@@ -28,6 +28,12 @@ class IzinMengajarPolicy
             || ($izin->status === StatusIzin::Disetujui && $izin->tanggal_mulai->isFuture());
     }
 
+    /** Lampiran (mis. surat dokter) hanya untuk pemohon dan penyetuju yang berwenang. */
+    public function lihat(User $user, IzinMengajar $izin): bool
+    {
+        return $this->pemilik($user, $izin) || $this->penyetuju->boleh($user);
+    }
+
     public function putuskan(User $user, IzinMengajar $izin): bool
     {
         return $izin->status === StatusIzin::Diajukan

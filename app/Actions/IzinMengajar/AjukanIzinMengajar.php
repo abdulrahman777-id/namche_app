@@ -7,6 +7,7 @@ use App\Enums\JenisIzinMengajar;
 use App\Enums\StatusIzin;
 use App\Models\IzinMengajar;
 use App\Models\User;
+use App\Services\Fonnte\PemberitahuanWaGuru;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
@@ -22,7 +23,7 @@ class AjukanIzinMengajar
 
     public const BATAS_RENTANG = 14;
 
-    public function __construct(private CatatAudit $audit) {}
+    public function __construct(private CatatAudit $audit, private PemberitahuanWaGuru $wa) {}
 
     /**
      * @param  array{tanggal_mulai?: string, tanggal_selesai?: string, jam_dari?: int|string|null, jam_sampai?: int|string|null, jenis?: string, alasan?: string}  $data
@@ -30,7 +31,7 @@ class AjukanIzinMengajar
      * @throws AuthorizationException
      * @throws ValidationException
      */
-    public function jalankan(User $pengguna, array $data): IzinMengajar
+    public function jalankan(User $pengguna, array $data, ?string $lampiran = null): IzinMengajar
     {
         Gate::forUser($pengguna)->authorize('ajukan', IzinMengajar::class);
         $guru = $pengguna->guru()->firstOrFail();
@@ -86,9 +87,11 @@ class AjukanIzinMengajar
             'jam_sampai' => $jamSampai,
             'jenis' => $jenis,
             'alasan' => $alasan,
+            'lampiran' => $lampiran,
             'status' => StatusIzin::Diajukan,
         ]);
         $this->audit->jalankan('izin_mengajar.ajukan', $izin, null, ['tanggal' => $mulai->toDateString().'/'.$selesai->toDateString(), 'jenis' => $jenis->value], userId: $pengguna->id);
+        $this->wa->izinMengajarBaru($izin);
 
         return $izin;
     }

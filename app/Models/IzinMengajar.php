@@ -15,6 +15,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon $tanggal_selesai
  * @property int|null $jam_dari
  * @property int|null $jam_sampai
+ * @property string|null $lampiran
  * @property Carbon|null $diputuskan_pada
  */
 class IzinMengajar extends Model

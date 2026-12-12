@@ -2,6 +2,13 @@
 
 Dokumen keputusan rinci per fase ada di `docs/FASE-N.md`.
 
+## Notifikasi WhatsApp dan lampiran untuk presensi dan jurnal
+- **Izin mengajar**: pengajuan baru dikabarkan lewat WhatsApp ke Kepala Sekolah (dan Waka Kurikulum bila delegasi menyala); keputusan (disetujui/ditolak, beserta catatannya) dikabarkan ke guru pemohon.
+- **Pengingat sesi belum terisi** (harian, 15:30, hari kerja): satu pesan per guru berisi daftar sesi yang presensi dan/atau kemajuan kelasnya belum tersimpan, beserta batas pengisian (H+1 bawaan). Sesi berizin disetujui tidak diingatkan.
+- **Ringkasan jam kosong** (harian, 16:30, hari kerja): ke Kepala Sekolah dan Waka Kurikulum, per guru, hanya bila ada jam kosong hari itu.
+- Nomor tujuan diambil dari **No. WhatsApp pada data guru** (diisi admin); guru tanpa nomor dilewati tanpa mengganggu proses utama. Lima kejadian baru muncul di **WhatsApp → Templat pesan** (dapat diubah isinya dan dinonaktifkan satu per satu) dan memakai antrean, jam kirim, jeda, dan percobaan ulang yang sama dengan notifikasi lain. Perintah `presensi:ingatkan` dan `presensi:ingatkan --ringkasan` dapat dijalankan manual dan aman diulang (satu pesan per guru per hari).
+- **Lampiran opsional** pada izin mengajar (surat dokter/surat tugas; JPG, PNG, PDF; maksimal 3 MB; tipe diperiksa dari isi berkas). Disimpan di disk privat dan hanya dapat dibuka pemohon dan penyetuju yang berwenang. Kolom baru `izin_mengajar.lampiran` (migrasi `2026_12_15_000001`). **Jalankan `php artisan migrate --force`.** Pastikan penjadwal (`schedule:run` tiap menit) aktif di server.
+
 ## Izin tidak mengajar guru (Tahap 3)
 - **Guru mengajukan izin tidak mengajar** di aplikasi (menu **Izin mengajar**): jenis (sakit, tugas dinas/pelatihan, keperluan pribadi/keluarga, lainnya), rentang tanggal atau jam tertentu pada satu hari, dan alasan. Boleh diajukan sebelum hari izin, atau sesudahnya paling lama **3 hari**; rentang paling panjang 14 hari; pengajuan yang bertumpuk ditolak. Guru dapat membatalkan pengajuan yang menunggu (yang sudah disetujui hanya sebelum hari pertama izin).
 - **Kepala Sekolah memutuskan** di panel pemantauan (**Izin mengajar guru**: setujui, atau tolak dengan alasan). Kepala Sekolah dapat **mendelegasikan** kepada Waka Kurikulum lewat tombol di halaman itu (dapat dicabut kapan saja); tidak seorang pun dapat memutuskan izinnya sendiri. Semua keputusan tercatat di audit log.
