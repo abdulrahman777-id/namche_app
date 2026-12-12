@@ -35,10 +35,11 @@ class PasswordAwalHalaman extends Page
         return auth()->user()?->can(Izin::KelolaAkun->value) ?? false;
     }
 
-    /** @return Collection<int, object{kelompok: string, jumlah: int}> */
+    /** @return Collection<int, \stdClass> baris dengan properti kelompok dan jumlah */
     public function kelompok(): Collection
     {
         return PasswordAwal::query()
+            ->toBase()
             ->selectRaw('kelompok, count(*) as jumlah')
             ->groupBy('kelompok')
             ->orderBy('kelompok')
