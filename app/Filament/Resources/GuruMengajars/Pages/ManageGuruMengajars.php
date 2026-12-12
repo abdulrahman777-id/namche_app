@@ -24,7 +24,7 @@ class ManageGuruMengajars extends ManageRecords
                 ->using(function (array $data): Model {
                     $dibuat = 0;
                     $terakhir = null;
-                    foreach ((array) $data['kelas_id'] as $kelasId) {
+                    foreach ((array) $data['kelas_ids'] as $kelasId) {
                         $terakhir = GuruMengajar::query()->firstOrCreate([
                             'guru_id' => $data['guru_id'],
                             'kelas_id' => $kelasId,
@@ -32,7 +32,7 @@ class ManageGuruMengajars extends ManageRecords
                         ]);
                         $dibuat += $terakhir->wasRecentlyCreated ? 1 : 0;
                     }
-                    $lewat = count((array) $data['kelas_id']) - $dibuat;
+                    $lewat = count((array) $data['kelas_ids']) - $dibuat;
                     if ($lewat > 0) {
                         Notification::make()->warning()->title($lewat.' kelas dilewati karena penugasannya sudah ada')->send();
                     }

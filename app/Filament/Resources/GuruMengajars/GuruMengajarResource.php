@@ -73,7 +73,7 @@ class GuruMengajarResource extends Resource
                             : 'Guru ini belum punya mata pelajaran. Atur dulu di tab Guru mapel.')),
                 // Tambah: semua kelas tahun ajaran aktif sebagai kotak centang; tinggal dicentang. Yang sudah ditugaskan
                 // untuk guru dan mata pelajaran terpilih ditandai "(sudah)" dan dilewati (tidak ganda) bila tetap dicentang.
-                CheckboxList::make('kelas_id')->label('Kelas (centang satu atau lebih)')
+                CheckboxList::make('kelas_ids')->label('Kelas (centang satu atau lebih)')
                     ->visible(fn (string $operation) => $operation === 'create')
                     ->options(fn (Get $get) => self::opsiKelasUntukTambah($get('guru_id'), $get('mata_pelajaran_id')))
                     ->columns(['default' => 2, 'sm' => 3, 'lg' => 4])

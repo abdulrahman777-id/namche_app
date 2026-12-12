@@ -60,7 +60,7 @@ class GurusTable
                         ->icon(Heroicon::OutlinedKey)
                         ->requiresConfirmation()
                         ->modalDescription('Password baru dibuat acak dan dapat dicetak satu kali di Akun → Password awal.')
-                        ->visible(fn (Guru $record) => $record->user_id !== null && (auth()->user()?->can(Izin::KelolaAkun->value) ?? false))
+                        ->visible(fn (Guru $record) => $record->user_id !== null && (auth()->user()?->can(Izin::KelolaAkun->value) ?? false) && ($record->user === null || app(ResetPasswordAction::class)->boleh(auth()->user(), $record->user)))
                         ->action(function (Guru $record) {
                             if ($record->user) {
                                 app(ResetPasswordAction::class)->jalankan($record->user, 'Guru');

@@ -50,7 +50,7 @@ class PenugasanBkResource extends Resource
                     ->searchable()->required()->live(),
                 // Tambah: semua kelas pada tahun ajaran terpilih sebagai kotak centang; kelas yang sudah ditugaskan
                 // untuk guru ini ditandai "(sudah)" dan dilewati bila tetap dicentang. Ubah: pilihan satu kelas.
-                CheckboxList::make('kelas_id')->label('Kelas (centang satu atau lebih)')
+                CheckboxList::make('kelas_ids')->label('Kelas (centang satu atau lebih)')
                     ->visible(fn (string $operation) => $operation === 'create')
                     ->options(fn (Get $get) => self::opsiKelas($get('tahun_ajaran_id'), $get('guru_id')))
                     ->columns(['default' => 2, 'sm' => 3, 'lg' => 4])

@@ -66,13 +66,13 @@ it('guru mengajar menugaskan seorang guru ke beberapa kelas sekaligus tanpa data
     $this->budi->mataPelajaran()->attach($this->mtk);
 
     Livewire::test(ManageGuruMengajars::class)
-        ->callAction('create', ['guru_id' => $this->budi->id, 'mata_pelajaran_id' => $this->mtk->id, 'kelas_id' => [$this->k1->id, $this->k2->id]])
+        ->callAction('create', ['guru_id' => $this->budi->id, 'mata_pelajaran_id' => $this->mtk->id, 'kelas_ids' => [$this->k1->id, $this->k2->id]])
         ->assertHasNoActionErrors();
     expect(GuruMengajar::query()->count())->toBe(2);
 
     // Mengulang penugasan yang sama tidak membuat data ganda.
     Livewire::test(ManageGuruMengajars::class)
-        ->callAction('create', ['guru_id' => $this->budi->id, 'mata_pelajaran_id' => $this->mtk->id, 'kelas_id' => [$this->k1->id]])
+        ->callAction('create', ['guru_id' => $this->budi->id, 'mata_pelajaran_id' => $this->mtk->id, 'kelas_ids' => [$this->k1->id]])
         ->assertHasNoActionErrors();
     expect(GuruMengajar::query()->count())->toBe(2);
 });
@@ -91,16 +91,18 @@ it('opsi kelas pada formulir tambah: semua kelas tahun ajaran aktif, yang sudah 
 
 it('formulir tambah memakai kotak centang (CheckboxList) dan formulir ubah memakai pilihan tunggal', function () {
     $komponen = fn (string $operasi) => collect(GuruMengajarResource::form(Schema::make(Livewire::new(ManageGuruMengajars::class)))->operation($operasi)->getFlatComponents())
-        ->filter(fn ($k) => $k instanceof Field && $k->getName() === 'kelas_id' && $k->isVisible())->first();
+        ->filter(fn ($k) => $k instanceof Field && in_array($k->getName(), ['kelas_id', 'kelas_ids'], true) && $k->isVisible())->first();
 
-    expect($komponen('create'))->toBeInstanceOf(CheckboxList::class)->and($komponen('edit'))->toBeInstanceOf(Select::class);
+    // Nama state harus berbeda: bila sama, kotak centang terikat ke satu nilai bukan larik sehingga satu klik mencentang semua.
+    expect($komponen('create'))->toBeInstanceOf(CheckboxList::class)->and($komponen('create')->getName())->toBe('kelas_ids')
+        ->and($komponen('edit'))->toBeInstanceOf(Select::class)->and($komponen('edit')->getName())->toBe('kelas_id');
 });
 
 it('guru mengajar hanya menerima mata pelajaran yang sudah ditetapkan untuk guru itu', function () {
     $this->budi->mataPelajaran()->attach($this->mtk);
 
     Livewire::test(ManageGuruMengajars::class)
-        ->callAction('create', ['guru_id' => $this->budi->id, 'mata_pelajaran_id' => $this->seni->id, 'kelas_id' => [$this->k1->id]])
+        ->callAction('create', ['guru_id' => $this->budi->id, 'mata_pelajaran_id' => $this->seni->id, 'kelas_ids' => [$this->k1->id]])
         ->assertHasActionErrors(['mata_pelajaran_id']);
 
     expect(GuruMengajar::query()->count())->toBe(0);

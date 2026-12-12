@@ -12,6 +12,10 @@ use App\Models\User;
 use Database\Seeders\PeranDanIzinSeeder;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
+use Filament\Forms\Components\CheckboxList;
+use Filament\Forms\Components\Field;
+use Filament\Forms\Components\Select;
+use Filament\Schemas\Schema;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -34,13 +38,13 @@ beforeEach(function () {
 
 it('guru BK dapat ditugaskan ke beberapa kelas sekaligus, role BK tersinkron, tanpa data ganda', function () {
     Livewire::test(ManagePenugasanBks::class)
-        ->callAction('create', ['tahun_ajaran_id' => $this->ta->id, 'guru_id' => $this->guru->id, 'kelas_id' => [$this->k1->id, $this->k2->id, $this->k3->id]])
+        ->callAction('create', ['tahun_ajaran_id' => $this->ta->id, 'guru_id' => $this->guru->id, 'kelas_ids' => [$this->k1->id, $this->k2->id, $this->k3->id]])
         ->assertHasNoActionErrors();
 
     expect(PenugasanBk::query()->count())->toBe(3)->and($this->akunBk->refresh()->hasRole(Peran::GuruBk->value))->toBeTrue();
 
     Livewire::test(ManagePenugasanBks::class)
-        ->callAction('create', ['tahun_ajaran_id' => $this->ta->id, 'guru_id' => $this->guru->id, 'kelas_id' => [$this->k1->id]])
+        ->callAction('create', ['tahun_ajaran_id' => $this->ta->id, 'guru_id' => $this->guru->id, 'kelas_ids' => [$this->k1->id]])
         ->assertHasNoActionErrors();
 
     expect(PenugasanBk::query()->count())->toBe(3);
@@ -48,8 +52,8 @@ it('guru BK dapat ditugaskan ke beberapa kelas sekaligus, role BK tersinkron, ta
 
 it('kelas wajib dicentang minimal satu', function () {
     Livewire::test(ManagePenugasanBks::class)
-        ->callAction('create', ['tahun_ajaran_id' => $this->ta->id, 'guru_id' => $this->guru->id, 'kelas_id' => []])
-        ->assertHasActionErrors(['kelas_id' => 'required']);
+        ->callAction('create', ['tahun_ajaran_id' => $this->ta->id, 'guru_id' => $this->guru->id, 'kelas_ids' => []])
+        ->assertHasActionErrors(['kelas_ids' => 'required']);
 });
 
 it('opsi kelas mengikuti tahun ajaran terpilih dan menandai yang sudah dipegang guru', function () {
@@ -70,4 +74,13 @@ it('mengubah penugasan tetap memakai satu kelas', function () {
         ->assertHasNoActionErrors();
 
     expect($p->refresh()->kelas_id)->toBe($this->k2->id);
+});
+
+it('formulir tambah memakai kotak centang bernama state sendiri, formulir ubah memakai pilihan tunggal', function () {
+    $komponen = fn (string $operasi) => collect(PenugasanBkResource::form(Schema::make(Livewire::new(ManagePenugasanBks::class)))->operation($operasi)->getFlatComponents())
+        ->filter(fn ($k) => $k instanceof Field && in_array($k->getName(), ['kelas_id', 'kelas_ids'], true) && $k->isVisible())->first();
+
+    // Nama state harus berbeda: bila sama, kotak centang terikat ke satu nilai bukan larik sehingga satu klik mencentang semua.
+    expect($komponen('create'))->toBeInstanceOf(CheckboxList::class)->and($komponen('create')->getName())->toBe('kelas_ids')
+        ->and($komponen('edit'))->toBeInstanceOf(Select::class)->and($komponen('edit')->getName())->toBe('kelas_id');
 });

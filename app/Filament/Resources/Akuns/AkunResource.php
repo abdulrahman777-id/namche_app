@@ -127,8 +127,8 @@ class AkunResource extends Resource
                             Notification::make()->success()->title('Modul diperbarui')->send();
                         }),
                     Action::make('reset_password')->label('Reset password')->icon(Heroicon::OutlinedKey)
-                        ->requiresConfirmation()->modalDescription('Password baru dibuat acak dan dapat dicetak satu kali di Akun → Password awal.')
-                        ->visible(fn (User $record) => ! $record->hasRole(Peran::SuperAdmin->value) || self::superAdmin())
+                        ->requiresConfirmation()->modalDescription('Password baru dibuat acak dan dapat dicetak satu kali di Akun → Password awal. Akun Super Admin, Admin/TU, Kepala Sekolah, dan Waka hanya dapat direset Super Admin.')
+                        ->visible(fn (User $record) => app(ResetPasswordAction::class)->boleh(auth()->user(), $record))
                         ->action(function (User $record) {
                             app(ResetPasswordAction::class)->jalankan($record, 'Staf');
                             Notification::make()->success()->title('Password direset. Cetak di Akun → Password awal.')->send();

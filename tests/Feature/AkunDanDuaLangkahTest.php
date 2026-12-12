@@ -2,6 +2,7 @@
 
 use App\Actions\Akun\KelolaPeranJabatan;
 use App\Actions\Akun\MasukAction;
+use App\Actions\Akun\ResetPasswordAction;
 use App\Enums\Peran;
 use App\Enums\TipeAkun;
 use App\Filament\Resources\Akuns\AkunResource;
@@ -161,6 +162,35 @@ describe('halaman akun di panel admin', function () {
             ->assertActionHidden(TestAction::make('reset_password')->table($this->sa))
             ->filterTable('peran', 'admin_tu')
             ->assertCanSeeTableRecords([$this->tu])->assertCanNotSeeTableRecords([$this->sa, $this->guru]);
+    });
+
+    it('TU dapat mereset password guru, siswa, dan staf biasa, tetapi tidak akun panel (Super Admin, TU, Kepala Sekolah, Waka)', function () {
+        $ks = User::factory()->create(['tipe' => TipeAkun::Guru]);
+        $ks->assignRole(Peran::KepalaSekolah->value);
+        $waka = User::factory()->create(['tipe' => TipeAkun::Guru]);
+        $waka->assignRole(Peran::Waka->value);
+        $tu2 = User::factory()->create(['tipe' => TipeAkun::Karyawan]);
+        $tu2->assignRole(Peran::AdminTu->value);
+        $staf = User::factory()->create(['tipe' => TipeAkun::Karyawan]);
+
+        $uji = Livewire::actingAs($this->tu)->test(ManageAkuns::class);
+        foreach ([$this->guru, $staf] as $boleh) {
+            $uji->assertActionVisible(TestAction::make('reset_password')->table($boleh));
+        }
+        foreach ([$this->sa, $ks, $waka, $tu2] as $dilarang) {
+            $uji->assertActionHidden(TestAction::make('reset_password')->table($dilarang));
+        }
+
+        $aksi = app(ResetPasswordAction::class);
+        $this->actingAs($this->tu);
+        foreach ([$ks, $waka, $tu2, $this->sa] as $dilarang) {
+            expect(fn () => $aksi->jalankan($dilarang))->toThrow(AuthorizationException::class);
+        }
+        expect($aksi->jalankan($this->guru))->toBeString();
+
+        // Super Admin boleh mereset akun panel.
+        $this->actingAs($this->sa);
+        expect($aksi->jalankan($ks))->toBeString();
     });
 
     it('Super Admin mengatur peran dan membuat akun staf dari halaman', function () {
