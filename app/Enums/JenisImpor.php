@@ -7,6 +7,8 @@ enum JenisImpor: string
     case Guru = 'guru';
     case Siswa = 'siswa';
     case Jadwal = 'jadwal';
+    case Karyawan = 'karyawan';
+    case Ruang = 'ruang';
 
     /** Ekstensi berkas yang diterima untuk jenis ini. @return list<string> */
     public function ekstensi(): array
@@ -20,6 +22,8 @@ enum JenisImpor: string
             self::Guru => 'Daftar guru (PTK)',
             self::Siswa => 'Daftar peserta didik',
             self::Jadwal => 'Jadwal pelajaran (CSV)',
+            self::Karyawan => 'Karyawan/PTT (template Excel)',
+            self::Ruang => 'Data ruang (template Excel)',
         };
     }
 }

@@ -15,6 +15,7 @@ use Filament\Actions\ForceDeleteAction;
 use Filament\Actions\ForceDeleteBulkAction;
 use Filament\Actions\RestoreAction;
 use Filament\Actions\RestoreBulkAction;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -48,8 +49,13 @@ class KaryawanResource extends Resource
         return $schema
             ->components([
                 TextInput::make('nama')->label('Nama')->required()->maxLength(255),
-                TextInput::make('jabatan')->label('Jabatan')->maxLength(255),
-                TextInput::make('kontak')->label('Kontak')->maxLength(255),
+                TextInput::make('nik')->label('NIK')->length(16)->regex('/^\d{16}$/')->unique(ignoreRecord: true)
+                    ->validationMessages(['regex' => 'NIK harus 16 digit angka.'])->helperText('16 digit; dipakai sebagai kunci impor dan username akun.'),
+                Select::make('jk')->label('Jenis kelamin')->options(['L' => 'Laki-laki', 'P' => 'Perempuan'])->native(false),
+                TextInput::make('jabatan')->label('Jabatan')->maxLength(255)->datalist(Karyawan::JABATAN),
+                TextInput::make('status_kepegawaian')->label('Status kepegawaian')->maxLength(30)->datalist(Karyawan::STATUS_KEPEGAWAIAN),
+                TextInput::make('kontak')->label('No. WhatsApp/HP')->maxLength(255),
+                TextInput::make('email')->label('Email')->email()->maxLength(255),
             ]);
     }
 
@@ -58,8 +64,10 @@ class KaryawanResource extends Resource
         return $table
             ->columns([
                 TextColumn::make('nama')->label('Nama')->searchable()->sortable(),
+                TextColumn::make('nik')->label('NIK')->searchable()->placeholder('—')->toggleable(),
                 TextColumn::make('jabatan')->label('Jabatan')->searchable(),
-                TextColumn::make('kontak')->label('Kontak')->placeholder('—'),
+                TextColumn::make('status_kepegawaian')->label('Status')->placeholder('—')->toggleable(),
+                TextColumn::make('kontak')->label('No. WhatsApp/HP')->placeholder('—'),
             ])
             ->filters([
                 TrashedFilter::make(),

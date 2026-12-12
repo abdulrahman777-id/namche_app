@@ -172,12 +172,14 @@ it('guru honor tanpa NIP boleh kosong; akun memakai email', function () {
         ->and(User::query()->find($guru->user_id)->username)->toBe('budi@contoh.sch.id');
 });
 
-it('guru tanpa NIP dan email tetap tersimpan, akun belum dibuat, dengan peringatan', function () {
-    $impor = terapkanImpor(pratinjauGuru([guruContoh(['NIP' => null, 'Email' => null])]));
+it('guru honor/GTT tanpa NIP memakai NUPTK, lalu NIK, sebagai username akun', function () {
+    terapkanImpor(pratinjauGuru([
+        guruContoh(['NIP' => null, 'NUPTK' => '1234567890123456']),
+        guruContoh(['Nama' => 'Siti GTT', 'NIK' => '3471000000000002', 'NIP' => null, 'NUPTK' => null, 'Email' => null]),
+    ]));
 
-    expect(Guru::query()->count())->toBe(1)
-        ->and(Guru::query()->first()->user_id)->toBeNull()
-        ->and(collect($impor->masalah)->pluck('pesan')->join(' '))->toContain('tanpa NIP dan email');
+    expect(User::query()->find(Guru::query()->where('nik', '3471000000000001')->value('user_id'))->username)->toBe('1234567890123456')
+        ->and(User::query()->find(Guru::query()->where('nik', '3471000000000002')->value('user_id'))->username)->toBe('3471000000000002');
 });
 
 it('memberi usulan role dari Tugas Tambahan tanpa memberikannya', function () {

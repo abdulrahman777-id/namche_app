@@ -9,9 +9,12 @@ use App\Filament\Resources\Gurus\Pages\ListGurus;
 use App\Filament\Resources\Impors\ImporResource;
 use App\Filament\Resources\Impors\Pages\ManageImpors;
 use App\Filament\Resources\Karyawans\KaryawanResource;
+use App\Filament\Resources\Karyawans\Pages\ManageKaryawans;
 use App\Filament\Resources\Kelas\KelasResource;
 use App\Filament\Resources\PenugasanBks\PenugasanBkResource;
 use App\Filament\Resources\PenugasanWakas\PenugasanWakaResource;
+use App\Filament\Resources\Ruangs\Pages\ManageRuangs;
+use App\Filament\Resources\Ruangs\RuangResource;
 use App\Filament\Resources\Sekolahs\Pages\ManageSekolahs;
 use App\Filament\Resources\Sekolahs\SekolahResource;
 use App\Filament\Resources\Semesters\SemesterResource;
@@ -23,15 +26,18 @@ use App\Filament\Resources\WaliKelas\Pages\ManageWaliKelas;
 use App\Filament\Resources\WaliKelas\WaliKelasResource;
 use App\Models\Guru;
 use App\Models\Impor;
+use App\Models\Karyawan;
 use App\Models\Kelas;
 use App\Models\PasswordAwal;
 use App\Models\Rombel;
+use App\Models\Ruang;
 use App\Models\Sekolah;
 use App\Models\Siswa;
 use App\Models\TahunAjaran;
 use App\Models\User;
 use App\Models\WaliKelas;
 use Database\Seeders\PeranDanIzinSeeder;
+use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\UploadedFile;
@@ -57,7 +63,7 @@ it('semua halaman data induk dapat dibuka admin TU', function () {
     foreach ([
         GuruResource::class, SiswaResource::class, KelasResource::class, KaryawanResource::class,
         TahunAjaranResource::class, SemesterResource::class, SekolahResource::class, WaliKelasResource::class,
-        PenugasanBkResource::class, PenugasanWakaResource::class, ImporResource::class,
+        PenugasanBkResource::class, PenugasanWakaResource::class, ImporResource::class, RuangResource::class,
     ] as $resource) {
         $this->get($resource::getUrl())->assertOk();
     }
@@ -255,4 +261,55 @@ it('laporan masalah impor dapat diunduh sebagai CSV oleh admin saja', function (
 
 it('impor tidak dapat dibuat langsung dari formulir', function () {
     expect(ImporResource::canCreate())->toBeFalse();
+});
+
+it('mengelola ruang: tambah, nama dan kode harus unik, jenis wajib', function () {
+    Livewire::test(ManageRuangs::class)
+        ->callAction('create', ['nama' => 'Lab Fisika', 'kode' => 'LF-1', 'jenis' => 'laboratorium', 'kapasitas' => 32, 'kondisi' => 'baik', 'luas' => 70.5, 'aktif' => true])
+        ->assertHasNoFormErrors();
+
+    $r = Ruang::query()->where('nama', 'Lab Fisika')->first();
+    expect($r->kapasitas)->toBe(32)->and($r->jenis->label())->toBe('Laboratorium')->and($r->aktif)->toBeTrue();
+
+    Livewire::test(ManageRuangs::class)
+        ->callAction('create', ['nama' => 'Lab Fisika', 'kode' => 'LF-1', 'jenis' => 'laboratorium'])
+        ->assertHasFormErrors(['nama' => 'unique', 'kode' => 'unique']);
+
+    Livewire::test(ManageRuangs::class)
+        ->callAction('create', ['nama' => 'Tanpa Jenis'])
+        ->assertHasFormErrors(['jenis' => 'required']);
+});
+
+it('ruang dapat diedit, dinonaktifkan, dan dihapus', function () {
+    $r = Ruang::query()->create(['nama' => 'Aula', 'jenis' => 'aula', 'kapasitas' => 200]);
+
+    Livewire::test(ManageRuangs::class)
+        ->callAction(TestAction::make('edit')->table($r), ['aktif' => false, 'kapasitas' => 250])
+        ->assertHasNoFormErrors();
+    expect($r->refresh())->aktif->toBeFalse()->kapasitas->toBe(250);
+
+    Livewire::test(ManageRuangs::class)->callAction(TestAction::make('delete')->table($r));
+    expect(Ruang::query()->count())->toBe(0);
+});
+
+it('formulir karyawan menyimpan NIK 16 digit unik dan menolak yang salah', function () {
+    Livewire::test(ManageKaryawans::class)
+        ->callAction('create', ['nama' => 'Pak Satpam', 'nik' => '3471000000000201', 'jabatan' => 'Satpam', 'status_kepegawaian' => 'PTT', 'kontak' => '081200000201'])
+        ->assertHasNoFormErrors();
+    expect(Karyawan::query()->where('nik', '3471000000000201')->value('status_kepegawaian'))->toBe('PTT');
+
+    Livewire::test(ManageKaryawans::class)
+        ->callAction('create', ['nama' => 'Dobel', 'nik' => '3471000000000201'])
+        ->assertHasFormErrors(['nik' => 'unique']);
+
+    Livewire::test(ManageKaryawans::class)
+        ->callAction('create', ['nama' => 'Pendek', 'nik' => '123'])
+        ->assertHasFormErrors(['nik']);
+});
+
+it('ruang tertutup bagi guru', function () {
+    $guru = User::factory()->create();
+    $guru->assignRole(Peran::Guru->value);
+
+    $this->actingAs($guru)->get(RuangResource::getUrl())->assertForbidden();
 });

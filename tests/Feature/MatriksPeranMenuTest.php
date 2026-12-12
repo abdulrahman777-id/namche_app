@@ -123,7 +123,7 @@ it('sidebar panel Super Admin memuat seluruh menu dan grup Pengaturan lengkap', 
 
     expect($nav)->toBe([
         '' => ['Dasbor'],
-        'Data Induk' => ['Impor Dapodik', 'Pengguna', 'Kelas', 'Mata pelajaran', 'Tahun ajaran dan semester', 'Penugasan'],
+        'Data Induk' => ['Impor Dapodik', 'Pengguna', 'Kelas', 'Mata pelajaran', 'Tahun ajaran dan semester', 'Ruang', 'Penugasan'],
         'Jadwal' => ['Jam pelajaran', 'Jadwal pelajaran', 'Jadwal piket tetap', 'Piket pengganti per tanggal', 'Hari libur', 'Pengaturan presensi dan izin'],
         'Presensi' => ['Sesi pembelajaran', 'Perizinan'],
         'Pengaturan' => ['Data sekolah', 'Akun', 'WhatsApp', 'Modul'],

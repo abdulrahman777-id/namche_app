@@ -178,12 +178,8 @@ class ImporDapodik implements ProsesImpor
 
     private function buatAkunGuru(Guru $guru, int $nomor, string $nama): void
     {
-        $username = $guru->nip ?: $guru->email;
-        if ($username === null) {
-            $this->catat($nomor, $nama, 'peringatan', 'Guru tanpa NIP dan email: akun belum dibuat.');
-
-            return;
-        }
+        // GTT/guru honor sering tanpa NIP: pakai NUPTK, lalu email, lalu NIK (selalu ada dan unik).
+        $username = $guru->nip ?: $guru->nuptk ?: $guru->email ?: $guru->nik;
         if (User::query()->where('username', $username)->exists()) {
             $this->catat($nomor, $nama, 'peringatan', "Username {$username} sudah dipakai akun lain: akun belum dibuat.");
 

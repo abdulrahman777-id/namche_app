@@ -14,6 +14,11 @@ class Karyawan extends Model
 
     protected $guarded = [];
 
+    /** Jabatan yang umum (saran pada formulir dan daftar pilihan template). */
+    public const JABATAN = ['Tata Usaha', 'Pustakawan', 'Laboran', 'Penjaga sekolah', 'Satpam', 'Petugas kebersihan', 'Sopir', 'Lainnya'];
+
+    public const STATUS_KEPEGAWAIAN = ['PNS', 'PPPK', 'PTT', 'Lainnya'];
+
     /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {

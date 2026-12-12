@@ -2,8 +2,7 @@
 
 namespace App\Imports\Dapodik;
 
-use OpenSpout\Common\Entity\Row;
-use OpenSpout\Writer\XLSX\Writer;
+use App\Imports\TemplateXlsx;
 
 /**
  * Template Excel input manual guru (untuk guru yang belum ada di Dapodik).
@@ -19,15 +18,18 @@ class TemplateGuru
 
     public function tulis(string $path): void
     {
-        $writer = new Writer;
-        $writer->openToFile($path);
-
-        $writer->addRow(Row::fromValues(['Template input guru - Aplikasi Sekolah SMAN 6 Yogyakarta']));
-        $writer->addRow(Row::fromValues(['Isi mulai baris ke-6. Jangan ubah baris judul kolom di baris ke-5.']));
-        $writer->addRow(Row::fromValues(['NIK wajib dan unik. NIP/NUPTK boleh kosong (guru honor). JK: L atau P. Tanggal lahir: dd-mm-yyyy.']));
-        $writer->addRow(Row::fromValues(['Tulis NIK/NIP/NUPTK sebagai teks agar angka 0 di depan tidak hilang.']));
-        $writer->addRow(Row::fromValues(self::KOLOM));
-
-        $writer->close();
+        TemplateXlsx::tulis(
+            $path,
+            [
+                'Template input guru - Aplikasi Sekolah SMAN 6 Yogyakarta',
+                'Isi mulai baris ke-6; jangan ubah judul kolom di baris ke-5. NIK wajib dan unik. NIP/NUPTK boleh kosong (guru honor/GTT). JK: L atau P. Tanggal lahir: dd-mm-yyyy. HP dipakai sebagai nomor WhatsApp.',
+                'Akun dibuat otomatis; username = NIP, bila kosong NUPTK, lalu email, lalu NIK. Password awal dicetak di Akun > Password awal.',
+                'Kolom NIK, NIP, NUPTK, dan HP sudah berformat teks agar angka 0 di depan dan 16 digit NIK tidak rusak.',
+            ],
+            self::KOLOM,
+            [28, 20, 22, 20, 6, 16, 14, 18, 18, 20, 24, 6, 6, 18, 18, 16, 26],
+            [1, 2, 3, 15],
+            [4 => ['L', 'P']],
+        );
     }
 }

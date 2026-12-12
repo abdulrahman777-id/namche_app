@@ -9,6 +9,8 @@ use App\Http\Controllers\LampiranIzinMengajarController;
 use App\Http\Controllers\UnduhMasalahImporController;
 use App\Http\Controllers\UnduhTemplateGuruController;
 use App\Http\Controllers\UnduhTemplateJadwalController;
+use App\Http\Controllers\UnduhTemplateKaryawanController;
+use App\Http\Controllers\UnduhTemplateRuangController;
 use App\Livewire\Beranda;
 use App\Livewire\Bk\CatatanSiswa;
 use App\Livewire\Bk\DaftarSiswaBk;
@@ -103,6 +105,8 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware(['paksa.ganti.password', 'can:kelola-data-induk'])->group(function () {
         Route::get('/alat/template-guru', UnduhTemplateGuruController::class)->name('template-guru.unduh');
+        Route::get('/alat/template-karyawan', UnduhTemplateKaryawanController::class)->name('template-karyawan.unduh');
+        Route::get('/alat/template-ruang', UnduhTemplateRuangController::class)->name('template-ruang.unduh');
         Route::get('/alat/impor/{impor}/masalah', UnduhMasalahImporController::class)->name('impor.masalah');
     });
 });

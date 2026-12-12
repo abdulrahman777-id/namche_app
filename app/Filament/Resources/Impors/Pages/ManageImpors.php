@@ -25,14 +25,24 @@ class ManageImpors extends ManageRecords
                 ->icon(Heroicon::OutlinedArrowDownTray)
                 ->color('gray')
                 ->url(route('template-jadwal.unduh')),
+            Action::make('template_karyawan')
+                ->label('Unduh template karyawan')
+                ->icon(Heroicon::OutlinedArrowDownTray)
+                ->color('gray')
+                ->url(route('template-karyawan.unduh')),
+            Action::make('template_ruang')
+                ->label('Unduh template ruang')
+                ->icon(Heroicon::OutlinedArrowDownTray)
+                ->color('gray')
+                ->url(route('template-ruang.unduh')),
             Action::make('impor_baru')
                 ->label('Impor baru')
                 ->icon(Heroicon::OutlinedArrowUpTray)
-                ->modalDescription('Unggah ekspor Dapodik (.xlsx), template guru (.xlsx), atau jadwal pelajaran (.csv). Anda akan melihat pratinjau sebelum data diubah.')
+                ->modalDescription('Unggah ekspor Dapodik (.xlsx), template guru, karyawan, atau ruang (.xlsx), atau jadwal pelajaran (.csv). Anda akan melihat pratinjau sebelum data diubah.')
                 ->schema([
                     Select::make('jenis')->label('Jenis data')->required()
                         ->options(collect(JenisImpor::cases())->mapWithKeys(fn (JenisImpor $j) => [$j->value => $j->label()])->all()),
-                    FileUpload::make('berkas')->label('Berkas (.xlsx untuk Dapodik/guru, .csv untuk jadwal)')->required()
+                    FileUpload::make('berkas')->label('Berkas (.xlsx untuk Dapodik/template, .csv untuk jadwal)')->required()
                         ->disk('local')->directory('impor')->visibility('private')
                         ->acceptedFileTypes([
                             'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/zip',

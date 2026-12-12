@@ -111,7 +111,7 @@ class PembacaDapodik
         }
 
         if ($header === null) {
-            throw new RuntimeException('Header tidak ditemukan: pastikan file adalah ekspor Dapodik '.$jenis->label().'.');
+            throw new RuntimeException('Header tidak ditemukan: pastikan file sesuai jenis: '.$jenis->label().' (gunakan template atau ekspor Dapodik yang benar).');
         }
     }
 
@@ -123,16 +123,23 @@ class PembacaDapodik
         return match ($jenis) {
             // File siswa juga memiliki kolom Nama dan NIK; kolom khas PTK membedakannya dari file guru.
             JenisImpor::Guru => in_array('nama', $nama, true) && in_array('nik', $nama, true)
-                && array_intersect(['nip', 'nuptk', 'jenis ptk', 'status kepegawaian'], $nama) !== [],
+                && array_intersect(['nip', 'nuptk', 'jenis ptk', 'status kepegawaian'], $nama) !== []
+                && ! in_array('buat akun', $nama, true), // template karyawan bukan template guru
             JenisImpor::Jadwal => false, // jadwal CSV dibaca oleh PembacaCsv
             JenisImpor::Siswa => in_array('nama', $nama, true) && in_array('nisn', $nama, true),
+            JenisImpor::Karyawan => in_array('nama', $nama, true) && in_array('nik', $nama, true) && in_array('buat akun', $nama, true),
+            JenisImpor::Ruang => in_array('nama ruang', $nama, true) && in_array('jenis ruang', $nama, true),
         };
     }
 
     /** @param  array<int, mixed>  $sel */
     private function indeksKolomKunci(array $sel, JenisImpor $jenis): int
     {
-        $dicari = $jenis === JenisImpor::Guru ? 'nik' : 'nisn';
+        $dicari = match ($jenis) {
+            JenisImpor::Siswa => 'nisn',
+            JenisImpor::Ruang => 'nama ruang',
+            default => 'nik',
+        };
 
         foreach ($sel as $indeks => $nilai) {
             if (NamaKolom::normal($nilai) === $dicari) {
