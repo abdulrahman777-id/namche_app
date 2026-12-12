@@ -8,6 +8,22 @@
         </span>
     </x-filament::section>
 
+    @php($belum = $this->belumMasuk())
+    @if ($belum !== [])
+        <x-filament::section heading="Akun yang belum pernah masuk" icon="heroicon-o-key" :description="array_sum($belum).' akun belum pernah masuk dan belum punya daftar password yang menunggu dicetak'">
+            <p>
+                Bila daftar password sudah terlanjur dibuka dan tidak sempat disimpan, password aslinya tidak dapat ditampilkan lagi
+                (sistem hanya menyimpan hash). Gunakan tombol <strong>Buat ulang password awal</strong> di kanan atas untuk membuat yang baru
+                bagi akun yang belum pernah masuk.
+            </p>
+            <ul style="display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;margin-top:.75rem">
+                @foreach ($belum as $nama => $jumlah)
+                    <li><strong>{{ $nama }}</strong> &middot; {{ $jumlah }} akun</li>
+                @endforeach
+            </ul>
+        </x-filament::section>
+    @endif
+
     <div wire:poll.10s>
         @if ($daftar->isEmpty())
             <x-filament::section>
