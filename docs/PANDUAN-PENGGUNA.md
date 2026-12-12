@@ -44,13 +44,13 @@ Pada hari piket Anda, *Persetujuan izin* memuat seluruh pengajuan izin per jam h
 ## Admin/TU
 Panel admin (`/admin`) — masuk dengan **email**, password, dan **kode 6 angka dari aplikasi autentikator** di ponsel. Saat pertama masuk, pindai kode QR yang ditampilkan dan simpan *kode pemulihan* di tempat aman (dipakai bila ponsel hilang). Bila sebelumnya masuk lewat aplikasi guru (`/masuk`), membuka `/admin` meminta masuk ulang.
 - **Data induk**: impor Dapodik (guru, siswa; pratinjau dulu, lalu terapkan); menu **Pengguna** berisi tab *Siswa*, *Guru*, dan *Karyawan*; jadwal (CSV), kelas, menu **Penugasan** (tab *Wali kelas*, *Guru BK per kelas*, *Wakil kepala sekolah*), jam pelajaran, hari libur, piket tetap dan pengganti.
-- **Akun**: cetak password awal (hanya bisa dibuka **sekali**; simpan sebagai PDF), atur ulang password. *Akun dan peran* menampilkan akun guru/staf beserta peran jabatan dan status 2FA.
+- **Pengaturan → Akun**: tab *Data akun* menampilkan akun guru/staf beserta peran jabatan dan status 2FA (atur ulang password di sini); tab *Password awal* untuk mencetak password awal (hanya bisa dibuka **sekali**; simpan sebagai PDF). **Pengaturan → Data sekolah**: nama, NPSN, alamat, kontak.
 - **Presensi**: sesi pembelajaran (guru pengganti), perizinan (pantau). **Pengaturan**: batas pengisian, izin susulan, ambang alpa.
 - **Nomor WhatsApp orang tua**: *Pengguna* → *Siswa* → ubah siswa → tab *Orang tua*; tandai terverifikasi bila sudah dipastikan. Nomor guru diisi di *Pengguna* → *Guru* (untuk kabar pengajuan izin).
 - **Pengumuman**: *Pengumuman → Tulis pengumuman* (sasaran semua/angkatan/kelas; WhatsApp opsional).
 
 ## Super Admin
-Seperti Admin/TU, ditambah: **Akun dan peran** (*Buat akun staf* untuk TU/Super Admin baru, *Atur peran jabatan* Super Admin/Admin TU/Kepala Sekolah, *Reset 2FA* bila ponsel staf hilang); grup **WhatsApp**: *Pengaturan Fonnte* (token, jam kirim, jeda, cek perangkat, pesan uji), *Templat pesan*, *Log pengiriman* (kirim ulang yang gagal), dan **audit log**.
+Seperti Admin/TU, ditambah: **Pengaturan → Akun → Data akun** (*Buat akun staf* untuk TU/Super Admin baru, *Atur peran jabatan* Super Admin/Admin TU/Kepala Sekolah, *Reset 2FA* bila ponsel staf hilang); **Pengaturan → WhatsApp** (tab): *Pengaturan Fonnte* (token, jam kirim, jeda, cek perangkat, pesan uji), *Templat pesan*, *Log pengiriman* (kirim ulang yang gagal), dan **audit log**.
 
 ## Bantuan cepat
 | Masalah | Tindakan |

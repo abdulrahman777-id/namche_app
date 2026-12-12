@@ -5,6 +5,7 @@ namespace App\Filament\Pages;
 use App\Actions\Audit\CatatAudit;
 use App\Enums\Izin;
 use App\Enums\StatusNotifikasi;
+use App\Filament\Clusters\Whatsapp\WhatsappCluster;
 use App\Models\NotifikasiWa;
 use App\Services\Fonnte\KlienFonnte;
 use App\Services\Fonnte\NomorWa;
@@ -35,6 +36,8 @@ class PengaturanFonnte extends Page implements HasSchemas
 
     protected static ?int $navigationSort = 1;
 
+    protected static ?string $cluster = WhatsappCluster::class;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedChatBubbleLeftRight;
 
     /** @var array<string, mixed> */
@@ -43,11 +46,6 @@ class PengaturanFonnte extends Page implements HasSchemas
     public static function canAccess(): bool
     {
         return auth()->user()?->can(Izin::PengaturanFonnte->value) ?? false;
-    }
-
-    public static function getNavigationGroup(): ?string
-    {
-        return 'WhatsApp';
     }
 
     public function mount(Pengaturan $pengaturan): void

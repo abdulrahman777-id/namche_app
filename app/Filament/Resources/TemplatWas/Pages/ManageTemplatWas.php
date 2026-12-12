@@ -11,6 +11,8 @@ class ManageTemplatWas extends ManageRecords
 {
     protected static string $resource = TemplatWaResource::class;
 
+    protected static ?string $breadcrumb = 'Templat pesan';
+
     /** Pastikan setiap kejadian punya baris templat (bawaan) agar dapat diubah. */
     public function mount(): void
     {

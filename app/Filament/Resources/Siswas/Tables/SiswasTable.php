@@ -84,7 +84,7 @@ class SiswasTable
                         ->action(function (Siswa $record) {
                             if ($record->user) {
                                 app(ResetPasswordAction::class)->jalankan($record->user, $record->rombelAktif?->kelas->nama ?? 'Siswa');
-                                Notification::make()->title('Password siswa direset. Cetak di menu Password Awal.')->success()->send();
+                                Notification::make()->title('Password siswa direset. Cetak di Akun → Password awal.')->success()->send();
                             }
                         }),
                     Action::make('reset_password_ortu')
@@ -96,7 +96,7 @@ class SiswasTable
                             $akun = $record->orangTua()->whereNotNull('user_id')->first()?->user;
                             if ($akun) {
                                 app(ResetPasswordAction::class)->jalankan($akun, $record->rombelAktif?->kelas->nama ?? 'Orang Tua');
-                                Notification::make()->title('Password orang tua direset. Cetak di menu Password Awal.')->success()->send();
+                                Notification::make()->title('Password orang tua direset. Cetak di Akun → Password awal.')->success()->send();
                             }
                         }),
                 ]),

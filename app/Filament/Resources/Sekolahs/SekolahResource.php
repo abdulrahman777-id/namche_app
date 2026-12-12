@@ -22,15 +22,20 @@ class SekolahResource extends Resource
 
     protected static ?string $model = Sekolah::class;
 
-    protected static ?string $modelLabel = 'identitas sekolah';
+    protected static ?string $modelLabel = 'data sekolah';
 
-    protected static ?string $pluralModelLabel = 'identitas sekolah';
+    protected static ?string $pluralModelLabel = 'data sekolah';
 
-    protected static ?string $navigationLabel = 'Identitas sekolah';
+    protected static ?string $navigationLabel = 'Data sekolah';
 
-    protected static ?int $navigationSort = 7;
+    protected static ?int $navigationSort = 1;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingOffice;
+
+    public static function getNavigationGroup(): ?string
+    {
+        return 'Pengaturan';
+    }
 
     public static function form(Schema $schema): Schema
     {

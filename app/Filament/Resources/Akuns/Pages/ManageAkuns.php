@@ -14,6 +14,8 @@ class ManageAkuns extends ManageRecords
 {
     protected static string $resource = AkunResource::class;
 
+    protected static ?string $breadcrumb = 'Data akun';
+
     protected ?string $heading = 'Akun guru dan staf';
 
     protected function getHeaderActions(): array
@@ -30,7 +32,7 @@ class ManageAkuns extends ManageRecords
                 ])
                 ->action(function (array $data) {
                     app(KelolaPeranJabatan::class)->buatStaf(auth()->user(), $data['nama'], $data['username'], $data['email'], $data['peran'] ?? []);
-                    Notification::make()->success()->title('Akun dibuat. Cetak password awal di menu Password Awal (kelompok Staf).')->send();
+                    Notification::make()->success()->title('Akun dibuat. Cetak password awal di Akun → Password awal (kelompok Staf).')->send();
                 }),
         ];
     }

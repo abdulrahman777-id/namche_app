@@ -7,6 +7,7 @@ use App\Actions\Akun\ResetPasswordAction;
 use App\Enums\Izin;
 use App\Enums\Peran;
 use App\Enums\TipeAkun;
+use App\Filament\Clusters\Akun\AkunCluster;
 use App\Filament\Resources\Akuns\Pages\ManageAkuns;
 use App\Models\User;
 use BackedEnum;
@@ -32,9 +33,11 @@ class AkunResource extends Resource
 
     protected static ?string $pluralModelLabel = 'akun guru dan staf';
 
-    protected static ?string $navigationLabel = 'Akun dan peran';
+    protected static ?string $navigationLabel = 'Data akun';
 
-    protected static ?int $navigationSort = 0;
+    protected static ?string $cluster = AkunCluster::class;
+
+    protected static ?int $navigationSort = 1;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUserGroup;
 
@@ -46,11 +49,6 @@ class AkunResource extends Resource
     public static function canCreate(): bool
     {
         return false;
-    }
-
-    public static function getNavigationGroup(): ?string
-    {
-        return 'Akun';
     }
 
     public static function superAdmin(): bool
@@ -96,11 +94,11 @@ class AkunResource extends Resource
                             Notification::make()->success()->title('Peran diperbarui')->send();
                         }),
                     Action::make('reset_password')->label('Reset password')->icon(Heroicon::OutlinedKey)
-                        ->requiresConfirmation()->modalDescription('Password baru dibuat acak dan dapat dicetak satu kali di menu Password Awal.')
+                        ->requiresConfirmation()->modalDescription('Password baru dibuat acak dan dapat dicetak satu kali di Akun → Password awal.')
                         ->visible(fn (User $record) => ! $record->hasRole(Peran::SuperAdmin->value) || self::superAdmin())
                         ->action(function (User $record) {
                             app(ResetPasswordAction::class)->jalankan($record, 'Staf');
-                            Notification::make()->success()->title('Password direset. Cetak di menu Password Awal.')->send();
+                            Notification::make()->success()->title('Password direset. Cetak di Akun → Password awal.')->send();
                         }),
                     Action::make('reset_2fa')->label('Reset 2FA')->icon(Heroicon::OutlinedDevicePhoneMobile)->color('danger')
                         ->visible(fn (User $record) => self::superAdmin() && $record->punya2fa())

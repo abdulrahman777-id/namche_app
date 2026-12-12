@@ -2,7 +2,6 @@
 
 namespace App\Providers\Filament;
 
-use App\Enums\Izin;
 use App\Filament\AvatarProviders\InisialAvatarProvider;
 use App\Http\Middleware\HeaderKeamanan;
 use App\Http\Middleware\PaksaGantiPassword;
@@ -13,11 +12,9 @@ use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
-use Filament\Navigation\NavigationItem;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
-use Filament\Support\Icons\Heroicon;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -47,14 +44,7 @@ class AdminPanelProvider extends PanelProvider
                 .'<span>SMAN 6 Yogyakarta</span></span>'
             ))
             ->favicon(asset('icons/icon-192.png'))
-            ->navigationItems([
-                NavigationItem::make('Password Awal')
-                    ->url(fn () => route('password-awal.cetak'), shouldOpenInNewTab: true)
-                    ->icon(Heroicon::OutlinedPrinter)
-                    ->group('Akun')
-                    ->sort(1)
-                    ->visible(fn () => auth()->user()?->can(Izin::KelolaAkun->value) ?? false),
-            ])
+            ->navigationGroups(['Data Induk', 'Jadwal', 'Presensi', 'Pengaturan'])
             // Palet dari logo (docs/TEMA.md): toska, daun, kunyit, saga. Harus sama dengan resources/css/app.css.
             ->colors([
                 // Digeser satu tingkat lebih gelap dari palet aplikasi agar tombol utama berteks putih lolos kontras AA.

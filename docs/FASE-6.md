@@ -41,7 +41,7 @@ Keputusan desain:
 
 ## Halaman pengaturan (FR-17), hanya Super Admin
 
-Grup **WhatsApp** di panel admin:
+Menu **Pengaturan → WhatsApp** di panel admin (tiga tab):
 
 - **Pengaturan Fonnte**: token (terenkripsi dengan `APP_KEY`, hanya penanda `••••` + 4 karakter terakhir yang tampil; kosongkan untuk mempertahankan, atau centang hapus), aktif/nonaktif global, kode negara, jeda, jam kirim, maksimal percobaan, kewajiban verifikasi; ringkasan antrean dan peringatan; tombol **Cek status perangkat** dan **Kirim pesan uji**.
 - **Templat pesan**: per kejadian, placeholder `{nama_siswa} {kelas} {tanggal} {jam} {mapel} {status} {alasan} {jenis} {kode}`, pratinjau data contoh, validasi placeholder asing dan `{kode}` wajib pada templat verifikasi.

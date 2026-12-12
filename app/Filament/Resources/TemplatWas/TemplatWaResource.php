@@ -4,6 +4,7 @@ namespace App\Filament\Resources\TemplatWas;
 
 use App\Enums\Izin;
 use App\Enums\KejadianWa;
+use App\Filament\Clusters\Whatsapp\WhatsappCluster;
 use App\Filament\Resources\TemplatWas\Pages\ManageTemplatWas;
 use App\Models\TemplatWa;
 use App\Services\Fonnte\TemplatPesan;
@@ -36,6 +37,8 @@ class TemplatWaResource extends Resource
 
     protected static ?int $navigationSort = 2;
 
+    protected static ?string $cluster = WhatsappCluster::class;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentText;
 
     public static function canAccess(): bool
@@ -51,11 +54,6 @@ class TemplatWaResource extends Resource
     public static function canDelete(Model $record): bool
     {
         return false;
-    }
-
-    public static function getNavigationGroup(): ?string
-    {
-        return 'WhatsApp';
     }
 
     public static function form(Schema $schema): Schema

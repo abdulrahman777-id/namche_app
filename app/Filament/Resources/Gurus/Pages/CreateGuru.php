@@ -33,6 +33,6 @@ class CreateGuru extends CreateRecord
         $guru->forceFill(['user_id' => $hasil['user']->id])->save();
         PasswordAwal::query()->updateOrCreate(['user_id' => $hasil['user']->id], ['password' => $hasil['passwordAwal'], 'kelompok' => 'Guru']);
 
-        Notification::make()->title('Akun dibuat. Cetak password awal di menu Password Awal.')->success()->send();
+        Notification::make()->title('Akun dibuat. Cetak password awal di Akun → Password awal.')->success()->send();
     }
 }

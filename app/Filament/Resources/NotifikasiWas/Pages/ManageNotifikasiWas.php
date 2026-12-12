@@ -14,6 +14,8 @@ class ManageNotifikasiWas extends ManageRecords
 {
     protected static string $resource = NotifikasiWaResource::class;
 
+    protected static ?string $breadcrumb = 'Log pengiriman';
+
     protected function getHeaderActions(): array
     {
         return [

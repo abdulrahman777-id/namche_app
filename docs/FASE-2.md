@@ -11,7 +11,7 @@ Cakupan: FR-04, FR-05, FR-06 (PRD Bagian 4), serta antarmuka penugasan dan tahun
 | Impor Dapodik (FR-06) | Menu **Impor Dapodik**: unggah, pratinjau (baru/berubah/tetap/bermasalah), terapkan sebagai job antrean, laporan masalah CSV. Upsert siswa per NISN dan guru per NIK; impor ulang tidak menggandakan data. |
 | Pembaca Excel | `PembacaDapodik` memakai OpenSpout (streaming, hemat memori). Header dicari berdasarkan **isi**, bukan nomor baris; kolom dicocokkan berdasarkan **nama header**; header siswa dua tingkat (Data Ayah/Ibu/Wali). |
 | Akun otomatis (FR-01) | Impor membuat akun dengan password awal acak: guru (username NIP, atau email), siswa (NISN), orang tua (NIS; satu NIS = satu akun yang dipakai bersama semua baris orang tua siswa itu). |
-| Cetak password awal | Menu **Password Awal**: daftar per kelompok (kelas), dapat dibuka **satu kali** lalu dihapus. Cetak lewat peramban (Ctrl+P, simpan sebagai PDF). |
+| Cetak password awal | Menu **Akun** → tab **Password awal**: daftar per kelompok (kelas), dapat dibuka **satu kali** lalu dihapus. Cetak lewat peramban (Ctrl+P, simpan sebagai PDF). |
 | Template guru | Tombol **Unduh template Excel** di daftar guru; kolom sama dengan impor, header di baris ke-5. |
 | Pindah kelas | Aksi **Pindah kelas** di daftar siswa; penempatan lama ditutup, riwayat tersimpan, tercatat di audit log. |
 | Penugasan memberi role | Penugasan wali kelas / guru BK / waka otomatis memberi (dan mencabut) role jabatan pada akun guru. |

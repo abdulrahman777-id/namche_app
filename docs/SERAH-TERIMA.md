@@ -93,7 +93,7 @@ php artisan akun:buat-superadmin "Nama Admin" admin.sekolah admin@sman6.sch.id  
 | ☐ | Super Admin pertama dibuat; masuk di `/admin` (login pakai **email**), pindai kode QR dengan aplikasi autentikator, **simpan kode pemulihan** di brankas, password diganti | T/P | Panel admin terbuka; kolom 2FA ✓ di *Akun dan peran* |
 | ☐ | Akun Super Admin kedua untuk cadangan (orang berbeda): panel → *Akun → Akun dan peran* → *Buat akun staf* (atau beri peran ke akun guru yang ada) | P | Dapat masuk dengan 2FA |
 | ☐ | Akun Admin/TU dibuat lewat *Buat akun staf* (email wajib); Kepala Sekolah diberi peran lewat *Atur peran jabatan* setelah impor guru | P/U | Kolom *Peran* sesuai |
-| ☐ | Identitas sekolah (nama, NPSN, alamat, kontak) | U | Panel → Identitas sekolah |
+| ☐ | Identitas sekolah (nama, NPSN, alamat, kontak) | U | Panel → Pengaturan → Data sekolah |
 | ☐ | Tahun ajaran dan semester **aktif** (hanya satu), tanggal benar | U | Panel → Tahun ajaran/Semester |
 | ☐ | Jam pelajaran global (jam ke-1…, istirahat), hari libur | U | Panel → Jam pelajaran/Hari libur |
 | ☐ | **Impor Dapodik guru**: pratinjau → periksa laporan masalah → terapkan; hitung guru sesuai | U | Jumlah guru = berkas; unduh *laporan masalah* kosong/dijelaskan |

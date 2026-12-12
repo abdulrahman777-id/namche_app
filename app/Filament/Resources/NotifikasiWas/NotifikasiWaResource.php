@@ -5,6 +5,7 @@ namespace App\Filament\Resources\NotifikasiWas;
 use App\Enums\Izin;
 use App\Enums\KejadianWa;
 use App\Enums\StatusNotifikasi;
+use App\Filament\Clusters\Whatsapp\WhatsappCluster;
 use App\Filament\Resources\NotifikasiWas\Pages\ManageNotifikasiWas;
 use App\Models\NotifikasiWa;
 use App\Services\Fonnte\PengirimAntrean;
@@ -31,6 +32,8 @@ class NotifikasiWaResource extends Resource
 
     protected static ?int $navigationSort = 3;
 
+    protected static ?string $cluster = WhatsappCluster::class;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedQueueList;
 
     public static function canAccess(): bool
@@ -41,11 +44,6 @@ class NotifikasiWaResource extends Resource
     public static function canCreate(): bool
     {
         return false;
-    }
-
-    public static function getNavigationGroup(): ?string
-    {
-        return 'WhatsApp';
     }
 
     public static function form(Schema $schema): Schema
