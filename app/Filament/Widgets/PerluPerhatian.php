@@ -6,7 +6,9 @@ use App\Enums\Izin;
 use App\Enums\StatusIzin;
 use App\Enums\StatusNotifikasi;
 use App\Filament\Pages\PasswordAwalHalaman;
+use App\Filament\Pages\PengaturanFonnte;
 use App\Filament\Resources\GuruMapels\GuruMapelResource;
+use App\Filament\Resources\Gurus\GuruResource;
 use App\Filament\Resources\NotifikasiWas\NotifikasiWaResource;
 use App\Filament\Resources\PengajuanIzins\PengajuanIzinResource;
 use App\Filament\Resources\WaliKelas\WaliKelasResource;
@@ -18,6 +20,7 @@ use App\Models\PasswordAwal;
 use App\Models\PengajuanIzin;
 use App\Models\PengajuanIzinJam;
 use App\Models\TahunAjaran;
+use App\Services\Fonnte\PemberitahuanWaGuru;
 use App\Services\Supervisi\SupervisiSesi;
 use Filament\Widgets\Widget;
 
@@ -69,6 +72,18 @@ class PerluPerhatian extends Widget
             'label' => 'Kelas belum punya wali kelas',
             'jumlah' => $tahun ? Kelas::query()->where('tahun_ajaran_id', $tahun->id)->whereDoesntHave('waliKelas')->count() : 0,
             'ikon' => 'heroicon-o-identification', 'url' => WaliKelasResource::canAccess() ? WaliKelasResource::getUrl() : null,
+        ];
+        $wa = app(PemberitahuanWaGuru::class);
+        $item[] = [
+            'label' => 'Kepala Sekolah/Waka Kurikulum belum dapat menerima WhatsApp',
+            'jumlah' => count($wa->kendalaPenerimaPimpinan()),
+            'ikon' => 'heroicon-o-device-phone-mobile',
+            'url' => PengaturanFonnte::canAccess() ? PengaturanFonnte::getUrl() : (GuruResource::canAccess() ? GuruResource::getUrl() : null),
+        ];
+        $item[] = [
+            'label' => 'Guru mengajar belum punya nomor WhatsApp',
+            'jumlah' => $wa->jumlahGuruMengajarTanpaNomor(),
+            'ikon' => 'heroicon-o-phone-x-mark', 'url' => GuruResource::canAccess() ? GuruResource::getUrl() : null,
         ];
         if ($user?->can(Izin::KelolaAkun->value)) {
             $item[] = [

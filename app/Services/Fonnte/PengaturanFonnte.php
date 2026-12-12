@@ -72,6 +72,18 @@ class PengaturanFonnte
         ];
     }
 
+    /** Jam (HH:MM) pengingat sesi belum terisi ke guru; bawaan 15:30. */
+    public function jamPengingat(): string
+    {
+        return $this->normalJam((string) $this->pengaturan->ambil('wa.jam_pengingat', '15:30'), '15:30');
+    }
+
+    /** Jam (HH:MM) ringkasan jam kosong ke Kepala Sekolah dan Waka Kurikulum; bawaan 16:30. */
+    public function jamRingkasan(): string
+    {
+        return $this->normalJam((string) $this->pengaturan->ambil('wa.jam_ringkasan', '16:30'), '16:30');
+    }
+
     public function maksPercobaan(): int
     {
         return max(1, $this->pengaturan->angka('wa.maks_percobaan', 3));

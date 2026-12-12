@@ -65,10 +65,11 @@ it('kehadiran hari ini menjelaskan bila belum ada presensi', function () {
 });
 
 it('perlu perhatian mengurutkan hal yang menunggu dan menandai yang beres', function () {
-    // 3 guru tanpa mapel, 2 kelas tanpa wali kelas, sisanya beres.
+    // 3 guru tanpa mapel, 2 kelas tanpa wali kelas, serta kesiapan WhatsApp (belum ada Kepala Sekolah dan Waka Kurikulum); sisanya beres.
     Livewire::test(PerluPerhatian::class)
         ->assertSeeInOrder(['Guru belum punya mata pelajaran', 'Kelas belum punya wali kelas'])
-        ->assertSee('2 hal perlu ditindaklanjuti')
+        ->assertSee('3 hal perlu ditindaklanjuti')
+        ->assertSee('Kepala Sekolah/Waka Kurikulum belum dapat menerima WhatsApp')->assertSeeText('Guru mengajar belum punya nomor WhatsApp: beres')
         ->assertSeeText('Izin menunggu persetujuan: beres')
         ->assertSee('Pesan WhatsApp gagal terkirim');
 

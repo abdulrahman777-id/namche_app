@@ -9,6 +9,7 @@ use App\Filament\Clusters\Whatsapp\WhatsappCluster;
 use App\Models\NotifikasiWa;
 use App\Services\Fonnte\KlienFonnte;
 use App\Services\Fonnte\NomorWa;
+use App\Services\Fonnte\PemberitahuanWaGuru;
 use App\Services\Fonnte\PengaturanFonnte as Pengaturan;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -62,6 +63,8 @@ class PengaturanFonnte extends Page implements HasSchemas
             'jam_mulai' => $mulai,
             'jam_selesai' => $selesai,
             'maks_percobaan' => $pengaturan->maksPercobaan(),
+            'jam_pengingat' => $pengaturan->jamPengingat(),
+            'jam_ringkasan' => $pengaturan->jamRingkasan(),
             'token' => null,
             'hapus_token' => false,
         ]);
@@ -90,6 +93,12 @@ class PengaturanFonnte extends Page implements HasSchemas
                 TimePicker::make('jam_mulai')->label('Jam kirim mulai')->seconds(false)->native(false)->format('H:i')->displayFormat('H:i')->required(),
                 TimePicker::make('jam_selesai')->label('Jam kirim selesai')->seconds(false)->native(false)->format('H:i')->displayFormat('H:i')->required()->after('jam_mulai'),
             ]),
+            Section::make('Pengingat presensi guru')->columns(2)
+                ->description('Dikirim setiap hari kerja pada jam ini (atau pada pemeriksaan pertama sesudahnya). Atur sesudah jam pelajaran terakhir selesai agar sesi hari itu ikut tercakup.')
+                ->schema([
+                    TimePicker::make('jam_pengingat')->label('Pengingat sesi belum terisi (ke guru)')->seconds(false)->native(false)->format('H:i')->displayFormat('H:i')->required(),
+                    TimePicker::make('jam_ringkasan')->label('Ringkasan jam kosong (ke Kepala Sekolah dan Waka Kurikulum)')->seconds(false)->native(false)->format('H:i')->displayFormat('H:i')->required()->after('jam_pengingat'),
+                ]),
         ]);
     }
 
@@ -106,6 +115,8 @@ class PengaturanFonnte extends Page implements HasSchemas
             'jam_mulai' => substr((string) $data['jam_mulai'], 0, 5),
             'jam_selesai' => substr((string) $data['jam_selesai'], 0, 5),
             'maks_percobaan' => (int) $data['maks_percobaan'],
+            'jam_pengingat' => substr((string) $data['jam_pengingat'], 0, 5),
+            'jam_ringkasan' => substr((string) $data['jam_ringkasan'], 0, 5),
         ], $data['token'] ?? null, (bool) ($data['hapus_token'] ?? false));
 
         $this->getSchema('form')?->fill([...$data, 'token' => null, 'hapus_token' => false]);
@@ -170,6 +181,10 @@ class PengaturanFonnte extends Page implements HasSchemas
         }
         if ($pengaturan->siapKirim() && ! $pengaturan->dalamJamKirim()) {
             $peringatan[] = 'Saat ini di luar jam kirim; pesan (kecuali kode verifikasi) menunggu sampai jam kirim.';
+        }
+
+        foreach (app(PemberitahuanWaGuru::class)->kendalaPenerimaPimpinan() as $kendala) {
+            $peringatan[] = $kendala.' Pesan izin guru dan ringkasan jam kosong tidak sampai ke mereka.';
         }
 
         return [

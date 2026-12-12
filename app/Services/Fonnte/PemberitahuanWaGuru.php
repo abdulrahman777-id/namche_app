@@ -8,7 +8,10 @@ use App\Enums\Peran;
 use App\Enums\StatusIzin;
 use App\Models\Guru;
 use App\Models\IzinMengajar;
+use App\Models\JadwalPelajaran;
+use App\Models\PenugasanWaka;
 use App\Models\SesiPembelajaran;
+use App\Models\TahunAjaran;
 use App\Models\User;
 use App\Services\IzinMengajar\PenyetujuIzinMengajar;
 use App\Services\PenugasanService;
@@ -148,6 +151,53 @@ class PemberitahuanWaGuru
         });
 
         return $jumlah;
+    }
+
+    /**
+     * Penerima pimpinan yang belum siap menerima WhatsApp (akun tak tertaut ke data guru, atau nomor kosong).
+     * Dipakai untuk peringatan di dasbor admin dan halaman Pengaturan WhatsApp.
+     *
+     * @return list<string>
+     */
+    public function kendalaPenerimaPimpinan(): array
+    {
+        $kendala = [];
+
+        $kepsek = User::query()->with('guru')->role(Peran::KepalaSekolah->value)->get();
+        if ($kepsek->isEmpty()) {
+            $kendala[] = 'Belum ada akun Kepala Sekolah.';
+        }
+        foreach ($kepsek as $u) {
+            if ($u->guru === null) {
+                $kendala[] = 'Akun Kepala Sekolah "'.$u->name.'" belum tertaut ke data guru.';
+            } elseif ($u->guru->no_wa === null) {
+                $kendala[] = 'Kepala Sekolah '.$u->guru->nama.' belum punya nomor WhatsApp.';
+            }
+        }
+
+        $ta = TahunAjaran::aktif();
+        $waka = $ta === null ? collect() : PenugasanWaka::query()->where('tahun_ajaran_id', $ta->id)
+            ->whereHas('bidang', fn ($q) => $q->where('nama', 'Kurikulum'))->with('guru')->get();
+        if ($waka->isEmpty()) {
+            $kendala[] = 'Belum ada Waka Kurikulum pada tahun ajaran aktif.';
+        }
+        foreach ($waka as $penugasan) {
+            $guru = $penugasan->guru;
+            if ($guru->user_id === null) {
+                $kendala[] = 'Waka Kurikulum '.$guru->nama.' belum punya akun yang tertaut.';
+            } elseif ($guru->no_wa === null) {
+                $kendala[] = 'Waka Kurikulum '.$guru->nama.' belum punya nomor WhatsApp.';
+            }
+        }
+
+        return $kendala;
+    }
+
+    /** Guru yang punya jadwal mengajar tetapi belum bernomor WhatsApp (tidak menerima pengingat). */
+    public function jumlahGuruMengajarTanpaNomor(): int
+    {
+        return Guru::query()->whereNull('no_wa')
+            ->whereIn('id', JadwalPelajaran::query()->select('guru_id'))->count();
     }
 
     /** @return Collection<int, SesiPembelajaran> sesi lewat tanpa terisi dan tanpa izin disetujui, dengan relasi untuk pesan */

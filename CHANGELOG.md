@@ -2,10 +2,14 @@
 
 Dokumen keputusan rinci per fase ada di `docs/FASE-N.md`.
 
+## Jam pengingat dapat diatur dan pemeriksaan kesiapan WhatsApp
+- **Jam pengingat dan ringkasan jam kosong kini diatur** di **WhatsApp → Pengaturan Fonnte → Pengingat presensi guru** (bawaan 15:30 dan 16:30). Penjadwal memeriksa tiap 5 menit pada hari kerja dan mengerjakan tiap jenis pesan **sekali per hari**, pada pemeriksaan pertama sesudah jamnya (tidak ada pesan ganda dan tidak terlewat bila penjadwal sempat mati). Atur jamnya sesudah jam pelajaran terakhir selesai. Tidak perlu migrasi atau seeder; cukup `git pull` dan `php artisan optimize:clear`.
+- **Pemeriksaan kesiapan penerima**: dasbor admin (Perlu perhatian) menandai bila Kepala Sekolah/Waka Kurikulum belum dapat menerima WhatsApp (belum ada akunnya, akun belum tertaut ke data guru, atau nomor kosong) dan jumlah guru mengajar yang belum punya nomor WhatsApp. Halaman Pengaturan Fonnte menampilkan rinciannya (siapa dan masalahnya).
+
 ## Notifikasi WhatsApp dan lampiran untuk presensi dan jurnal
 - **Izin mengajar**: pengajuan baru dikabarkan lewat WhatsApp ke Kepala Sekolah (dan Waka Kurikulum bila delegasi menyala); keputusan (disetujui/ditolak, beserta catatannya) dikabarkan ke guru pemohon.
-- **Pengingat sesi belum terisi** (harian, 15:30, hari kerja): satu pesan per guru berisi daftar sesi yang presensi dan/atau kemajuan kelasnya belum tersimpan, beserta batas pengisian (H+1 bawaan). Sesi berizin disetujui tidak diingatkan.
-- **Ringkasan jam kosong** (harian, 16:30, hari kerja): ke Kepala Sekolah dan Waka Kurikulum, per guru, hanya bila ada jam kosong hari itu.
+- **Pengingat sesi belum terisi** (harian, hari kerja; jam bawaan 15:30): satu pesan per guru berisi daftar sesi yang presensi dan/atau kemajuan kelasnya belum tersimpan, beserta batas pengisian (H+1 bawaan). Sesi berizin disetujui tidak diingatkan.
+- **Ringkasan jam kosong** (harian, hari kerja; jam bawaan 16:30): ke Kepala Sekolah dan Waka Kurikulum, per guru, hanya bila ada jam kosong hari itu.
 - Nomor tujuan diambil dari **No. WhatsApp pada data guru** (diisi admin); guru tanpa nomor dilewati tanpa mengganggu proses utama. Lima kejadian baru muncul di **WhatsApp → Templat pesan** (dapat diubah isinya dan dinonaktifkan satu per satu) dan memakai antrean, jam kirim, jeda, dan percobaan ulang yang sama dengan notifikasi lain. Perintah `presensi:ingatkan` dan `presensi:ingatkan --ringkasan` dapat dijalankan manual dan aman diulang (satu pesan per guru per hari).
 - **Lampiran opsional** pada izin mengajar (surat dokter/surat tugas; JPG, PNG, PDF; maksimal 3 MB; tipe diperiksa dari isi berkas). Disimpan di disk privat dan hanya dapat dibuka pemohon dan penyetuju yang berwenang. Kolom baru `izin_mengajar.lampiran` (migrasi `2026_12_15_000001`). **Jalankan `php artisan migrate --force`.** Pastikan penjadwal (`schedule:run` tiap menit) aktif di server.
 
