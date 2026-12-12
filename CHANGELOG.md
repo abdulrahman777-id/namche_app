@@ -8,6 +8,9 @@ Dokumen keputusan rinci per fase ada di `docs/FASE-N.md`.
 - **Template Excel lebih aman diisi**: kolom pilihan (JK, jabatan, status, jenis ruang, kondisi, Buat Akun) berupa daftar dropdown, dan kolom NIK/NIP/NUPTK/HP berformat teks agar Excel tidak memotong NIK 16 digit atau menghapus angka 0 di depan. Template guru memakai mekanisme yang sama.
 - **Guru honor/GTT tanpa NIP kini otomatis dibuatkan akun** saat impor: username = NIP, bila kosong NUPTK, lalu email, lalu NIK (sebelumnya tanpa NIP dan email akun tidak dibuat).
 
+## Penugasan guru BK: beberapa kelas sekaligus
+- Pada **Penugasan → Guru BK → Tugaskan guru BK ke kelas**, kolom Kelas kini berupa **kotak centang semua kelas** tahun ajaran terpilih (urut tingkat lalu nama, ada pencarian dan *pilih semua*), sehingga satu guru BK dapat ditugaskan ke banyak kelas sekaligus. Kelas yang sudah dipegang guru tersebut ditandai **(sudah)** dan dilewati bila tetap dicentang (tidak ada data ganda). Peran Guru BK tetap tersinkron otomatis. Formulir ubah tetap memakai pilihan satu kelas. Tanpa migrasi.
+
 ## Penugasan mengajar: kelas berupa kotak centang
 - Pada **Penugasan → Guru mengajar → Tugaskan guru ke kelas**, kolom Kelas kini berupa **kotak centang semua kelas tahun ajaran aktif** (urut tingkat lalu nama, ada pencarian dan *pilih semua*), sehingga tinggal dicentang. Setelah guru dan mata pelajaran dipilih, kelas yang sudah ditugaskan ditandai **(sudah)** dan dilewati bila tetap dicentang (tidak ada data ganda). Formulir ubah tetap memakai pilihan satu kelas.
 
