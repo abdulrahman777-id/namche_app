@@ -27,9 +27,15 @@ class MataPelajaranResource extends Resource
 
     protected static ?string $navigationLabel = 'Mata pelajaran';
 
-    protected static ?int $navigationSort = 1;
+    protected static ?int $navigationSort = 4;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBookOpen;
+
+    /** Hak akses tetap lewat kelola-jadwal-piket; hanya letak menunya di Data Induk. */
+    public static function getNavigationGroup(): ?string
+    {
+        return 'Data Induk';
+    }
 
     public static function form(Schema $schema): Schema
     {

@@ -7,6 +7,7 @@ use App\Filament\Clusters\Penugasan\PenugasanCluster;
 use App\Filament\Clusters\PeriodeAkademik\PeriodeAkademikCluster;
 use App\Filament\Resources\Gurus\GuruResource;
 use App\Filament\Resources\Karyawans\KaryawanResource;
+use App\Filament\Resources\MataPelajarans\MataPelajaranResource;
 use App\Filament\Resources\PenugasanBks\PenugasanBkResource;
 use App\Filament\Resources\PenugasanWakas\PenugasanWakaResource;
 use App\Filament\Resources\Semesters\SemesterResource;
@@ -101,4 +102,16 @@ it('wali kelas, guru BK, dan wakil kepala sekolah berada di satu menu Penugasan 
         $this->get($resource::getUrl())->assertOk();
     }
     $this->get(PenugasanCluster::getUrl())->assertRedirect(WaliKelasResource::getUrl());
+});
+
+it('mata pelajaran berada di grup Data Induk, bukan Jadwal', function () {
+    expect(MataPelajaranResource::getNavigationGroup())->toBe('Data Induk');
+
+    $this->actingAs($this->admin);
+    $nav = collect(Filament::getNavigation())->mapWithKeys(
+        fn ($grup) => [(string) $grup->getLabel() => collect($grup->getItems())->map(fn ($i) => $i->getLabel())->all()]
+    )->all();
+    expect($nav['Data Induk'])->toContain('Mata pelajaran')
+        ->and($nav['Jadwal'])->not->toContain('Mata pelajaran');
+    $this->get(MataPelajaranResource::getUrl())->assertOk();
 });

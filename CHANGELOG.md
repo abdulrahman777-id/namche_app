@@ -6,6 +6,7 @@ Dokumen keputusan rinci per fase ada di `docs/FASE-N.md`.
 - Siswa, Guru, dan Karyawan disatukan dalam satu menu **Pengguna** (grup Data Induk) dengan tiga tab. Alamat halaman kini `/admin/pengguna/siswas`, `/admin/pengguna/gurus`, `/admin/pengguna/karyawans`; `/admin/pengguna` langsung membuka tab Siswa.
 - Tahun ajaran dan Semester disatukan dalam menu **Tahun ajaran dan semester** dengan dua tab (`/admin/periode-akademik/tahun-ajarans`, `/admin/periode-akademik/semesters`).
 - Wali kelas, Guru BK per kelas, dan Wakil kepala sekolah disatukan dalam menu **Penugasan** dengan tiga tab (`/admin/penugasan/wali-kelas`, `/admin/penugasan/penugasan-bks`, `/admin/penugasan/penugasan-wakas`). Grup Data Induk kini berisi lima menu.
+- Menu **Mata pelajaran** dipindah dari grup Jadwal ke Data Induk.
 - Grup baru **Pengaturan** dengan tiga menu: **Data sekolah** (sebelumnya Identitas sekolah), **Akun** (tab *Data akun* dan *Password awal*; Password Awal tidak lagi berupa tautan terpisah) dan **WhatsApp** (tab *Pengaturan Fonnte*, *Templat pesan*, *Log pengiriman*). Alamat: `/admin/akun/akuns`, `/admin/akun/password-awal`, `/admin/whatsapp/pengaturan-fonnte`, `/admin/whatsapp/templat-was`, `/admin/whatsapp/notifikasi-was`.
 
 ## Tampilan baru
