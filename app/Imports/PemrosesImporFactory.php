@@ -5,7 +5,9 @@ namespace App\Imports;
 use App\Enums\JenisImpor;
 use App\Imports\Dapodik\ImporDapodik;
 use App\Imports\Jadwal\ImporJadwalCsv;
+use App\Imports\JamPelajaran\ImporJamPelajaran;
 use App\Imports\Karyawan\ImporKaryawan;
+use App\Imports\MataPelajaran\ImporMataPelajaran;
 use App\Imports\Ruang\ImporRuang;
 
 /** Memilih pemroses impor sesuai jenis berkas. */
@@ -18,6 +20,8 @@ class PemrosesImporFactory
             JenisImpor::Jadwal => app(ImporJadwalCsv::class),
             JenisImpor::Karyawan => app(ImporKaryawan::class),
             JenisImpor::Ruang => app(ImporRuang::class),
+            JenisImpor::MataPelajaran => app(ImporMataPelajaran::class),
+            JenisImpor::JamPelajaran => app(ImporJamPelajaran::class),
         };
     }
 }

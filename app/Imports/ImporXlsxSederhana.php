@@ -30,6 +30,9 @@ abstract class ImporXlsxSederhana implements ProsesImpor
     /** Siapkan keadaan awal (cache, penanda duplikat) sebelum membaca berkas. */
     protected function mulai(): void {}
 
+    /** Dipanggil sekali sebelum baris diproses, bila pemeriksaan butuh melihat seluruh berkas (mis. tumpang tindih). */
+    protected function prabaca(string $path): void {}
+
     /**
      * @param  array<string, mixed>  $baris  kunci = judul kolom ternormalisasi
      * @return 'baru'|'berubah'|'tetap'|null null = baris bermasalah (sudah dicatat) dan dilewati
@@ -49,6 +52,7 @@ abstract class ImporXlsxSederhana implements ProsesImpor
         $this->ringkasan = ['total' => 0, 'baru' => 0, 'berubah' => 0, 'tetap' => 0, 'bermasalah' => 0, 'peringatan' => 0, 'akun_dibuat' => 0];
         $this->masalah = [];
         $this->mulai();
+        $this->prabaca($path);
 
         foreach ($this->pembaca->baris($path, $this->jenis()) as $nomor => $baris) {
             $this->ringkasan['total']++;

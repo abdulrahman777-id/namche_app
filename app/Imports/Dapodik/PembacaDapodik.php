@@ -129,6 +129,8 @@ class PembacaDapodik
             JenisImpor::Siswa => in_array('nama', $nama, true) && in_array('nisn', $nama, true),
             JenisImpor::Karyawan => in_array('nama', $nama, true) && in_array('nik', $nama, true) && in_array('buat akun', $nama, true),
             JenisImpor::Ruang => in_array('nama ruang', $nama, true) && in_array('jenis ruang', $nama, true),
+            JenisImpor::MataPelajaran => in_array('nama mata pelajaran', $nama, true),
+            JenisImpor::JamPelajaran => in_array('jam ke', $nama, true) && in_array('jam mulai', $nama, true),
         };
     }
 
@@ -138,6 +140,8 @@ class PembacaDapodik
         $dicari = match ($jenis) {
             JenisImpor::Siswa => 'nisn',
             JenisImpor::Ruang => 'nama ruang',
+            JenisImpor::MataPelajaran => 'nama mata pelajaran',
+            JenisImpor::JamPelajaran => 'jam ke',
             default => 'nik',
         };
 

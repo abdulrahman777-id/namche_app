@@ -41,6 +41,12 @@ final class TemplateXlsx
         return ['tipe' => 'textLength', 'operator' => 'equal', 'nilai' => (string) $panjang, 'petunjuk' => $petunjuk, 'ketat' => true];
     }
 
+    /** Jam dalam teks "HH:MM" (mis. 07:00); kolomnya harus berformat teks. @return array<string, mixed> */
+    public static function waktu(string $petunjuk): array
+    {
+        return ['tipe' => 'custom', 'nilai' => 'AND(ISNUMBER(FIND(":",{sel})),LEN({sel})>=4,LEN({sel})<=5)', 'petunjuk' => $petunjuk, 'ketat' => true];
+    }
+
     /** Bilangan bulat dalam rentang. @return array<string, mixed> */
     public static function bulat(int $min, int $maks, string $petunjuk): array
     {
@@ -133,12 +139,15 @@ final class TemplateXlsx
             }
             $isi = '<formula1>"'.$e($rumus).'"</formula1>';
             $galat = $ketat ? 'Pilih salah satu dari daftar.' : 'Nilai ini tidak ada di daftar. Lanjutkan hanya bila memang istilah yang benar.';
+        } elseif ($tipe === 'custom') {
+            $isi = '<formula1>'.$e(str_replace('{sel}', explode(':', $rentang)[0], (string) $a['nilai'])).'</formula1>';
+            $galat = $petunjuk;
         } else {
             $isi = '<formula1>'.$e((string) $a['nilai']).'</formula1>'.(isset($a['nilai2']) ? '<formula2>'.$e((string) $a['nilai2']).'</formula2>' : '');
             $galat = $petunjuk;
         }
 
-        return '<dataValidation type="'.$tipe.'"'.($tipe === 'list' ? '' : ' operator="'.$a['operator'].'"')
+        return '<dataValidation type="'.$tipe.'"'.(in_array($tipe, ['list', 'custom'], true) ? '' : ' operator="'.$a['operator'].'"')
             .' errorStyle="'.($ketat ? 'stop' : 'warning').'" allowBlank="1" showInputMessage="1" showErrorMessage="1"'
             .' promptTitle="Petunjuk" prompt="'.$e($petunjuk).'" errorTitle="Isian tidak sesuai" error="'.$e($galat).'" sqref="'.$rentang.'">'
             .$isi.'</dataValidation>';

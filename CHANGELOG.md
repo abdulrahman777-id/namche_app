@@ -8,6 +8,12 @@ Dokumen keputusan rinci per fase ada di `docs/FASE-N.md`.
 - **Template Excel lebih aman diisi**: kolom pilihan (JK, jabatan, status, jenis ruang, kondisi, Buat Akun) berupa daftar dropdown, dan kolom NIK/NIP/NUPTK/HP berformat teks agar Excel tidak memotong NIK 16 digit atau menghapus angka 0 di depan. Template guru memakai mekanisme yang sama.
 - **Guru honor/GTT tanpa NIP kini otomatis dibuatkan akun** saat impor: username = NIP, bila kosong NUPTK, lalu email, lalu NIK (sebelumnya tanpa NIP dan email akun tidak dibuat).
 
+## Data master: template mata pelajaran dan jam pelajaran
+- **Template Excel + impor** untuk **Mata pelajaran** (kolom: Kode, Nama Mata Pelajaran, Kode aSc) dan **Jam pelajaran** (Jam ke-, Jenis, Jam Mulai, Jam Selesai, Keterangan). Unduh dari menu **Impor → Unduh template** atau dari tombol di halaman Mata pelajaran/Jam pelajaran; unggah lewat **Impor baru** dengan jenis baru *Mata pelajaran* atau *Jam pelajaran* (ada pratinjau sebelum diterapkan).
+- Mata pelajaran: upsert berdasarkan nama (huruf besar/kecil tidak dibedakan), kode unik, impor ulang tidak membuat data ganda, yang tidak ada di berkas tidak dihapus.
+- Jam pelajaran: upsert berdasarkan nomor jam ke-. Jam ditulis `HH:MM` (juga terbaca `7.30`, `07:00:00`, atau format jam Excel). Dropdown Jenis (Pelajaran/Istirahat), nomor 1-20, dan kolom jam divalidasi serta berformat teks. **Tumpang tindih diperiksa terhadap keadaan akhir**, jadi menggeser seluruh jam sekaligus tidak ditolak oleh jam lama; jam yang bertabrakan dengan jam lain (di berkas atau di basis data) ditolak dengan pesan jelas.
+- Tanpa migrasi.
+
 ## Perbaikan: kotak centang kelas, dan batas reset password
 - **Perbaikan bug** pada **Guru mengajar** dan **Guru BK**: mengeklik satu kotak kelas sebelumnya mencentang semuanya (kotak centang dan pilihan tunggal memakai nama state yang sama). Kini kotak centang memakai state tersendiri (`kelas_ids`) dan tiap kelas dapat dicentang sendiri-sendiri. Diverifikasi di browser.
 - **Reset password** akun **Super Admin, Admin/TU, Kepala Sekolah, dan Waka** kini hanya dapat dilakukan **Super Admin** (mencegah Admin/TU mengambil alih akun pimpinan). Admin/TU tetap dapat mereset password guru, staf non-panel, siswa, dan orang tua. Pembatasan juga diberlakukan di sisi server, bukan hanya menyembunyikan tombol.

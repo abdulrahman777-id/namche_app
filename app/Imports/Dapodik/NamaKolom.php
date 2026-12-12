@@ -97,6 +97,27 @@ final class NamaKolom
         return null;
     }
 
+    /** Terima "07:00", "7.30", "07:00:00", objek waktu, atau pecahan hari Excel. Kembalikan "HH:MM" atau null bila tidak terbaca. */
+    public static function waktu(mixed $nilai): ?string
+    {
+        if ($nilai instanceof DateTimeInterface) {
+            return $nilai->format('H:i');
+        }
+
+        if (is_float($nilai) && $nilai >= 0 && $nilai < 1) {
+            $menit = (int) round($nilai * 1440);
+
+            return $menit >= 1440 ? null : sprintf('%02d:%02d', intdiv($menit, 60), $menit % 60);
+        }
+
+        $teks = self::teks($nilai);
+        if ($teks === null || preg_match('/^(\d{1,2})[:.](\d{2})(?::\d{2})?$/', $teks, $m) !== 1) {
+            return null;
+        }
+
+        return (int) $m[1] <= 23 && (int) $m[2] <= 59 ? sprintf('%02d:%s', (int) $m[1], $m[2]) : null;
+    }
+
     public static function jenisKelamin(mixed $nilai): ?string
     {
         $teks = self::teks($nilai);

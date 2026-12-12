@@ -28,6 +28,10 @@ class ManageImpors extends ManageRecords
                     ->url(route('template-karyawan.unduh')),
                 Action::make('template_ruang')->label('Template ruang')->icon(Heroicon::OutlinedArrowDownTray)
                     ->url(route('template-ruang.unduh')),
+                Action::make('template_mapel')->label('Template mata pelajaran')->icon(Heroicon::OutlinedArrowDownTray)
+                    ->url(route('template-mapel.unduh')),
+                Action::make('template_jam')->label('Template jam pelajaran')->icon(Heroicon::OutlinedArrowDownTray)
+                    ->url(route('template-jam.unduh')),
                 Action::make('template_jadwal')->label('Template jadwal (CSV)')->icon(Heroicon::OutlinedArrowDownTray)
                     ->url(route('template-jadwal.unduh')),
             ])
@@ -38,7 +42,7 @@ class ManageImpors extends ManageRecords
             Action::make('impor_baru')
                 ->label('Impor baru')
                 ->icon(Heroicon::OutlinedArrowUpTray)
-                ->modalDescription('Unggah ekspor Dapodik (.xlsx), template guru, karyawan, atau ruang (.xlsx), atau jadwal pelajaran (.csv). Anda akan melihat pratinjau sebelum data diubah.')
+                ->modalDescription('Unggah ekspor Dapodik (.xlsx), template guru, karyawan, ruang, mata pelajaran, atau jam pelajaran (.xlsx), atau jadwal pelajaran (.csv). Anda akan melihat pratinjau sebelum data diubah.')
                 ->schema([
                     Select::make('jenis')->label('Jenis data')->required()
                         ->options(collect(JenisImpor::cases())->mapWithKeys(fn (JenisImpor $j) => [$j->value => $j->label()])->all()),
