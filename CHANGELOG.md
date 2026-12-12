@@ -3,6 +3,7 @@
 Dokumen keputusan rinci per fase ada di `docs/FASE-N.md`.
 
 ## Menu admin lebih ringkas
+- Dasbor admin dirancang ulang: kartu angka (siswa, guru, kelas, izin) kini dapat diklik, ditambah **Kehadiran hari ini** (persen hadir, enam status, kemajuan pengisian sesi), **Perlu perhatian** (izin menunggu, sesi belum diisi, guru tanpa mapel, kelas tanpa wali kelas, password awal menunggu, pesan WhatsApp gagal), **Tren kehadiran 14 hari**, **Siswa per tingkat**, **Guru piket hari ini**, dan **Pengumuman terbaru**.
 - Siswa, Guru, dan Karyawan disatukan dalam satu menu **Pengguna** (grup Data Induk) dengan tiga tab. Alamat halaman kini `/admin/pengguna/siswas`, `/admin/pengguna/gurus`, `/admin/pengguna/karyawans`; `/admin/pengguna` langsung membuka tab Siswa.
 - Tahun ajaran dan Semester disatukan dalam menu **Tahun ajaran dan semester** dengan dua tab (`/admin/periode-akademik/tahun-ajarans`, `/admin/periode-akademik/semesters`).
 - Wali kelas, Guru BK per kelas, dan Wakil kepala sekolah disatukan dalam menu **Penugasan** (`/admin/penugasan/wali-kelas`, `/admin/penugasan/penugasan-bks`, `/admin/penugasan/penugasan-wakas`). Grup Data Induk kini berisi enam menu.

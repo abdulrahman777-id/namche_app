@@ -21,6 +21,12 @@ class Kelas extends Model
         return $this->belongsTo(TahunAjaran::class, 'tahun_ajaran_id');
     }
 
+    /** @return HasMany<WaliKelas, $this> */
+    public function waliKelas(): HasMany
+    {
+        return $this->hasMany(WaliKelas::class, 'kelas_id');
+    }
+
     /** @return HasMany<Rombel, $this> */
     public function rombel(): HasMany
     {
