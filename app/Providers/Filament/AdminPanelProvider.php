@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Enums\Izin;
+use App\Filament\AvatarProviders\InisialAvatarProvider;
 use App\Http\Middleware\HeaderKeamanan;
 use App\Http\Middleware\PaksaGantiPassword;
 use App\Http\Middleware\WajibkanMfaAdmin;
@@ -79,6 +80,7 @@ class AdminPanelProvider extends PanelProvider
             // Font di-host sendiri saat build (vite.config.js); tidak memuat font dari pihak ketiga.
             ->renderHook(PanelsRenderHook::HEAD_START, fn () => Vite::fonts())
             ->darkMode(false)
+            ->defaultAvatarProvider(InisialAvatarProvider::class)
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([

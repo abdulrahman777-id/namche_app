@@ -4,7 +4,7 @@
 @endphp
 <div class="space-y-4">
     <div>
-        <h1 class="text-2xl font-extrabold text-brand-950">Dashboard kehadiran</h1>
+        <h1 class="flex items-center gap-3 text-2xl font-extrabold leading-tight text-brand-950"><span class="chip-ikon bg-brand-100 text-brand-700">@svg('heroicon-o-chart-bar-square', 'size-6', ['aria-hidden' => 'true'])</span><span class="min-w-0">Dashboard kehadiran</span></h1>
         <p class="text-sm text-slate-600">{{ $data['dari']->translatedFormat('d F Y') }}@if (! $data['dari']->isSameDay($data['sampai'])) – {{ $data['sampai']->translatedFormat('d F Y') }}@endif
             @if ($data['terbatas']) · kelas yang Anda ampu @endif</p>
     </div>

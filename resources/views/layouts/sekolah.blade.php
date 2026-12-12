@@ -21,7 +21,7 @@
     <div id="banner-offline" hidden role="status" aria-live="polite" class="sticky top-0 z-20 bg-amber-100 px-4 py-2 text-center text-sm text-amber-950">
         Anda sedang offline. Yang tampil adalah salinan terakhir (hanya baca); menyimpan atau mengirim memerlukan koneksi.
     </div>
-    <div class="kawung absolute inset-x-0 top-0 h-[22rem] rounded-b-[2.5rem] bg-brand-700" aria-hidden="true"></div>
+    <div class="latar-utama absolute inset-x-0 top-0 h-[22rem] rounded-b-[2.5rem]" aria-hidden="true"></div>
     <main class="relative mx-auto flex min-h-dvh w-full max-w-md flex-col px-4 pb-10 pt-10 sm:pt-14">
         {{ $slot }}
     </main>

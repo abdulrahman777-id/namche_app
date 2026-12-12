@@ -1,7 +1,7 @@
 <div class="space-y-4">
 
     <div class="flex items-center justify-between gap-3">
-        <h1 class="text-2xl font-extrabold text-brand-950">Pengumuman</h1>
+        <h1 class="flex items-center gap-3 text-2xl font-extrabold leading-tight text-brand-950"><span class="chip-ikon bg-saga-100 text-saga-600">@svg('heroicon-o-megaphone', 'size-6', ['aria-hidden' => 'true'])</span><span class="min-w-0">Pengumuman</span></h1>
         @if ($dapatMengelola)
             <a href="{{ route('pengumuman.kelola') }}" class="inline-flex h-11 items-center rounded-xl bg-brand-700 px-4 text-sm font-bold text-white hover:bg-brand-800">Tulis pengumuman</a>
         @endif

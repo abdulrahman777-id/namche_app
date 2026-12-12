@@ -2,85 +2,109 @@
     $jam = (int) now()->format('G');
     $salam = match (true) { $jam < 11 => 'Selamat pagi', $jam < 15 => 'Selamat siang', $jam < 18 => 'Selamat sore', default => 'Selamat malam' };
 
-    // Warna per keluarga: ubin utama (pertama yang tampil) memakai warna penuh, sisanya warna lembut.
-    $gaya = [
-        'daun' => ['penuh' => 'bg-daun-600 text-white hover:bg-daun-700', 'ketPenuh' => 'text-daun-50', 'lembut' => 'bg-daun-100 text-daun-900 hover:bg-daun-200', 'ket' => 'text-daun-800'],
-        'kunyit' => ['penuh' => 'bg-kunyit-400 text-kunyit-900 hover:bg-kunyit-300', 'ketPenuh' => 'text-kunyit-900', 'lembut' => 'bg-kunyit-100 text-kunyit-900 hover:bg-kunyit-200', 'ket' => 'text-kunyit-800'],
-        'saga' => ['penuh' => 'bg-saga-600 text-white hover:bg-saga-700', 'ketPenuh' => 'text-saga-50', 'lembut' => 'bg-saga-100 text-saga-800 hover:bg-saga-200', 'ket' => 'text-saga-700'],
-        'toska' => ['penuh' => 'bg-brand-900 text-white hover:bg-brand-950', 'ketPenuh' => 'text-brand-100', 'lembut' => 'bg-brand-100 text-brand-900 hover:bg-brand-200', 'ket' => 'text-brand-800'],
-        'tinta' => ['penuh' => 'kawung bg-brand-950 text-white hover:bg-brand-900', 'ketPenuh' => 'text-brand-200', 'lembut' => 'kawung bg-brand-950 text-white hover:bg-brand-900', 'ket' => 'text-brand-200'],
+    // Kotak ikon per keluarga warna (lihat docs/TEMA.md).
+    $chip = [
+        'daun' => 'bg-daun-100 text-daun-700',
+        'kunyit' => 'bg-kunyit-100 text-kunyit-700',
+        'saga' => 'bg-saga-100 text-saga-600',
+        'toska' => 'bg-brand-100 text-brand-700',
     ];
-
-    $ubin = collect([
-        ['tampil' => $menu['sesi'], 'url' => route('guru.sesi'), 'judul' => 'Sesi mengajar hari ini', 'ket' => 'Isi presensi siswa dan jurnal kelas', 'warna' => 'daun'],
-        ['tampil' => $menu['presensiSaya'], 'url' => route('presensi.saya'), 'judul' => 'Lihat presensi', 'ket' => 'Kehadiran per jam pelajaran setiap bulan', 'warna' => 'daun'],
-        ['tampil' => $menu['dashboard'], 'url' => route('dashboard'), 'judul' => 'Dashboard kehadiran', 'ket' => 'Kehadiran per kelas, tren, dan alpa berulang', 'warna' => 'toska'],
-        ['tampil' => $menu['izin'], 'url' => route('izin'), 'judul' => $menu['izinHarian'] ? 'Izin anak' : 'Izin tidak mengikuti pelajaran', 'ket' => $menu['izinHarian'] ? 'Ajukan izin sakit atau keperluan keluarga' : 'Ajukan izin untuk jam pelajaran tertentu', 'warna' => 'kunyit'],
-        ['tampil' => $menu['persetujuan'], 'url' => route('persetujuan'), 'judul' => 'Persetujuan izin', 'ket' => $jumlahPersetujuan > 0 ? $jumlahPersetujuan.' menunggu keputusan Anda' : 'Tidak ada pengajuan yang menunggu', 'warna' => 'kunyit', 'angka' => $jumlahPersetujuan],
-        ['tampil' => true, 'url' => route('pengumuman'), 'judul' => 'Pengumuman', 'ket' => $pengumumanBaru > 0 ? $pengumumanBaru.' baru dalam tiga hari terakhir' : 'Kabar dan edaran dari sekolah', 'warna' => 'saga', 'angka' => $pengumumanBaru],
-        ['tampil' => $menu['rekap'], 'url' => route('wali.rekap'), 'judul' => 'Rekap kelas dan koreksi presensi', 'ket' => 'Ringkasan kelas perwalian Anda', 'warna' => 'daun'],
-        ['tampil' => $menu['jurnal'], 'url' => route('jurnal'), 'judul' => 'Jurnal mengajar', 'ket' => 'Catatan materi dari setiap sesi', 'warna' => 'toska'],
-        ['tampil' => $menu['supervisi'], 'url' => route('supervisi'), 'judul' => 'Supervisi mengajar', 'ket' => 'Kehadiran guru dan guru pengganti', 'warna' => 'toska'],
-        ['tampil' => $menu['bk'], 'url' => route('bk'), 'judul' => 'Bimbingan konseling', 'ket' => 'Catatan siswa bimbingan', 'warna' => 'saga'],
-        ['tampil' => auth()->user()->can(\App\Enums\Izin::AksesPanelAdmin->value), 'url' => url('/admin'), 'judul' => 'Buka panel admin', 'ket' => 'Data induk, akun, dan pengaturan sekolah', 'warna' => 'tinta'],
-    ])->filter(fn ($u) => $u['tampil'])->values();
-
-    $biasa = $ubin->keys()->filter(fn ($i) => $i > 0 && $ubin[$i]['warna'] !== 'tinta');
-    $jumlahBiasa = $biasa->count();
-    $iTerakhirBiasa = $biasa->last();
+    $utama = $menu[0] ?? null;
+    $lainnya = array_slice($menu, 1);
 @endphp
 
 <div class="space-y-6">
     @if (session('status'))
-        <p class="rounded-xl bg-daun-50 px-4 py-3 text-sm font-medium text-daun-800 ring-1 ring-daun-200" role="status">{{ session('status') }}</p>
+        <p class="rounded-2xl bg-daun-50 px-4 py-3 text-sm font-medium text-daun-800 ring-1 ring-daun-200" role="status">{{ session('status') }}</p>
     @endif
 
-    <section class="kawung relative overflow-hidden rounded-3xl bg-brand-700 px-5 pb-6 pt-5 text-white sm:px-7 sm:pb-8 sm:pt-6" aria-labelledby="sapaan">
-        <p class="text-sm font-medium text-brand-100">{{ now()->translatedFormat('l, j F Y') }}</p>
-        <p class="mt-4 text-lg font-semibold text-kunyit-200">{{ $salam }},</p>
-        <h1 id="sapaan" class="text-[1.85rem] font-extrabold leading-[1.1] sm:text-4xl">{{ $user->name }}</h1>
+    <section class="latar-utama relative overflow-hidden rounded-[1.75rem] px-5 pb-6 pt-5 text-white shadow-lg shadow-brand-900/20 sm:px-7 sm:pb-7" aria-labelledby="sapaan">
+        <p class="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold backdrop-blur-sm">
+            @svg('heroicon-o-calendar', 'size-4', ['aria-hidden' => 'true'])
+            {{ now()->translatedFormat('l, j F Y') }}
+        </p>
+        <p class="mt-5 text-base font-medium text-brand-100">{{ $salam }},</p>
+        <h1 id="sapaan" class="text-[1.8rem] font-extrabold leading-[1.15] sm:text-4xl">{{ $user->name }}</h1>
         @if ($peran->isNotEmpty())
             <ul class="mt-4 flex flex-wrap gap-2" aria-label="Peran">
                 @foreach ($peran as $p)
-                    <li class="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold ring-1 ring-white/25">{{ \App\Enums\Peran::tryFrom($p)?->label() ?? $p }}</li>
+                    <li class="rounded-full bg-kunyit-300 px-3 py-1 text-xs font-bold text-kunyit-900">{{ \App\Enums\Peran::tryFrom($p)?->label() ?? $p }}</li>
                 @endforeach
             </ul>
         @endif
     </section>
 
-    <nav aria-label="Menu utama" class="grid grid-cols-2 gap-3">
-        @foreach ($ubin as $i => $u)
-            @php
-                $utama = $i === 0;
-                $g = $gaya[$u['warna']];
-                // Ubin biasa terakhir yang tersisa sendirian di barisnya dilebarkan penuh.
-                $sendirian = ! $utama && $i === $iTerakhirBiasa && $jumlahBiasa % 2 === 1;
-            @endphp
-            <a href="{{ $u['url'] }}" @class(['ubin', $utama ? $g['penuh'] : $g['lembut'], 'col-span-2' => $utama || $sendirian || $u['warna'] === 'tinta'])>
-                <span class="flex items-start justify-between gap-3">
-                    <span @class(['ubin-judul', 'text-xl sm:text-2xl' => $utama])>{{ $u['judul'] }}</span>
-                    @if (($u['angka'] ?? 0) > 0)
-                        <span class="shrink-0 rounded-full bg-white px-2.5 py-0.5 text-sm font-extrabold text-brand-950 shadow-sm" aria-hidden="true">{{ $u['angka'] }}</span>
-                    @endif
-                </span>
-                <span @class(['ubin-ket', $utama ? $g['ketPenuh'] : $g['ket']])>{{ $u['ket'] }}</span>
-            </a>
-        @endforeach
-    </nav>
+    @if ($utama)
+        <a href="{{ $utama['url'] }}" class="bayang-lembut group flex items-center gap-4 rounded-3xl bg-white p-4 ring-1 ring-slate-200/70 hover:ring-brand-300">
+            <span class="chip-ikon size-14 rounded-2xl {{ $chip[$utama['warna']] }}">@svg('heroicon-o-'.$utama['ikon'], 'size-7', ['aria-hidden' => 'true'])</span>
+            <span class="min-w-0 flex-1">
+                <span class="block text-lg font-bold leading-snug text-brand-950">{{ $utama['judul'] }}</span>
+                <span class="block text-sm text-slate-500">{{ $utama['ket'] }}</span>
+            </span>
+            <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-700 text-white group-hover:bg-brand-800">
+                @svg('heroicon-m-chevron-right', 'size-5', ['aria-hidden' => 'true'])
+            </span>
+        </a>
+    @endif
 
-    <section aria-labelledby="judul-akun">
-        <h2 id="judul-akun" class="mb-2 px-1 text-sm font-bold text-brand-900">Akun</h2>
-        <div class="divide-y divide-brand-100 overflow-hidden rounded-2xl bg-white ring-1 ring-brand-100">
-            @if ($menu['nomorWa'])
-                <a href="{{ route('verifikasi.wa') }}" class="flex min-h-14 items-center justify-between gap-3 px-4 font-semibold text-brand-950 hover:bg-brand-50">
-                    Nomor WhatsApp
+    @if ($lainnya !== [] || $aksesPanel)
+        <nav aria-labelledby="judul-menu">
+            <h2 id="judul-menu" class="mb-3 px-1 text-base font-bold text-brand-950">Menu</h2>
+            <ul class="grid grid-cols-2 gap-3">
+                @foreach ($lainnya as $m)
+                    <li>
+                        <a href="{{ $m['url'] }}" class="bayang-lembut flex h-full flex-col gap-3 rounded-2xl bg-white p-4 ring-1 ring-slate-200/70 hover:ring-brand-300">
+                            <span class="flex items-start justify-between gap-2">
+                                <span class="chip-ikon {{ $chip[$m['warna']] }}">@svg('heroicon-o-'.$m['ikon'], 'size-6', ['aria-hidden' => 'true'])</span>
+                                @if ($m['angka'] > 0)
+                                    <span class="rounded-full bg-saga-600 px-2 py-0.5 text-xs font-bold text-white" aria-hidden="true">{{ $m['angka'] }}</span>
+                                @endif
+                            </span>
+                            <span>
+                                <span class="block font-bold leading-snug text-brand-950">{{ $m['judul'] }}</span>
+                                <span class="mt-0.5 block text-[0.8rem] leading-snug text-slate-500">{{ $m['ket'] }}</span>
+                            </span>
+                        </a>
+                    </li>
+                @endforeach
+                @if ($aksesPanel)
+                    <li class="col-span-2">
+                        <a href="{{ url('/admin') }}" class="flex items-center gap-3 rounded-2xl bg-brand-950 p-4 text-white hover:bg-brand-900">
+                            <span class="chip-ikon bg-white/10 text-kunyit-300">@svg('heroicon-o-cog-6-tooth', 'size-6', ['aria-hidden' => 'true'])</span>
+                            <span class="min-w-0 flex-1">
+                                <span class="block font-bold">Buka panel admin</span>
+                                <span class="block text-[0.8rem] text-brand-200">Data induk, akun, dan pengaturan sekolah</span>
+                            </span>
+                            @svg('heroicon-m-chevron-right', 'size-5 text-brand-300', ['aria-hidden' => 'true'])
+                        </a>
+                    </li>
+                @endif
+            </ul>
+        </nav>
+    @endif
+
+    <section id="akun" aria-labelledby="judul-akun" class="scroll-mt-20">
+        <h2 id="judul-akun" class="mb-3 px-1 text-base font-bold text-brand-950">Akun</h2>
+        <div class="bayang-lembut divide-y divide-slate-100 overflow-hidden rounded-2xl bg-white ring-1 ring-slate-200/70">
+            @if ($nomorWa)
+                <a href="{{ route('verifikasi.wa') }}" class="flex min-h-15 items-center gap-3 px-4 py-3 hover:bg-slate-50">
+                    <span class="chip-ikon size-9 rounded-lg bg-daun-100 text-daun-700">@svg('heroicon-o-device-phone-mobile', 'size-5', ['aria-hidden' => 'true'])</span>
+                    <span class="flex-1 font-semibold text-brand-950">Nomor WhatsApp</span>
                     @if ($nomorWaBelumVerifikasi) <span class="rounded-full bg-kunyit-100 px-2.5 py-0.5 text-xs font-bold text-kunyit-900">Belum diverifikasi</span> @endif
+                    @svg('heroicon-m-chevron-right', 'size-5 text-slate-400', ['aria-hidden' => 'true'])
                 </a>
             @endif
-            <a href="{{ route('password.ganti') }}" class="flex min-h-14 items-center px-4 font-semibold text-brand-950 hover:bg-brand-50">Ganti password</a>
+            <a href="{{ route('password.ganti') }}" class="flex min-h-15 items-center gap-3 px-4 py-3 hover:bg-slate-50">
+                <span class="chip-ikon size-9 rounded-lg bg-brand-100 text-brand-700">@svg('heroicon-o-key', 'size-5', ['aria-hidden' => 'true'])</span>
+                <span class="flex-1 font-semibold text-brand-950">Ganti password</span>
+                @svg('heroicon-m-chevron-right', 'size-5 text-slate-400', ['aria-hidden' => 'true'])
+            </a>
             <form method="POST" action="{{ route('keluar') }}">
                 @csrf
-                <button type="submit" class="flex min-h-14 w-full items-center px-4 text-left font-semibold text-saga-700 hover:bg-saga-50">Keluar</button>
+                <button type="submit" class="flex min-h-15 w-full items-center gap-3 px-4 py-3 text-left hover:bg-saga-50">
+                    <span class="chip-ikon size-9 rounded-lg bg-saga-100 text-saga-600">@svg('heroicon-o-arrow-right-start-on-rectangle', 'size-5', ['aria-hidden' => 'true'])</span>
+                    <span class="flex-1 font-semibold text-saga-700">Keluar</span>
+                </button>
             </form>
         </div>
     </section>

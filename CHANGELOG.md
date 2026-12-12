@@ -4,8 +4,11 @@ Dokumen keputusan rinci per fase ada di `docs/FASE-N.md`.
 
 ## Tampilan baru
 - Warna dari logo sekolah (toska, hijau daun, kunyit, merah saga), motif kawung, huruf Plus Jakarta Sans (di-host sendiri). Lihat docs/TEMA.md.
-- Beranda: pita sambutan dan menu berupa ubin berwarna menurut fungsi (tanpa ikon); halaman masuk, presensi, izin, pengumuman diperbarui.
-- Panel admin: tema khusus (sidebar toska bermotif kawung, menu tanpa ikon, aksen kunyit), pita sambutan dasbor dengan angka ringkas, mode gelap dimatikan.
+- Gaya modern: kartu putih bersudut bulat dengan bayangan lembut, pita bergradasi toska dengan satu bunga kawung, ikon pada setiap menu dan judul halaman.
+- Beranda: kartu menu utama, kisi menu berikon dengan lencana angka, daftar akun berikon. Navigasi bawah tetap (Beranda, dua menu utama, Pengumuman) di semua halaman aplikasi.
+- Halaman masuk: ikon pada kolom isian, logo dalam lingkaran di atas pita gradasi.
+- Panel admin: sidebar terang dengan ikon, menu aktif toska, pita sambutan bergradasi dan kartu angka berikon, halaman masuk bergradasi, mode gelap dimatikan.
+- Avatar admin kini inisial buatan server; sebelumnya nama staf dikirim ke ui-avatars.com.
 - Perbaikan: font aplikasi sebelumnya tidak pernah termuat; kini dimuat dengan `Vite::fonts()`.
 
 ## Setelah Fase 8 — akun admin dan keamanan

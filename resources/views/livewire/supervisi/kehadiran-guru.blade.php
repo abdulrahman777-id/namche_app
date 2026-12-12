@@ -8,7 +8,7 @@
 @endphp
 <div class="space-y-4">
     <div>
-        <h1 class="text-2xl font-extrabold text-brand-950">Supervisi mengajar</h1>
+        <h1 class="flex items-center gap-3 text-2xl font-extrabold leading-tight text-brand-950"><span class="chip-ikon bg-brand-100 text-brand-700">@svg('heroicon-o-clipboard-document-list', 'size-6', ['aria-hidden' => 'true'])</span><span class="min-w-0">Supervisi mengajar</span></h1>
         <p class="text-sm text-slate-600">@if ($lingkup === 'penuh') Jadwal terhadap sesi yang diisi guru. @else Sesi yang belum diisi, untuk ditindaklanjuti. @endif</p>
     </div>
 

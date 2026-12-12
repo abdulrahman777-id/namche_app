@@ -9,7 +9,7 @@
     ];
 @endphp
 <div class="space-y-4">
-    <h1 class="text-2xl font-extrabold text-brand-950">Presensi</h1>
+    <h1 class="flex items-center gap-3 text-2xl font-extrabold leading-tight text-brand-950"><span class="chip-ikon bg-daun-100 text-daun-700">@svg('heroicon-o-calendar-days', 'size-6', ['aria-hidden' => 'true'])</span><span class="min-w-0">Presensi</span></h1>
 
     @if ($siswa->count() > 1)
         <div>

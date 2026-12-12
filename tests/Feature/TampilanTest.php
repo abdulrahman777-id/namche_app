@@ -5,6 +5,7 @@ use App\Enums\TipeAkun;
 use App\Filament\Widgets\SambutanAdmin;
 use App\Livewire\Beranda;
 use App\Models\User;
+use App\Support\MenuAplikasi;
 use Database\Seeders\PeranDanIzinSeeder;
 use Filament\Facades\Filament;
 use Livewire\Livewire;
@@ -25,16 +26,47 @@ it('dasbor admin menampilkan pita sambutan dengan angka ringkas sekolah', functi
         ->assertSee('Selamat');
 });
 
-it('beranda menyapa pengguna dan menyusun menu sebagai ubin berwarna tanpa ikon', function () {
+it('beranda menyapa pengguna dan memberi setiap menu ikon', function () {
     $guru = User::factory()->create(['name' => 'Guru Uji', 'tipe' => TipeAkun::Guru]);
     $guru->assignRole(Peran::Guru->value);
 
+    $menu = app(MenuAplikasi::class)->untuk($guru);
+    expect($menu)->not->toBeEmpty();
+    foreach ($menu as $item) {
+        expect($item['ikon'])->toBeString()->not->toBeEmpty();
+    }
+
     Livewire::actingAs($guru)->test(Beranda::class)
         ->assertSee('Guru Uji')->assertSee('Selamat')->assertSee('Pengumuman')->assertSee('Ganti password')
-        ->assertSeeHtml('class="ubin')->assertDontSeeHtml('<svg');
+        ->assertSeeHtml('<svg')->assertSeeHtml('chip-ikon');
+});
+
+it('navigasi bawah memuat beranda, dua menu utama, dan pengumuman', function () {
+    $guru = User::factory()->create(['tipe' => TipeAkun::Guru]);
+    $guru->assignRole(Peran::Guru->value);
+
+    $nav = app(MenuAplikasi::class)->navigasiBawah($guru);
+    expect($nav[0]['label'])->toBe('Beranda')
+        ->and(end($nav)['label'])->toBe('Pengumuman')
+        ->and(count($nav))->toBeLessThanOrEqual(4);
+
+    $this->actingAs($guru)->get(route('beranda'))->assertOk()
+        ->assertSee('Navigasi utama')->assertSeeHtml('aria-current="page"');
 });
 
 it('halaman masuk aplikasi dan panel admin memakai tema sekolah', function () {
-    $this->get(route('masuk'))->assertOk()->assertSee('kawung', false);
+    $this->get(route('masuk'))->assertOk()->assertSee('latar-utama', false);
     $this->get('/admin/login')->assertOk()->assertSee('fi-simple-layout', false);
+});
+
+it('avatar admin dibuat lokal tanpa mengirim nama ke layanan luar', function () {
+    Filament::setCurrentPanel('admin');
+    $sa = User::factory()->create(['name' => 'Admin Uji', 'tipe' => TipeAkun::Karyawan]);
+    $sa->assignRole(Peran::SuperAdmin->value);
+
+    $url = Filament::getUserAvatarUrl($sa);
+    expect($url)->toStartWith('data:image/svg+xml;base64,')
+        ->and(base64_decode(substr($url, strlen('data:image/svg+xml;base64,'))))->toContain('>AU<');
+
+    $this->actingAs($sa)->get('/admin')->assertOk()->assertDontSee('ui-avatars.com');
 });

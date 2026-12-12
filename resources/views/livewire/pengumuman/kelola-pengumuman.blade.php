@@ -1,6 +1,6 @@
 <div class="space-y-4">
     <a href="{{ route('pengumuman') }}" class="inline-flex min-h-11 items-center text-brand-800">← Pengumuman</a>
-    <h1 class="text-2xl font-extrabold text-brand-950">Tulis pengumuman</h1>
+    <h1 class="flex items-center gap-3 text-2xl font-extrabold leading-tight text-brand-950"><span class="chip-ikon bg-saga-100 text-saga-600">@svg('heroicon-o-megaphone', 'size-6', ['aria-hidden' => 'true'])</span><span class="min-w-0">Tulis pengumuman</span></h1>
 
     @if (session('status'))
         <p class="rounded-lg bg-green-50 px-4 py-3 text-sm text-green-800 ring-1 ring-green-200" role="status">{{ session('status') }}</p>

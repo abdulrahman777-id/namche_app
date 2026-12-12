@@ -1,6 +1,6 @@
 <div class="space-y-4">
     <div>
-        <h1 class="text-2xl font-extrabold text-brand-950">Jurnal mengajar</h1>
+        <h1 class="flex items-center gap-3 text-2xl font-extrabold leading-tight text-brand-950"><span class="chip-ikon bg-brand-100 text-brand-700">@svg('heroicon-o-book-open', 'size-6', ['aria-hidden' => 'true'])</span><span class="min-w-0">Jurnal mengajar</span></h1>
         <p class="text-sm text-slate-600">{{ $semua ? 'Seluruh sekolah.' : 'Kelas yang Anda ampu sebagai wali kelas.' }}</p>
     </div>
 

@@ -1,7 +1,7 @@
 <div class="space-y-4">
     <a href="{{ route('bk') }}" class="inline-flex min-h-11 items-center text-brand-800">← Daftar siswa</a>
     <div>
-        <h1 class="text-2xl font-extrabold text-brand-950">{{ $siswa->nama }}</h1>
+        <h1 class="flex items-center gap-3 text-2xl font-extrabold leading-tight text-brand-950"><span class="chip-ikon bg-saga-100 text-saga-600">@svg('heroicon-o-chat-bubble-left-right', 'size-6', ['aria-hidden' => 'true'])</span><span class="min-w-0">{{ $siswa->nama }}</span></h1>
         @if ($ringkasan) <p class="text-sm text-slate-600">{{ $ringkasan['kelas'] }}</p> @endif
     </div>
 

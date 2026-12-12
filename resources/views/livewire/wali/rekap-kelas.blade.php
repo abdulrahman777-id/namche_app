@@ -1,6 +1,6 @@
 <div class="space-y-4">
     <div>
-        <h1 class="text-2xl font-extrabold text-brand-950">Rekap kelas</h1>
+        <h1 class="flex items-center gap-3 text-2xl font-extrabold leading-tight text-brand-950"><span class="chip-ikon bg-daun-100 text-daun-700">@svg('heroicon-o-table-cells', 'size-6', ['aria-hidden' => 'true'])</span><span class="min-w-0">Rekap kelas</span></h1>
         <p class="text-sm text-slate-600">Presensi semua jam pada satu hari. Ketuk sel untuk mengoreksi.</p>
     </div>
 

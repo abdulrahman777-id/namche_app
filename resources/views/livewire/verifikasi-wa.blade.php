@@ -1,7 +1,7 @@
 <div class="space-y-4">
 
     <div>
-        <h1 class="text-2xl font-extrabold text-brand-950">Nomor WhatsApp</h1>
+        <h1 class="flex items-center gap-3 text-2xl font-extrabold leading-tight text-brand-950"><span class="chip-ikon bg-daun-100 text-daun-700">@svg('heroicon-o-device-phone-mobile', 'size-6', ['aria-hidden' => 'true'])</span><span class="min-w-0">Nomor WhatsApp</span></h1>
         <p class="text-sm text-slate-600">Sekolah mengirim kabar kehadiran dan keputusan izin ke nomor ini.</p>
     </div>
 

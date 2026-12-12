@@ -4,7 +4,7 @@
 @endphp
 <div class="space-y-5">
     <div>
-        <h1 class="text-2xl font-extrabold text-brand-950">Persetujuan izin</h1>
+        <h1 class="flex items-center gap-3 text-2xl font-extrabold leading-tight text-brand-950"><span class="chip-ikon bg-kunyit-100 text-kunyit-700">@svg('heroicon-o-check-badge', 'size-6', ['aria-hidden' => 'true'])</span><span class="min-w-0">Persetujuan izin</span></h1>
         <p class="text-sm text-slate-600">Pengajuan yang menunggu keputusan Anda.</p>
     </div>
 

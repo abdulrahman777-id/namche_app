@@ -1,7 +1,7 @@
 <div class="space-y-4">
     <a href="{{ route('izin') }}" class="inline-flex items-center gap-1 text-sm text-brand-700 hover:underline">← Daftar izin</a>
     <div>
-        <h1 class="text-2xl font-extrabold text-brand-950">Ajukan izin harian</h1>
+        <h1 class="flex items-center gap-3 text-2xl font-extrabold leading-tight text-brand-950"><span class="chip-ikon bg-kunyit-100 text-kunyit-700">@svg('heroicon-o-document-text', 'size-6', ['aria-hidden' => 'true'])</span><span class="min-w-0">Ajukan izin harian</span></h1>
         <p class="text-sm text-slate-600">Untuk {{ $siswa?->nama }}</p>
     </div>
 
