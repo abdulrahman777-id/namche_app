@@ -26,7 +26,7 @@ describe('service worker', function () {
             expect($cocok($boleh))->toBeTrue("{$boleh} seharusnya dapat dibaca offline");
         }
         foreach (['/bk', '/bk/siswa/3', '/izin/12/lampiran', '/izin/harian/baru', '/persetujuan', '/dashboard', '/dashboard/cetak', '/supervisi',
-            '/admin', '/admin/siswas', '/verifikasi-wa', '/ganti-password', '/pengumuman/kelola', '/guru/sesi/5', '/wali/rekap', '/jurnal', '/masuk'] as $dilarang) {
+            '/admin', '/admin/pengguna/siswas', '/verifikasi-wa', '/ganti-password', '/pengumuman/kelola', '/guru/sesi/5', '/wali/rekap', '/jurnal', '/masuk'] as $dilarang) {
             expect($cocok($dilarang))->toBeFalse("{$dilarang} tidak boleh disimpan offline");
         }
     });

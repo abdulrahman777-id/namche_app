@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Karyawans;
 
+use App\Filament\Clusters\Pengguna\PenggunaCluster;
 use App\Filament\Concerns\UntukPengelolaDataInduk;
 use App\Filament\Resources\Karyawans\Pages\ManageKaryawans;
 use App\Models\Karyawan;
@@ -36,7 +37,9 @@ class KaryawanResource extends Resource
 
     protected static ?string $navigationLabel = 'Karyawan';
 
-    protected static ?int $navigationSort = 4;
+    protected static ?int $navigationSort = 3;
+
+    protected static ?string $cluster = PenggunaCluster::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBriefcase;
 

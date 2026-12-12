@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Siswas;
 
+use App\Filament\Clusters\Pengguna\PenggunaCluster;
 use App\Filament\Concerns\UntukPengelolaDataInduk;
 use App\Filament\Resources\Siswas\Pages\CreateSiswa;
 use App\Filament\Resources\Siswas\Pages\EditSiswa;
@@ -33,7 +34,9 @@ class SiswaResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'nama';
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 1;
+
+    protected static ?string $cluster = PenggunaCluster::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUserGroup;
 

@@ -131,3 +131,25 @@
 .fi-simple-layout-header .fi-icon-btn {
     @apply text-white;
 }
+
+/* Tab (mis. Siswa | Guru | Karyawan di menu Pengguna): rata kiri, tab aktif toska seperti menu sidebar. */
+.fi-page-sub-navigation-tabs.fi-tabs:not(.fi-contained) {
+    @apply mx-0 w-fit rounded-2xl p-1.5 shadow-none ring-1 ring-slate-200/80;
+}
+
+.fi-tabs-item {
+    @apply rounded-xl px-4 py-2 font-semibold;
+
+    &.fi-active {
+        @apply bg-toska-700 shadow-sm shadow-toska-700/30;
+
+        & .fi-tabs-item-label,
+        & > .fi-icon {
+            @apply text-white;
+        }
+    }
+
+    &:not(.fi-active):hover {
+        @apply bg-toska-50;
+    }
+}

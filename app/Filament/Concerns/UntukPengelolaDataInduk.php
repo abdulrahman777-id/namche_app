@@ -12,8 +12,9 @@ trait UntukPengelolaDataInduk
         return auth()->user()?->can(Izin::KelolaDataInduk->value) ?? false;
     }
 
+    /** Resource di dalam cluster (mis. Pengguna) tampil sebagai tab cluster, bukan di grup sidebar. */
     public static function getNavigationGroup(): ?string
     {
-        return 'Data Induk';
+        return static::getCluster() === null ? 'Data Induk' : null;
     }
 }

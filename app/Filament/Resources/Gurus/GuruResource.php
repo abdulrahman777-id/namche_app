@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Gurus;
 
+use App\Filament\Clusters\Pengguna\PenggunaCluster;
 use App\Filament\Concerns\UntukPengelolaDataInduk;
 use App\Filament\Resources\Gurus\Pages\CreateGuru;
 use App\Filament\Resources\Gurus\Pages\EditGuru;
@@ -31,7 +32,9 @@ class GuruResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'nama';
 
-    protected static ?int $navigationSort = 1;
+    protected static ?int $navigationSort = 2;
+
+    protected static ?string $cluster = PenggunaCluster::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedAcademicCap;
 
