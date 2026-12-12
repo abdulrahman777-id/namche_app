@@ -62,7 +62,7 @@ Di `/etc/php/8.3/fpm/php.ini`: `memory_limit = 256M`, `upload_max_filesize = 20M
 
 ```bash
 sudo mkdir -p /var/www/namche_app && sudo chown $USER /var/www/namche_app
-git clone https://github.com/abdulrahman777-id/namche_app /var/www/namche_app
+git clone --branch main https://github.com/abdulrahman777-id/namche_app /var/www/namche_app   # deploy selalu dari main
 cd /var/www/namche_app
 composer install --no-dev --optimize-autoloader
 cp .env.example .env && php artisan key:generate
@@ -153,7 +153,7 @@ Pantau uptime, ukuran antrean `jobs`/`failed_jobs`, dan status perangkat Fonnte 
 ## 10. Rilis berikutnya
 
 ```bash
-git pull && composer install --no-dev --optimize-autoloader
+git pull origin main && composer install --no-dev --optimize-autoloader
 npm ci && npm run build
 php artisan migrate --force
 php artisan db:seed --class=PeranDanIzinSeeder --force   # sinkronkan role/permission baru (idempotent)
