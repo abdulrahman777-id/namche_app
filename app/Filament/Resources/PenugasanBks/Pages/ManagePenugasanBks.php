@@ -10,6 +10,8 @@ class ManagePenugasanBks extends ManageRecords
 {
     protected static string $resource = PenugasanBkResource::class;
 
+    protected static ?string $breadcrumb = 'Guru BK per kelas';
+
     protected function getHeaderActions(): array
     {
         return [

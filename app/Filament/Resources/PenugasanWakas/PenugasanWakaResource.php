@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\PenugasanWakas;
 
+use App\Filament\Clusters\Penugasan\PenugasanCluster;
 use App\Filament\Concerns\UntukPengelolaDataInduk;
 use App\Filament\Resources\PenugasanWakas\Pages\ManagePenugasanWakas;
 use App\Models\Guru;
@@ -29,9 +30,11 @@ class PenugasanWakaResource extends Resource
 
     protected static ?string $navigationLabel = 'Wakil kepala sekolah';
 
-    protected static ?int $navigationSort = 10;
+    protected static ?int $navigationSort = 3;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedIdentification;
+    protected static ?string $cluster = PenugasanCluster::class;
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedStar;
 
     public static function form(Schema $schema): Schema
     {

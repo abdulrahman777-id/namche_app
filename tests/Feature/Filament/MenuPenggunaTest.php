@@ -3,12 +3,16 @@
 use App\Enums\Peran;
 use App\Enums\TipeAkun;
 use App\Filament\Clusters\Pengguna\PenggunaCluster;
+use App\Filament\Clusters\Penugasan\PenugasanCluster;
 use App\Filament\Clusters\PeriodeAkademik\PeriodeAkademikCluster;
 use App\Filament\Resources\Gurus\GuruResource;
 use App\Filament\Resources\Karyawans\KaryawanResource;
+use App\Filament\Resources\PenugasanBks\PenugasanBkResource;
+use App\Filament\Resources\PenugasanWakas\PenugasanWakaResource;
 use App\Filament\Resources\Semesters\SemesterResource;
 use App\Filament\Resources\Siswas\SiswaResource;
 use App\Filament\Resources\TahunAjarans\TahunAjaranResource;
+use App\Filament\Resources\WaliKelas\WaliKelasResource;
 use App\Models\User;
 use Database\Seeders\PeranDanIzinSeeder;
 use Filament\Facades\Filament;
@@ -74,4 +78,27 @@ it('tahun ajaran dan semester berada di satu menu dengan dua tab', function () {
         ->assertSee(SemesterResource::getUrl(), false);
     $this->get(SemesterResource::getUrl())->assertOk();
     $this->get(PeriodeAkademikCluster::getUrl())->assertRedirect(TahunAjaranResource::getUrl());
+});
+
+it('wali kelas, guru BK, dan wakil kepala sekolah berada di satu menu Penugasan dengan tiga tab', function () {
+    $resources = [WaliKelasResource::class, PenugasanBkResource::class, PenugasanWakaResource::class];
+    foreach ($resources as $resource) {
+        expect($resource::getCluster())->toBe(PenugasanCluster::class)
+            ->and($resource::getNavigationGroup())->toBeNull();
+    }
+    expect(PenugasanCluster::getNavigationGroup())->toBe('Data Induk');
+
+    $this->actingAs($this->admin);
+    $label = collect(Filament::getNavigation())
+        ->flatMap(fn ($grup) => $grup->getItems())
+        ->map(fn ($item) => $item->getLabel());
+    expect($label)->toContain('Penugasan')
+        ->not->toContain('Wali kelas')->not->toContain('Guru BK per kelas')->not->toContain('Wakil kepala sekolah');
+
+    $this->get(WaliKelasResource::getUrl())->assertOk()
+        ->assertSeeInOrder(['Wali kelas', 'Guru BK per kelas', 'Wakil kepala sekolah']);
+    foreach ($resources as $resource) {
+        $this->get($resource::getUrl())->assertOk();
+    }
+    $this->get(PenugasanCluster::getUrl())->assertRedirect(WaliKelasResource::getUrl());
 });

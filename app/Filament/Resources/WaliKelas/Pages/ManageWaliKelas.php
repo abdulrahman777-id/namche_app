@@ -10,6 +10,8 @@ class ManageWaliKelas extends ManageRecords
 {
     protected static string $resource = WaliKelasResource::class;
 
+    protected static ?string $breadcrumb = 'Wali kelas';
+
     protected function getHeaderActions(): array
     {
         return [

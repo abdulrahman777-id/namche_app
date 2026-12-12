@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\WaliKelas;
 
+use App\Filament\Clusters\Penugasan\PenugasanCluster;
 use App\Filament\Concerns\UntukPengelolaDataInduk;
 use App\Filament\Resources\WaliKelas\Pages\ManageWaliKelas;
 use App\Models\Guru;
@@ -30,7 +31,9 @@ class WaliKelasResource extends Resource
 
     protected static ?string $navigationLabel = 'Wali kelas';
 
-    protected static ?int $navigationSort = 8;
+    protected static ?int $navigationSort = 1;
+
+    protected static ?string $cluster = PenugasanCluster::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedIdentification;
 

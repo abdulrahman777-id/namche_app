@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\PenugasanBks;
 
+use App\Filament\Clusters\Penugasan\PenugasanCluster;
 use App\Filament\Concerns\UntukPengelolaDataInduk;
 use App\Filament\Resources\PenugasanBks\Pages\ManagePenugasanBks;
 use App\Models\Guru;
@@ -30,9 +31,11 @@ class PenugasanBkResource extends Resource
 
     protected static ?string $navigationLabel = 'Guru BK per kelas';
 
-    protected static ?int $navigationSort = 9;
+    protected static ?int $navigationSort = 2;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedIdentification;
+    protected static ?string $cluster = PenugasanCluster::class;
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedChatBubbleLeftRight;
 
     public static function form(Schema $schema): Schema
     {

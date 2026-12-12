@@ -10,6 +10,8 @@ class ManagePenugasanWakas extends ManageRecords
 {
     protected static string $resource = PenugasanWakaResource::class;
 
+    protected static ?string $breadcrumb = 'Wakil kepala sekolah';
+
     protected function getHeaderActions(): array
     {
         return [
