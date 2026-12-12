@@ -31,6 +31,7 @@ class GurusTable
                 TextColumn::make('nik')->label('NIK')->searchable(),
                 TextColumn::make('nip')->label('NIP')->searchable()->toggleable(),
                 TextColumn::make('status_kepegawaian')->label('Status')->badge()->sortable(),
+                TextColumn::make('tmt_sekolah')->label('TMT di sekolah')->date('d-m-Y')->placeholder('—')->sortable()->toggleable(),
                 TextColumn::make('tugas_tambahan')->label('Tugas tambahan')->wrap()->toggleable(),
                 IconColumn::make('user_id')->label('Akun')->boolean()
                     ->state(fn (Guru $record) => $record->user_id !== null),

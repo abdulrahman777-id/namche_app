@@ -80,6 +80,11 @@ final class NamaKolom
             return null;
         }
 
+        // Nomor seri tanggal Excel (hari sejak 30-12-1899) bila format sel tanggalnya hilang saat disalin/tempel.
+        if (preg_match('/^\d{5}$/', $teks) === 1 && (int) $teks >= 10000 && (int) $teks <= 80000) {
+            return (new DateTimeImmutable('1899-12-30'))->modify('+'.(int) $teks.' days')->format('Y-m-d');
+        }
+
         foreach (['Y-m-d', 'd-m-Y', 'd/m/Y', 'Y/m/d', 'j-n-Y', 'j/n/Y'] as $format) {
             $tanggal = DateTimeImmutable::createFromFormat('!'.$format, $teks);
             $galat = DateTimeImmutable::getLastErrors();

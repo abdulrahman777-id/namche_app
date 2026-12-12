@@ -44,6 +44,8 @@ class GuruForm
                     ->schema([
                         TextInput::make('status_kepegawaian')->label('Status kepegawaian')
                             ->datalist(Guru::STATUS_KEPEGAWAIAN),
+                        DatePicker::make('tmt_sekolah')->label('TMT di sekolah ini')->displayFormat('d-m-Y')
+                            ->helperText('Tanggal mulai bertugas di sekolah ini.'),
                         TextInput::make('jenis_ptk')->label('Jenis PTK')->maxLength(255)->datalist(Guru::JENIS_PTK),
                         TextInput::make('tugas_tambahan')->label('Tugas tambahan')->maxLength(255)
                             ->helperText('Dasar usulan role (wali kelas, waka, dll.); role tetap dikonfirmasi admin.'),

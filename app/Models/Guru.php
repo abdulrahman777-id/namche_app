@@ -23,7 +23,7 @@ class Guru extends Model
 
     protected function casts(): array
     {
-        return ['tanggal_lahir' => 'date'];
+        return ['tanggal_lahir' => 'date', 'tmt_sekolah' => 'date'];
     }
 
     /** @return BelongsTo<User, $this> */

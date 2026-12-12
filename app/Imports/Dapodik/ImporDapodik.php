@@ -134,6 +134,13 @@ class ImporDapodik implements ProsesImpor
             $this->catat($nomor, $nama, 'peringatan', 'Tanggal lahir tidak dapat dibaca; diabaikan.');
         }
 
+        // TMT hanya ada di template (bukan ekspor Dapodik): bila kolomnya tidak ada, nilai lama tidak disentuh.
+        $adaKolomTmt = array_key_exists('tmt di sekolah ini', $baris);
+        $tmt = $adaKolomTmt ? NamaKolom::tanggal($baris['tmt di sekolah ini']) : null;
+        if ($adaKolomTmt && $ambil('tmt di sekolah ini') !== null && $tmt === null) {
+            $this->catat($nomor, $nama, 'peringatan', 'TMT di sekolah ini tidak dapat dibaca (tulis dd-mm-yyyy); diabaikan.');
+        }
+
         $tugas = $ambil('tugas tambahan');
         $atribut = [
             'nama' => $nama,
@@ -150,7 +157,7 @@ class ImporDapodik implements ProsesImpor
             ]),
             'hp' => $ambil('hp'),
             'email' => $email,
-        ];
+        ] + ($adaKolomTmt ? ['tmt_sekolah' => $tmt] : []);
 
         $guru = Guru::withTrashed()->where('nik', $nik)->first() ?? new Guru(['nik' => $nik]);
         $baru = ! $guru->exists;

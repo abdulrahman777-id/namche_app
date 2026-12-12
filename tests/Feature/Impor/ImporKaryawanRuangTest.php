@@ -17,6 +17,7 @@ use App\Models\Ruang;
 use App\Models\User;
 use Database\Seeders\PeranDanIzinSeeder;
 use Illuminate\Support\Facades\Storage;
+use Tests\Support\BerkasDapodik;
 use Tests\Support\BerkasTemplate;
 
 beforeEach(function () {
@@ -42,7 +43,7 @@ function barisKaryawan(array $ubah = []): array
 {
     return array_merge([
         'Nama' => 'Dewi Lestari', 'NIK' => '3471000000000101', 'JK' => 'P', 'Jabatan' => 'Tata Usaha',
-        'Status Kepegawaian' => 'PTT', 'No. WhatsApp/HP' => '081200000101', 'Email' => 'dewi@contoh.sch.id', 'Buat Akun' => 'Tidak',
+        'Status Kepegawaian' => 'PTT', 'TMT di Sekolah Ini' => '01-07-2022', 'No. WhatsApp/HP' => '081200000101', 'Email' => 'dewi@contoh.sch.id', 'Buat Akun' => 'Tidak',
     ], $ubah);
 }
 
@@ -66,6 +67,22 @@ describe('impor karyawan', function () {
         expect($selesai->status)->toBe('selesai')->and($k->nama)->toBe('Dewi Lestari')->and($k->nik)->toBe('3471000000000101')
             ->and($k->jk)->toBe('P')->and($k->jabatan)->toBe('Tata Usaha')->and($k->status_kepegawaian)->toBe('PTT')
             ->and($k->kontak)->toBe('081200000101')->and($k->user_id)->toBeNull()->and(User::query()->count())->toBe(0);
+    });
+
+    it('menyimpan TMT di sekolah ini (teks dd-mm-yyyy, nomor seri tanggal Excel, atau kosong) dan memperingatkan yang tak terbaca', function () {
+        $impor = pratinjauTemplate(JenisImpor::Karyawan, TemplateKaryawan::KOLOM, [
+            barisKaryawan(),
+            barisKaryawan(['Nama' => 'Excel Tanggal', 'NIK' => '3471000000000102', 'TMT di Sekolah Ini' => 44211]),
+            barisKaryawan(['Nama' => 'Tanpa TMT', 'NIK' => '3471000000000103', 'TMT di Sekolah Ini' => null]),
+            barisKaryawan(['Nama' => 'Salah TMT', 'NIK' => '3471000000000104', 'TMT di Sekolah Ini' => 'kemarin dulu']),
+        ]);
+
+        expect($impor->ringkasan['baru'])->toBe(4)->and($impor->ringkasan['peringatan'])->toBe(1);
+        terapkanTemplate($impor);
+
+        $tmt = fn (string $nik) => Karyawan::query()->where('nik', $nik)->first()->tmt_sekolah?->toDateString();
+        expect($tmt('3471000000000101'))->toBe('2022-07-01')->and($tmt('3471000000000102'))->toBe('2021-01-15')
+            ->and($tmt('3471000000000103'))->toBeNull()->and($tmt('3471000000000104'))->toBeNull();
     });
 
     it('Buat Akun = Ya membuat akun staf tanpa peran jabatan dan password awal', function () {
@@ -254,8 +271,8 @@ describe('template Excel', function () {
         unlink($path);
 
         expect($sheet)->toContain('GTT/PTT Provinsi')->toContain('Guru Honor Sekolah')->toContain('Guru Mapel,Guru BK')
-            ->toContain('type="textLength" operator="equal"')->toContain('sqref="H6:H505"')->toContain('sqref="I6:I505"')
-            ->and($sheet)->toContain('errorStyle="warning"')->and(preg_match_all('/<col style="\d+"/', $sheet))->toBe(7);
+            ->toContain('type="textLength" operator="equal"')->toContain('sqref="H6:H505"')->toContain('sqref="J6:J505"')
+            ->and($sheet)->toContain('errorStyle="warning"')->and(preg_match_all('/<col style="\d+"/', $sheet))->toBe(8);
     });
 
     it('guru tidak tetap dari template guru terimpor lengkap dengan akun dan status disamakan dengan daftar', function () {
@@ -270,6 +287,25 @@ describe('template Excel', function () {
         $guru = Guru::query()->where('nik', '3471000000000301')->first();
         expect($guru->status_kepegawaian)->toBe('GTT/PTT Provinsi')->and($guru->jenis_ptk)->toBe('Guru Mapel')
             ->and($guru->nip)->toBeNull()->and(User::query()->find($guru->user_id)->username)->toBe('3471000000000301');
+    });
+
+    it('template guru dan karyawan memuat kolom TMT di Sekolah Ini', function () {
+        expect(TemplateGuru::KOLOM)->toContain('TMT di Sekolah Ini')->and(TemplateKaryawan::KOLOM)->toContain('TMT di Sekolah Ini');
+    });
+
+    it('TMT guru dari template tersimpan; impor Dapodik (tanpa kolom TMT) tidak menghapusnya', function () {
+        $path = 'impor/tmt-'.uniqid().'.xlsx';
+        BerkasTemplate::buat(Storage::disk('local')->path($path), TemplateGuru::KOLOM, [[
+            'Nama' => 'Rina GTT', 'NIK' => '3471000000000302', 'Status Kepegawaian' => 'Guru Honor Sekolah', 'TMT di Sekolah Ini' => '15-07-2023',
+        ]]);
+        terapkanTemplate(app(BuatPratinjauImpor::class)->jalankan($path, 'gtt.xlsx', JenisImpor::Guru));
+        expect(Guru::query()->where('nik', '3471000000000302')->first()->tmt_sekolah->toDateString())->toBe('2023-07-15');
+
+        $dapodik = 'impor/dap-'.uniqid().'.xlsx';
+        BerkasDapodik::buat(Storage::disk('local')->path($dapodik), JenisImpor::Guru, [['Nama' => 'Rina GTT', 'NIK' => '3471000000000302', 'Status Kepegawaian' => 'Guru Honor Sekolah']]);
+        terapkanTemplate(app(BuatPratinjauImpor::class)->jalankan($dapodik, 'dapodik.xlsx', JenisImpor::Guru));
+
+        expect(Guru::query()->where('nik', '3471000000000302')->first()->tmt_sekolah->toDateString())->toBe('2023-07-15');
     });
 
     it('template yang sudah diisi tetap terbaca (NIK disimpan sebagai teks)', function () {

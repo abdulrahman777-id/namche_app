@@ -19,6 +19,11 @@ class Karyawan extends Model
 
     public const STATUS_KEPEGAWAIAN = ['PNS', 'PPPK', 'PTT', 'Lainnya'];
 
+    protected function casts(): array
+    {
+        return ['tmt_sekolah' => 'date'];
+    }
+
     /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {

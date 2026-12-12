@@ -94,6 +94,11 @@ class ImporKaryawan extends ImporXlsxSederhana
             $this->catat($nomor, $nama, 'peringatan', "Status kepegawaian \"{$status}\" tidak ada di daftar; tetap disimpan apa adanya.");
         }
 
+        $tmt = NamaKolom::tanggal($baris['tmt di sekolah ini'] ?? null);
+        if ($ambil('tmt di sekolah ini') !== null && $tmt === null) {
+            $this->catat($nomor, $nama, 'peringatan', 'TMT di sekolah ini tidak dapat dibaca (tulis dd-mm-yyyy); diabaikan.');
+        }
+
         $karyawan = Karyawan::withTrashed()->where('nik', $nik)->first() ?? new Karyawan(['nik' => $nik]);
         $baru = ! $karyawan->exists;
         $karyawan->fill([
@@ -101,6 +106,7 @@ class ImporKaryawan extends ImporXlsxSederhana
             'jk' => NamaKolom::jenisKelamin($baris['jk'] ?? null),
             'jabatan' => $jabatan,
             'status_kepegawaian' => $status,
+            'tmt_sekolah' => $tmt,
             'kontak' => $kontak,
             'email' => $email,
         ]);

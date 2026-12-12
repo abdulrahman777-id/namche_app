@@ -15,6 +15,7 @@ use Filament\Actions\ForceDeleteAction;
 use Filament\Actions\ForceDeleteBulkAction;
 use Filament\Actions\RestoreAction;
 use Filament\Actions\RestoreBulkAction;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
@@ -54,6 +55,7 @@ class KaryawanResource extends Resource
                 Select::make('jk')->label('Jenis kelamin')->options(['L' => 'Laki-laki', 'P' => 'Perempuan'])->native(false),
                 TextInput::make('jabatan')->label('Jabatan')->maxLength(255)->datalist(Karyawan::JABATAN),
                 TextInput::make('status_kepegawaian')->label('Status kepegawaian')->maxLength(30)->datalist(Karyawan::STATUS_KEPEGAWAIAN),
+                DatePicker::make('tmt_sekolah')->label('TMT di sekolah ini')->displayFormat('d-m-Y')->helperText('Tanggal mulai bertugas di sekolah ini.'),
                 TextInput::make('kontak')->label('No. WhatsApp/HP')->maxLength(255),
                 TextInput::make('email')->label('Email')->email()->maxLength(255),
             ]);
@@ -67,6 +69,7 @@ class KaryawanResource extends Resource
                 TextColumn::make('nik')->label('NIK')->searchable()->placeholder('—')->toggleable(),
                 TextColumn::make('jabatan')->label('Jabatan')->searchable(),
                 TextColumn::make('status_kepegawaian')->label('Status')->placeholder('—')->toggleable(),
+                TextColumn::make('tmt_sekolah')->label('TMT di sekolah')->date('d-m-Y')->placeholder('—')->toggleable(),
                 TextColumn::make('kontak')->label('No. WhatsApp/HP')->placeholder('—'),
             ])
             ->filters([
