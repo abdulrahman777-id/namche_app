@@ -8,6 +8,9 @@ Dokumen keputusan rinci per fase ada di `docs/FASE-N.md`.
 - **Template Excel lebih aman diisi**: kolom pilihan (JK, jabatan, status, jenis ruang, kondisi, Buat Akun) berupa daftar dropdown, dan kolom NIK/NIP/NUPTK/HP berformat teks agar Excel tidak memotong NIK 16 digit atau menghapus angka 0 di depan. Template guru memakai mekanisme yang sama.
 - **Guru honor/GTT tanpa NIP kini otomatis dibuatkan akun** saat impor: username = NIP, bila kosong NUPTK, lalu email, lalu NIK (sebelumnya tanpa NIP dan email akun tidak dibuat).
 
+## Penugasan mengajar: kelas berupa kotak centang
+- Pada **Penugasan → Guru mengajar → Tugaskan guru ke kelas**, kolom Kelas kini berupa **kotak centang semua kelas tahun ajaran aktif** (urut tingkat lalu nama, ada pencarian dan *pilih semua*), sehingga tinggal dicentang. Setelah guru dan mata pelajaran dipilih, kelas yang sudah ditugaskan ditandai **(sudah)** dan dilewati bila tetap dicentang (tidak ada data ganda). Formulir ubah tetap memakai pilihan satu kelas.
+
 ## Buat ulang password awal
 - Daftar **Password awal** memang hanya dapat dibuka **satu kali** (setelah itu dihapus; sistem hanya menyimpan hash, jadi password asli tidak dapat ditampilkan lagi). Untuk akun yang **belum pernah masuk**, kini ada tombol **Buat ulang password awal** (Pengaturan → Akun → Password awal): pilih satu kelompok (Guru, Staf, atau kelas) atau semua; password lama tidak berlaku, yang baru muncul di daftar cetak, dikerjakan di antrean dan tercatat di audit log. Halaman juga menampilkan jumlah akun yang belum pernah masuk per jenis.
 - Akun panel (Super Admin, Admin/TU, Kepala Sekolah, Waka), akun ber-2FA, akun yang sudah pernah masuk, dan akun yang daftar cetaknya masih menunggu **tidak** disentuh. Waktu masuk kini tercatat dari semua pintu (aplikasi, panel admin, panel pemantauan). Akun baru dari impor (guru, siswa, orang tua, karyawan) otomatis muncul di daftar cetak.

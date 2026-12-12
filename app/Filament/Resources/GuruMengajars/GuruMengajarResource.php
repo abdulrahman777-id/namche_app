@@ -15,6 +15,7 @@ use Closure;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Select;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Utilities\Get;
@@ -64,15 +65,23 @@ class GuruMengajarResource extends Resource
                     ->options(fn (Get $get) => $get('guru_id')
                         ? MataPelajaran::query()->whereHas('guru', fn (Builder $q) => $q->whereKey($get('guru_id')))->orderBy('nama')->pluck('nama', 'id')->all()
                         : [])
-                    ->searchable()->required()
+                    ->searchable()->required()->live()
                     ->helperText(fn (Get $get) => ! $get('guru_id')
                         ? 'Pilih guru dulu.'
                         : (MataPelajaran::query()->whereHas('guru', fn (Builder $q) => $q->whereKey($get('guru_id')))->exists()
                             ? 'Hanya mata pelajaran yang sudah ditetapkan untuk guru ini di tab Guru mapel.'
                             : 'Guru ini belum punya mata pelajaran. Atur dulu di tab Guru mapel.')),
-                Select::make('kelas_id')->label(fn (string $operation) => $operation === 'create' ? 'Kelas (boleh lebih dari satu)' : 'Kelas')
-                    ->options(fn () => Kelas::query()->where('tahun_ajaran_id', TahunAjaran::aktif()?->id)->orderBy('nama')->pluck('nama', 'id')->all())
-                    ->multiple(fn (string $operation) => $operation === 'create')
+                // Tambah: semua kelas tahun ajaran aktif sebagai kotak centang; tinggal dicentang. Yang sudah ditugaskan
+                // untuk guru dan mata pelajaran terpilih ditandai "(sudah)" dan dilewati (tidak ganda) bila tetap dicentang.
+                CheckboxList::make('kelas_id')->label('Kelas (centang satu atau lebih)')
+                    ->visible(fn (string $operation) => $operation === 'create')
+                    ->options(fn (Get $get) => self::opsiKelasUntukTambah($get('guru_id'), $get('mata_pelajaran_id')))
+                    ->columns(['default' => 2, 'sm' => 3, 'lg' => 4])
+                    ->bulkToggleable()->searchable()->required()->columnSpanFull()
+                    ->helperText('Kelas pada tahun ajaran aktif. Kelas bertanda "(sudah)" sudah ditugaskan untuk guru dan mata pelajaran ini dan tidak akan ditambah ulang.'),
+                Select::make('kelas_id')->label('Kelas')
+                    ->visible(fn (string $operation) => $operation !== 'create')
+                    ->options(fn () => Kelas::query()->where('tahun_ajaran_id', TahunAjaran::aktif()?->id)->orderBy('tingkat')->orderBy('nama')->pluck('nama', 'id')->all())
                     ->searchable()->required()->columnSpanFull()
                     ->helperText('Kelas pada tahun ajaran aktif.')
                     ->rules([
@@ -90,6 +99,26 @@ class GuruMengajarResource extends Resource
                         },
                     ]),
             ]);
+    }
+
+    /** @return array<int, string> id kelas => nama (ditandai "(sudah)" bila telah ditugaskan) */
+    private static function opsiKelasUntukTambah(mixed $guruId, mixed $mapelId): array
+    {
+        $sudah = self::kelasSudahDitugaskan($guruId, $mapelId);
+
+        return Kelas::query()->where('tahun_ajaran_id', TahunAjaran::aktif()?->id)->orderBy('tingkat')->orderBy('nama')->get(['id', 'nama'])
+            ->mapWithKeys(fn (Kelas $k) => [$k->id => $k->nama.(in_array($k->id, $sudah, true) ? ' (sudah)' : '')])->all();
+    }
+
+    /** @return list<int> */
+    private static function kelasSudahDitugaskan(mixed $guruId, mixed $mapelId): array
+    {
+        if (! $guruId || ! $mapelId) {
+            return [];
+        }
+
+        return GuruMengajar::query()->where('guru_id', $guruId)->where('mata_pelajaran_id', $mapelId)
+            ->pluck('kelas_id')->map(fn ($id) => (int) $id)->all();
     }
 
     public static function table(Table $table): Table

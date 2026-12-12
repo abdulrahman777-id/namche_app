@@ -3,6 +3,7 @@
 use App\Enums\Peran;
 use App\Enums\TipeAkun;
 use App\Filament\Resources\GuruMapels\Pages\ManageGuruMapels;
+use App\Filament\Resources\GuruMengajars\GuruMengajarResource;
 use App\Filament\Resources\GuruMengajars\Pages\ManageGuruMengajars;
 use App\Models\Guru;
 use App\Models\GuruMengajar;
@@ -13,6 +14,10 @@ use App\Models\User;
 use Database\Seeders\PeranDanIzinSeeder;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
+use Filament\Forms\Components\CheckboxList;
+use Filament\Forms\Components\Field;
+use Filament\Forms\Components\Select;
+use Filament\Schemas\Schema;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -70,6 +75,25 @@ it('guru mengajar menugaskan seorang guru ke beberapa kelas sekaligus tanpa data
         ->callAction('create', ['guru_id' => $this->budi->id, 'mata_pelajaran_id' => $this->mtk->id, 'kelas_id' => [$this->k1->id]])
         ->assertHasNoActionErrors();
     expect(GuruMengajar::query()->count())->toBe(2);
+});
+
+it('opsi kelas pada formulir tambah: semua kelas tahun ajaran aktif, yang sudah ditugaskan ditandai', function () {
+    GuruMengajar::query()->create(['guru_id' => $this->budi->id, 'kelas_id' => $this->k1->id, 'mata_pelajaran_id' => $this->mtk->id]);
+
+    $metode = new ReflectionMethod(GuruMengajarResource::class, 'opsiKelasUntukTambah');
+    $opsi = $metode->invoke(null, $this->budi->id, $this->mtk->id);
+    $tanpaPilihan = $metode->invoke(null, null, null);
+
+    expect($opsi[$this->k1->id])->toBe('X E-1 (sudah)')->and($opsi[$this->k2->id])->toBe('X E-2')
+        ->and(array_key_exists($this->kLama->id, $opsi))->toBeFalse()
+        ->and($tanpaPilihan[$this->k1->id])->toBe('X E-1');
+});
+
+it('formulir tambah memakai kotak centang (CheckboxList) dan formulir ubah memakai pilihan tunggal', function () {
+    $komponen = fn (string $operasi) => collect(GuruMengajarResource::form(Schema::make(Livewire::new(ManageGuruMengajars::class)))->operation($operasi)->getFlatComponents())
+        ->filter(fn ($k) => $k instanceof Field && $k->getName() === 'kelas_id' && $k->isVisible())->first();
+
+    expect($komponen('create'))->toBeInstanceOf(CheckboxList::class)->and($komponen('edit'))->toBeInstanceOf(Select::class);
 });
 
 it('guru mengajar hanya menerima mata pelajaran yang sudah ditetapkan untuk guru itu', function () {
