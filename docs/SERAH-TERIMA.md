@@ -81,6 +81,10 @@ sudo chown -R www-data:www-data storage bootstrap/cache
 | ☐ | Scheduler hidup: detak terbaca | `php artisan schedule:list`; `php artisan kesehatan:periksa` → baris `penjadwal` OK dalam ±2 menit |
 
 ## 6. Akun pertama dan data awal
+**Jalur A — seeder (`migrate:fresh --seed`)**: membuat Super Admin `admin.sekolah` / `admin@sman6.sch.id` (login panel memakai **email**). Password awalnya diserahkan terpisah oleh pelaksana teknis (di repositori hanya tersimpan hash-nya, karena repositori publik). Saat masuk pertama wajib ganti password dan menyiapkan 2FA; segera setelah itu **ganti email** akun ini bila perlu dan buat Super Admin kedua. Seeder aman dijalankan ulang (akun yang sudah ada tidak diubah).
+> ⚠️ `migrate:fresh` **menghapus seluruh data**. Pakai hanya pada pemasangan pertama yang masih kosong; setelah ada data sungguhan gunakan `php artisan migrate --force` saja.
+
+**Jalur B — perintah** (password acak baru, tampil sekali):
 ```bash
 php artisan akun:buat-superadmin "Nama Admin" admin.sekolah admin@sman6.sch.id   # password awal tampil SATU kali
 ```
