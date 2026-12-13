@@ -8,6 +8,12 @@ Dokumen keputusan rinci per fase ada di `docs/FASE-N.md`.
 - **Template Excel lebih aman diisi**: kolom pilihan (JK, jabatan, status, jenis ruang, kondisi, Buat Akun) berupa daftar dropdown, dan kolom NIK/NIP/NUPTK/HP berformat teks agar Excel tidak memotong NIK 16 digit atau menghapus angka 0 di depan. Template guru memakai mekanisme yang sama.
 - **Guru honor/GTT tanpa NIP kini otomatis dibuatkan akun** saat impor: username = NIP, bila kosong NUPTK, lalu email, lalu NIK (sebelumnya tanpa NIP dan email akun tidak dibuat).
 
+## Kalender akademik: libur dan kegiatan
+- Menu baru **Jadwal → Kalender akademik**: daftar libur dan kegiatan sekolah dengan **rentang tanggal** (mis. Asesmen Sumatif 10-18 September), jenis **Libur** atau **Kegiatan**, dan opsi **Meniadakan KBM** untuk kegiatan yang menggantikan pelajaran biasa. Tabel baru `kalender_akademik`; kolom `hari_libur.kalender_id`. **Jalankan `php artisan migrate --force`.**
+- **Libur** (dan kegiatan yang meniadakan KBM) otomatis dijabarkan per hari ke **Hari libur**, sehingga sesi presensi tidak dibentuk. Rentang tidak memuat Sabtu/Ahad; libur satu hari selalu dicatat. Hari libur manual tidak ditimpa. Mengubah atau menghapus entri memperbarui hari liburnya (sesi hari mendatang dibentuk kembali). Hari libur bersumber kalender tidak dapat dibatalkan manual dari menu Hari libur (ubah lewat Kalender akademik); kolom **Sumber** ditambahkan.
+- **Template Excel + impor** kalender pendidikan (Impor → Unduh template → *Template kalender pendidikan*; jenis impor *Kalender pendidikan*). Kolom: Tanggal Mulai, Tanggal Selesai, Kegiatan, Jenis, Meniadakan KBM. Entri dikenali dari nama + tanggal mulai (impor ulang tidak menggandakan).
+- Kegiatan secara bawaan **tidak** meniadakan KBM, jadi perilaku presensi tidak berubah kecuali Anda mengaktifkannya.
+
 ## Data master: template mata pelajaran dan jam pelajaran
 - **Template Excel + impor** untuk **Mata pelajaran** (kolom: Kode, Nama Mata Pelajaran, Kode aSc) dan **Jam pelajaran** (Jam ke-, Jenis, Jam Mulai, Jam Selesai, Keterangan). Unduh dari menu **Impor → Unduh template** atau dari tombol di halaman Mata pelajaran/Jam pelajaran; unggah lewat **Impor baru** dengan jenis baru *Mata pelajaran* atau *Jam pelajaran* (ada pratinjau sebelum diterapkan).
 - Mata pelajaran: upsert berdasarkan nama (huruf besar/kecil tidak dibedakan), kode unik, impor ulang tidak membuat data ganda, yang tidak ada di berkas tidak dihapus.

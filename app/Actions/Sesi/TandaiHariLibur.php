@@ -24,7 +24,9 @@ class TandaiHariLibur
         $tanggal = Carbon::parse($tanggal)->startOfDay();
 
         return DB::transaction(function () use ($tanggal, $keterangan) {
-            HariLibur::query()->updateOrCreate(['tanggal' => $tanggal->toDateString()], ['keterangan' => $keterangan]);
+            $libur = HariLibur::query()->whereDate('tanggal', $tanggal->toDateString())->first() ?? new HariLibur(['tanggal' => $tanggal->toDateString()]);
+            $libur->keterangan = $keterangan;
+            $libur->save();
 
             $dihapus = SesiPembelajaran::query()
                 ->whereDate('tanggal', $tanggal->toDateString())

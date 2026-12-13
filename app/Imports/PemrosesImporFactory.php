@@ -6,6 +6,7 @@ use App\Enums\JenisImpor;
 use App\Imports\Dapodik\ImporDapodik;
 use App\Imports\Jadwal\ImporJadwalCsv;
 use App\Imports\JamPelajaran\ImporJamPelajaran;
+use App\Imports\Kalender\ImporKalender;
 use App\Imports\Karyawan\ImporKaryawan;
 use App\Imports\MataPelajaran\ImporMataPelajaran;
 use App\Imports\Ruang\ImporRuang;
@@ -22,6 +23,7 @@ class PemrosesImporFactory
             JenisImpor::Ruang => app(ImporRuang::class),
             JenisImpor::MataPelajaran => app(ImporMataPelajaran::class),
             JenisImpor::JamPelajaran => app(ImporJamPelajaran::class),
+            JenisImpor::Kalender => app(ImporKalender::class),
         };
     }
 }

@@ -10,6 +10,7 @@ use App\Http\Controllers\UnduhMasalahImporController;
 use App\Http\Controllers\UnduhTemplateGuruController;
 use App\Http\Controllers\UnduhTemplateJadwalController;
 use App\Http\Controllers\UnduhTemplateJamPelajaranController;
+use App\Http\Controllers\UnduhTemplateKalenderController;
 use App\Http\Controllers\UnduhTemplateKaryawanController;
 use App\Http\Controllers\UnduhTemplateMataPelajaranController;
 use App\Http\Controllers\UnduhTemplateRuangController;
@@ -104,6 +105,7 @@ Route::middleware('auth')->group(function () {
     Route::middleware(['paksa.ganti.password', 'can:kelola-jadwal-piket'])->group(function () {
         Route::get('/alat/template-jadwal', UnduhTemplateJadwalController::class)->name('template-jadwal.unduh');
         Route::get('/alat/template-mata-pelajaran', UnduhTemplateMataPelajaranController::class)->name('template-mapel.unduh');
+        Route::get('/alat/template-kalender-pendidikan', UnduhTemplateKalenderController::class)->name('template-kaldik.unduh');
         Route::get('/alat/template-jam-pelajaran', UnduhTemplateJamPelajaranController::class)->name('template-jam.unduh');
     });
 

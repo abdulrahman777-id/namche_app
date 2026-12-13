@@ -314,8 +314,8 @@ it('ruang tertutup bagi guru', function () {
     $this->actingAs($guru)->get(RuangResource::getUrl())->assertForbidden();
 });
 
-it('menu Impor memuat satu pulldown "Unduh template" berisi enam template', function () {
+it('menu Impor memuat satu pulldown "Unduh template" berisi tujuh template', function () {
     $this->get(ImporResource::getUrl())->assertOk()
         ->assertSee('Unduh template')->assertSee('Template guru (GTT)')->assertSee('Template karyawan')
-        ->assertSee('Template ruang')->assertSee('Template mata pelajaran')->assertSee('Template jam pelajaran')->assertSee('Template jadwal (CSV)');
+        ->assertSee('Template ruang')->assertSee('Template mata pelajaran')->assertSee('Template jam pelajaran')->assertSee('Template kalender pendidikan')->assertSee('Template jadwal (CSV)');
 });

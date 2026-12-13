@@ -11,6 +11,7 @@ enum JenisImpor: string
     case Ruang = 'ruang';
     case MataPelajaran = 'mapel';
     case JamPelajaran = 'jam';
+    case Kalender = 'kaldik';
 
     /** Ekstensi berkas yang diterima untuk jenis ini. @return list<string> */
     public function ekstensi(): array
@@ -28,6 +29,7 @@ enum JenisImpor: string
             self::Ruang => 'Data ruang (template Excel)',
             self::MataPelajaran => 'Mata pelajaran (template Excel)',
             self::JamPelajaran => 'Jam pelajaran (template Excel)',
+            self::Kalender => 'Kalender pendidikan: libur dan kegiatan (template Excel)',
         };
     }
 }

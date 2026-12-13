@@ -131,6 +131,7 @@ class PembacaDapodik
             JenisImpor::Ruang => in_array('nama ruang', $nama, true) && in_array('jenis ruang', $nama, true),
             JenisImpor::MataPelajaran => in_array('nama mata pelajaran', $nama, true),
             JenisImpor::JamPelajaran => in_array('jam ke', $nama, true) && in_array('jam mulai', $nama, true),
+            JenisImpor::Kalender => in_array('tanggal mulai', $nama, true) && in_array('kegiatan', $nama, true),
         };
     }
 
@@ -142,6 +143,7 @@ class PembacaDapodik
             JenisImpor::Ruang => 'nama ruang',
             JenisImpor::MataPelajaran => 'nama mata pelajaran',
             JenisImpor::JamPelajaran => 'jam ke',
+            JenisImpor::Kalender => 'kegiatan',
             default => 'nik',
         };
 

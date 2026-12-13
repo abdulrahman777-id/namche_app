@@ -35,7 +35,7 @@ class PengaturanResource extends Resource
 
     protected static ?string $navigationLabel = 'Pengaturan presensi dan izin';
 
-    protected static ?int $navigationSort = 7;
+    protected static ?int $navigationSort = 8;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCog6Tooth;
 

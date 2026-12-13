@@ -29,7 +29,7 @@ class HariLiburResource extends Resource
 
     protected static ?string $navigationLabel = 'Hari libur';
 
-    protected static ?int $navigationSort = 6;
+    protected static ?int $navigationSort = 7;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSun;
 
@@ -48,6 +48,7 @@ class HariLiburResource extends Resource
             ->columns([
                 TextColumn::make('tanggal')->label('Tanggal')->date('l, d-m-Y')->sortable(),
                 TextColumn::make('keterangan')->label('Keterangan')->placeholder('—'),
+                TextColumn::make('kalender_id')->label('Sumber')->formatStateUsing(fn ($state) => $state === null ? 'Manual' : 'Kalender akademik')->badge()->color(fn ($state) => $state === null ? 'gray' : 'primary'),
             ])
             ->recordActions([
                 Action::make('batalkan')
@@ -55,6 +56,7 @@ class HariLiburResource extends Resource
                     ->icon(Heroicon::OutlinedTrash)
                     ->color('danger')
                     ->requiresConfirmation()
+                    ->visible(fn (HariLibur $record) => $record->kalender_id === null)
                     ->action(function (HariLibur $record) {
                         $dibentuk = app(TandaiHariLibur::class)->batalkan($record);
                         Notification::make()->title('Hari libur dibatalkan. '.$dibentuk.' sesi dibentuk kembali.')->success()->send();

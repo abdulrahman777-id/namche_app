@@ -65,8 +65,9 @@ final class TemplateXlsx
      * @param  list<int>  $lebar  lebar kolom per indeks
      * @param  list<int>  $kolomTeks  indeks kolom (mulai 0) berformat teks
      * @param  array<int, array<string, mixed>>  $validasi  indeks kolom => aturan (lihat daftar(), panjangTepat(), bulat(), desimal())
+     * @param  list<list<string|int|float|null>>  $baris  baris data awal setelah header (opsional)
      */
-    public static function tulis(string $path, array $catatan, array $kolom, array $lebar, array $kolomTeks = [], array $validasi = []): void
+    public static function tulis(string $path, array $catatan, array $kolom, array $lebar, array $kolomTeks = [], array $validasi = [], array $baris = []): void
     {
         $opsi = new Options;
         foreach ($lebar as $i => $w) {
@@ -75,10 +76,13 @@ final class TemplateXlsx
 
         $writer = new Writer($opsi);
         $writer->openToFile($path);
-        foreach ($catatan as $baris) {
-            $writer->addRow(Row::fromValues([$baris]));
+        foreach ($catatan as $teks) {
+            $writer->addRow(Row::fromValues([$teks]));
         }
         $writer->addRow(Row::fromValues($kolom, (new Style)->setFontBold()));
+        foreach ($baris as $isi) {
+            $writer->addRow(Row::fromValues($isi));
+        }
         $writer->close();
 
         self::sunting($path, count($catatan) + 1, $kolomTeks, $validasi);
