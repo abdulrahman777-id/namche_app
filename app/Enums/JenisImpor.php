@@ -12,11 +12,16 @@ enum JenisImpor: string
     case MataPelajaran = 'mapel';
     case JamPelajaran = 'jam';
     case Kalender = 'kaldik';
+    case AscXml = 'asc';
 
     /** Ekstensi berkas yang diterima untuk jenis ini. @return list<string> */
     public function ekstensi(): array
     {
-        return $this === self::Jadwal ? ['csv', 'txt'] : ['xlsx'];
+        return match ($this) {
+            self::Jadwal => ['csv', 'txt'],
+            self::AscXml => ['xml'],
+            default => ['xlsx'],
+        };
     }
 
     public function label(): string
@@ -30,6 +35,7 @@ enum JenisImpor: string
             self::MataPelajaran => 'Mata pelajaran (template Excel)',
             self::JamPelajaran => 'Jam pelajaran (template Excel)',
             self::Kalender => 'Kalender pendidikan: libur dan kegiatan (template Excel)',
+            self::AscXml => 'Jadwal pelajaran dari aSc Timetables (XML)',
         };
     }
 }

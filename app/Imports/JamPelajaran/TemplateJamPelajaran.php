@@ -10,7 +10,8 @@ class TemplateJamPelajaran
     /** @var list<string> */
     public const KOLOM = ['Jam ke-', 'Jenis', 'Jam Mulai', 'Jam Selesai', 'Keterangan'];
 
-    public function tulis(string $path): void
+    /** @param  list<list<string|int|null>>  $baris  baris data awal (opsional) */
+    public function tulis(string $path, array $baris = []): void
     {
         TemplateXlsx::tulis(
             $path,
@@ -29,6 +30,7 @@ class TemplateJamPelajaran
                 2 => TemplateXlsx::waktu('Tulis jam dengan format HH:MM, mis. 07:00.'),
                 3 => TemplateXlsx::waktu('Tulis jam dengan format HH:MM, mis. 07:45.'),
             ],
+            $baris,
         );
     }
 }

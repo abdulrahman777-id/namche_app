@@ -125,7 +125,7 @@ class PembacaDapodik
             JenisImpor::Guru => in_array('nama', $nama, true) && in_array('nik', $nama, true)
                 && array_intersect(['nip', 'nuptk', 'jenis ptk', 'status kepegawaian'], $nama) !== []
                 && ! in_array('buat akun', $nama, true), // template karyawan bukan template guru
-            JenisImpor::Jadwal => false, // jadwal CSV dibaca oleh PembacaCsv
+            JenisImpor::Jadwal, JenisImpor::AscXml => false, // jadwal CSV/XML dibaca pembaca khusus
             JenisImpor::Siswa => in_array('nama', $nama, true) && in_array('nisn', $nama, true),
             JenisImpor::Karyawan => in_array('nama', $nama, true) && in_array('nik', $nama, true) && in_array('buat akun', $nama, true),
             JenisImpor::Ruang => in_array('nama ruang', $nama, true) && in_array('jenis ruang', $nama, true),

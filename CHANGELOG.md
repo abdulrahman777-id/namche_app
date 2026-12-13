@@ -8,6 +8,12 @@ Dokumen keputusan rinci per fase ada di `docs/FASE-N.md`.
 - **Template Excel lebih aman diisi**: kolom pilihan (JK, jabatan, status, jenis ruang, kondisi, Buat Akun) berupa daftar dropdown, dan kolom NIK/NIP/NUPTK/HP berformat teks agar Excel tidak memotong NIK 16 digit atau menghapus angka 0 di depan. Template guru memakai mekanisme yang sama.
 - **Guru honor/GTT tanpa NIP kini otomatis dibuatkan akun** saat impor: username = NIP, bila kosong NUPTK, lalu email, lalu NIK (sebelumnya tanpa NIP dan email akun tidak dibuat).
 
+## Impor jadwal dari aSc Timetables (XML)
+- Jenis impor baru **Jadwal pelajaran dari aSc Timetables (XML)** (Impor → Impor baru): unggah ekspor XML aSc (*aSc Timetables 2012 XML*), lihat pratinjau, lalu terapkan. Satu kartu aSc = satu jadwal (kelas, hari, jam ke-); aturan upsert/bentrok sama dengan impor CSV.
+- Penyesuaian khas aSc: nama kelas **"10 E-1" dicocokkan dengan "X E-1"** (10/11/12 = X/XI/XII); nama guru dicocokkan **tanpa gelar dan tanda baca** (juga lewat kode aSc/NIP/NIK; nama yang cocok untuk dua guru ditolak, bukan ditebak); entri "A / B" memakai orang pertama yang dikenali; mata pelajaran yang belum ada dibuat saat diterapkan (tercantum di pratinjau).
+- **Jam ke- aSc harus sudah ada di Jam pelajaran** dengan nomor yang sama (jenis Pelajaran); bila belum, impor gagal dengan pesan jelas. Bila waktunya berbeda, muncul peringatan dan aplikasi memakai waktu miliknya.
+- Pelajaran dengan beberapa guru (mis. Pendidikan Agama dibagi per agama dalam satu kelas) hanya mencatat **guru pertama**, karena jadwal aplikasi menyimpan satu guru per kelas per jam; sisanya dilaporkan sebagai peringatan. Tanpa migrasi.
+
 ## Kalender akademik: libur dan kegiatan
 - Menu baru **Jadwal → Kalender akademik**: daftar libur dan kegiatan sekolah dengan **rentang tanggal** (mis. Asesmen Sumatif 10-18 September), jenis **Libur** atau **Kegiatan**, dan opsi **Meniadakan KBM** untuk kegiatan yang menggantikan pelajaran biasa. Tabel baru `kalender_akademik`; kolom `hari_libur.kalender_id`. **Jalankan `php artisan migrate --force`.**
 - **Libur** (dan kegiatan yang meniadakan KBM) otomatis dijabarkan per hari ke **Hari libur**, sehingga sesi presensi tidak dibentuk. Rentang tidak memuat Sabtu/Ahad; libur satu hari selalu dicatat. Hari libur manual tidak ditimpa. Mengubah atau menghapus entri memperbarui hari liburnya (sesi hari mendatang dibentuk kembali). Hari libur bersumber kalender tidak dapat dibatalkan manual dari menu Hari libur (ubah lewat Kalender akademik); kolom **Sumber** ditambahkan.

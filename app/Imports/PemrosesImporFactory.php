@@ -4,6 +4,7 @@ namespace App\Imports;
 
 use App\Enums\JenisImpor;
 use App\Imports\Dapodik\ImporDapodik;
+use App\Imports\Jadwal\ImporAscXml;
 use App\Imports\Jadwal\ImporJadwalCsv;
 use App\Imports\JamPelajaran\ImporJamPelajaran;
 use App\Imports\Kalender\ImporKalender;
@@ -24,6 +25,7 @@ class PemrosesImporFactory
             JenisImpor::MataPelajaran => app(ImporMataPelajaran::class),
             JenisImpor::JamPelajaran => app(ImporJamPelajaran::class),
             JenisImpor::Kalender => app(ImporKalender::class),
+            JenisImpor::AscXml => app(ImporAscXml::class),
         };
     }
 }

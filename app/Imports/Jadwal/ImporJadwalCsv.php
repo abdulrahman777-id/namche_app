@@ -60,7 +60,7 @@ class ImporJadwalCsv implements ProsesImpor
 
     private ?TahunAjaran $tahunAjaran = null;
 
-    public function __construct(private PembacaCsv $pembaca) {}
+    public function __construct(protected PembacaCsv $pembaca) {}
 
     public function jalankan(Impor $impor, bool $terapkan): array
     {
@@ -82,7 +82,7 @@ class ImporJadwalCsv implements ProsesImpor
             throw new RuntimeException('Belum ada tahun ajaran aktif. Aktifkan tahun ajaran terlebih dahulu.');
         }
 
-        foreach ($this->pembaca->baris($path, self::ALIAS, self::WAJIB) as $nomor => $baris) {
+        foreach ($this->bacaBaris($path) as $nomor => $baris) {
             $this->ringkasan['total']++;
 
             try {
@@ -100,12 +100,23 @@ class ImporJadwalCsv implements ProsesImpor
         }
 
         $this->ringkasan['mapel_baru'] = array_values(array_unique($this->ringkasan['mapel_baru']));
+        $this->ringkasan['peringatan'] = count(array_filter($this->masalah, fn ($m) => $m['tingkat'] === 'peringatan'));
 
         return ['ringkasan' => $this->ringkasan, 'masalah' => $this->masalah];
     }
 
+    /**
+     * Sumber baris jadwal (kelas, hari, jam, mapel, guru). Bawaan: CSV; subkelas dapat memakai sumber lain.
+     *
+     * @return iterable<int, array<string, string|null>>
+     */
+    protected function bacaBaris(string $path): iterable
+    {
+        return $this->pembaca->baris($path, self::ALIAS, self::WAJIB);
+    }
+
     /** @param  array<string, string|null>  $baris */
-    private function proses(array $baris, int $nomor, bool $tulis): ?string
+    protected function proses(array $baris, int $nomor, bool $tulis): ?string
     {
         $namaKelas = $baris['kelas'];
         $kelas = $namaKelas ? $this->cariKelas($namaKelas) : null;
@@ -184,7 +195,7 @@ class ImporJadwalCsv implements ProsesImpor
         return $status;
     }
 
-    private function cariKelas(string $nama): ?Kelas
+    protected function cariKelas(string $nama): ?Kelas
     {
         $kunci = mb_strtolower($nama);
 
@@ -211,7 +222,7 @@ class ImporJadwalCsv implements ProsesImpor
     }
 
     /** @return Guru|false|null null = tidak ada, false = nama ganda */
-    private function cariGuru(string $nama): Guru|false|null
+    protected function cariGuru(string $nama): Guru|false|null
     {
         $nama = trim($nama);
         if ($nama === '') {
@@ -235,17 +246,17 @@ class ImporJadwalCsv implements ProsesImpor
         return $this->cacheGuru[$kunci] = $guru;
     }
 
-    private function tolak(int $nomor, ?string $nama, string $pesan): null
+    protected function tolak(int $nomor, ?string $nama, string $pesan): null
     {
         $this->catat($nomor, $nama, $pesan);
 
         return null;
     }
 
-    private function catat(int $nomor, ?string $nama, string $pesan): void
+    protected function catat(int $nomor, ?string $nama, string $pesan, string $tingkat = 'error'): void
     {
         if (count($this->masalah) < self::MAKS_MASALAH) {
-            $this->masalah[] = ['baris' => $nomor, 'nama' => $nama, 'tingkat' => 'error', 'pesan' => $pesan];
+            $this->masalah[] = ['baris' => $nomor, 'nama' => $nama, 'tingkat' => $tingkat, 'pesan' => $pesan];
         }
     }
 }

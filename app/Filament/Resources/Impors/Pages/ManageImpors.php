@@ -44,15 +44,15 @@ class ManageImpors extends ManageRecords
             Action::make('impor_baru')
                 ->label('Impor baru')
                 ->icon(Heroicon::OutlinedArrowUpTray)
-                ->modalDescription('Unggah ekspor Dapodik (.xlsx), template guru, karyawan, ruang, mata pelajaran, jam pelajaran, atau kalender pendidikan (.xlsx), atau jadwal pelajaran (.csv). Anda akan melihat pratinjau sebelum data diubah.')
+                ->modalDescription('Unggah ekspor Dapodik (.xlsx), template guru, karyawan, ruang, mata pelajaran, jam pelajaran, atau kalender pendidikan (.xlsx), jadwal pelajaran (.csv), atau ekspor aSc Timetables (.xml). Anda akan melihat pratinjau sebelum data diubah.')
                 ->schema([
                     Select::make('jenis')->label('Jenis data')->required()
                         ->options(collect(JenisImpor::cases())->mapWithKeys(fn (JenisImpor $j) => [$j->value => $j->label()])->all()),
-                    FileUpload::make('berkas')->label('Berkas (.xlsx untuk Dapodik/template, .csv untuk jadwal)')->required()
+                    FileUpload::make('berkas')->label('Berkas (.xlsx untuk Dapodik/template, .csv untuk jadwal, .xml untuk aSc Timetables)')->required()
                         ->disk('local')->directory('impor')->visibility('private')
                         ->acceptedFileTypes([
                             'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/zip',
-                            'text/csv', 'text/plain', 'application/csv', 'application/vnd.ms-excel',
+                            'text/csv', 'text/plain', 'application/csv', 'application/vnd.ms-excel', 'text/xml', 'application/xml',
                         ])
                         ->maxSize(20480)
                         ->storeFileNamesIn('nama_file'),
