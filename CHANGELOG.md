@@ -8,6 +8,10 @@ Dokumen keputusan rinci per fase ada di `docs/FASE-N.md`.
 - **Template Excel lebih aman diisi**: kolom pilihan (JK, jabatan, status, jenis ruang, kondisi, Buat Akun) berupa daftar dropdown, dan kolom NIK/NIP/NUPTK/HP berformat teks agar Excel tidak memotong NIK 16 digit atau menghapus angka 0 di depan. Template guru memakai mekanisme yang sama.
 - **Guru honor/GTT tanpa NIP kini otomatis dibuatkan akun** saat impor: username = NIP, bila kosong NUPTK, lalu email, lalu NIK (sebelumnya tanpa NIP dan email akun tidak dibuat).
 
+## Penugasan guru mengajar otomatis dari jadwal
+- Tombol **Buat dari jadwal** di **Penugasan → Guru mengajar**: menurunkan penugasan (guru + kelas + mata pelajaran) dari jadwal pelajaran **tahun ajaran aktif**, plus menambahkan mata pelajaran ke guru (Guru mapel) agar formulir penugasan tetap konsisten. Kotak konfirmasi menampilkan hitungan lebih dulu (berapa penugasan baru, yang sudah ada, dan yang tidak punya jadwal).
+- Hanya **menambah**: penugasan yang sudah ada tidak diubah, dan yang tidak ada di jadwal tidak dihapus. Aman dijalankan berulang (tidak menggandakan) dan dicatat di audit. Tanpa migrasi.
+
 ## Impor jadwal dari aSc Timetables (XML)
 - Jenis impor baru **Jadwal pelajaran dari aSc Timetables (XML)** (Impor → Impor baru): unggah ekspor XML aSc (*aSc Timetables 2012 XML*), lihat pratinjau, lalu terapkan. Satu kartu aSc = satu jadwal (kelas, hari, jam ke-); aturan upsert/bentrok sama dengan impor CSV.
 - Penyesuaian khas aSc: nama kelas **"10 E-1" dicocokkan dengan "X E-1"** (10/11/12 = X/XI/XII); nama guru dicocokkan **tanpa gelar dan tanda baca** (juga lewat kode aSc/NIP/NIK; nama yang cocok untuk dua guru ditolak, bukan ditebak); entri "A / B" memakai orang pertama yang dikenali; mata pelajaran yang belum ada dibuat saat diterapkan (tercantum di pratinjau).
