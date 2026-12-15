@@ -26,6 +26,9 @@ class ImporAscXml extends ImporJadwalCsv
     /** @var array<string, list<Guru>>|null nama tanpa gelar => guru */
     private ?array $petaGuru = null;
 
+    /** @var array<string, true> guru yang sudah diperingatkan belum punya agama */
+    private array $sudahDilaporkan = [];
+
     public function __construct(PembacaCsv $pembaca, private PembacaAsc $pembacaAsc)
     {
         parent::__construct($pembaca);
@@ -34,6 +37,7 @@ class ImporAscXml extends ImporJadwalCsv
     protected function bacaBaris(string $path): iterable
     {
         $this->petaGuru = null;
+        $this->sudahDilaporkan = [];
         $data = $this->pembacaAsc->baca($path);
         $baris = $data['baris'];
         if ($baris === []) {
@@ -129,10 +133,17 @@ class ImporAscXml extends ImporJadwalCsv
         }
 
         if ($kurang !== []) {
-            $this->catat(0, implode(' ; ', $nama), 'Pelajaran agama dengan beberapa guru tidak dibagi per agama karena guru berikut belum dikenali atau belum diisi agamanya: '.implode(', ', $kurang).'. Isi agama di data Guru, lalu impor ulang. Sementara hanya guru pertama yang dicatat.', 'peringatan');
+            // Satu peringatan per guru (bukan per kelompok), agar daftar tidak berulang.
+            foreach ($kurang as $n) {
+                if (! isset($this->sudahDilaporkan[$n])) {
+                    $this->sudahDilaporkan[$n] = true;
+                    $this->catat(0, $n, "Guru \"{$n}\" belum dikenali atau belum diisi agamanya, sehingga pelajaran agama yang diajarnya bersama guru lain tidak dibagi per agama (hanya guru pertama yang dicatat). Isi agama di data Guru, lalu impor ulang.", 'peringatan');
+                }
+            }
 
             return null;
         }
+
         if (count(array_unique($peta)) !== count($peta)) {
             $this->catat(0, implode(' ; ', $nama), 'Pelajaran agama dengan beberapa guru tidak dibagi per agama karena ada guru dengan agama yang sama ('.implode(', ', $nama).'). Hanya guru pertama yang dicatat.', 'peringatan');
 
@@ -149,8 +160,10 @@ class ImporAscXml extends ImporJadwalCsv
 
         $lain = trim((string) ($baris['guru_lain'] ?? ''));
         $gabungan = str_contains((string) $baris['guru'], '/');
-        if ($status !== null && ($lain !== '' || $gabungan)) {
-            $this->catat($nomor, $baris['kelas'], 'Pada jam ini aSc mencatat lebih dari satu guru ('.trim($baris['guru'].($lain !== '' ? ' ; '.$lain : '')).'); hanya satu guru yang dicatat di jadwal.', 'peringatan');
+        $kunciLaporan = 'banyak:'.trim($baris['guru'].' ; '.$lain);
+        if ($status !== null && ($lain !== '' || $gabungan) && ! isset($this->sudahDilaporkan[$kunciLaporan])) {
+            $this->sudahDilaporkan[$kunciLaporan] = true; // satu peringatan per susunan guru, bukan per jam
+            $this->catat($nomor, $baris['kelas'], 'aSc mencatat lebih dari satu guru pada satu jam ('.trim($baris['guru'].($lain !== '' ? ' ; '.$lain : '')).'); hanya satu guru yang dicatat di jadwal (berlaku untuk semua jam dengan susunan guru yang sama).', 'peringatan');
         }
 
         return $status;
