@@ -2,6 +2,10 @@
 
 Dokumen keputusan rinci per fase ada di `docs/FASE-N.md`.
 
+## Kelengkapan data master
+- Halaman baru **Data Induk → Kelengkapan data** (dan perintah `php artisan data:periksa [--json]`): laporan hanya-baca tentang apa yang masih kurang, dengan jumlah, contoh nama, dan langkah perbaikannya. Tingkat **Perlu** (fitur tidak berjalan benar) dan **Saran** (sebaiknya dilengkapi).
+- Yang diperiksa: tahun ajaran/semester aktif, profil sekolah, kalender; kelas tanpa siswa/wali/Guru BK/jadwal; siswa tanpa kelas/akun/orang tua/WA orang tua/NIS/agama; guru tanpa akun/WA/NIP; jam pelajaran, jadwal yang memakai jam tidak berlaku pada harinya, guru di jadwal tanpa penugasan mengajar; bidang Waka dan hari piket kosong; jumlah Super Admin, Kepala Sekolah, dan Admin/TU. Tanpa migrasi; data tidak diubah.
+
 ## Pemulihan akun admin
 - Perintah baru `php artisan akun:reset-password <username atau email>` untuk jalan pulih bila semua admin lupa password: password acak baru tampil sekali dan wajib diganti saat masuk; dicatat di audit log. Bila autentikator 2FA juga hilang: `php artisan akun:reset-2fa <username>`.
 
