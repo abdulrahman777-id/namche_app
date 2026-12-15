@@ -30,6 +30,9 @@ abstract class ImporXlsxSederhana implements ProsesImpor
     /** Siapkan keadaan awal (cache, penanda duplikat) sebelum membaca berkas. */
     protected function mulai(): void {}
 
+    /** Dipanggil sekali setelah semua baris diproses (mis. merapikan data terkait). */
+    protected function selesai(bool $tulis): void {}
+
     /** Dipanggil sekali sebelum baris diproses, bila pemeriksaan butuh melihat seluruh berkas (mis. tumpang tindih). */
     protected function prabaca(string $path): void {}
 
@@ -71,6 +74,7 @@ abstract class ImporXlsxSederhana implements ProsesImpor
             }
         }
 
+        $this->selesai($terapkan);
         $this->ringkasan['peringatan'] = count(array_filter($this->masalah, fn ($m) => $m['tingkat'] === 'peringatan'));
 
         return ['ringkasan' => $this->ringkasan, 'masalah' => $this->masalah];

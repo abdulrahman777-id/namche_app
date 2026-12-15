@@ -11,7 +11,7 @@
 
     @if ($r)
         <table style="margin-top:.75rem; border-collapse: collapse;">
-            @foreach (['total' => 'Total baris', 'baru' => 'Baru', 'berubah' => 'Berubah', 'tetap' => 'Tidak berubah', 'bermasalah' => 'Bermasalah (dilewati)', 'peringatan' => 'Peringatan', 'akun_dibuat' => 'Akun dibuat', 'tanpa_nis' => 'Siswa tanpa NIS'] as $kunci => $label)
+            @foreach (['total' => 'Total baris', 'baru' => 'Baru', 'berubah' => 'Berubah', 'tetap' => 'Tidak berubah', 'bermasalah' => 'Bermasalah (dilewati)', 'peringatan' => 'Peringatan', 'akun_dibuat' => 'Akun dibuat', 'tanpa_nis' => 'Siswa tanpa NIS', 'jadwal_disesuaikan' => 'Jadwal dipindah ke jam yang sesuai harinya'] as $kunci => $label)
                 @if (array_key_exists($kunci, $r))
                     <tr><td style="padding:2px 12px 2px 0;">{{ $label }}</td><td><strong>{{ $r[$kunci] }}</strong></td></tr>
                 @endif

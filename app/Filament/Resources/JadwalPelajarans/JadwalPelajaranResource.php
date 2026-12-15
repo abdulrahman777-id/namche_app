@@ -51,8 +51,8 @@ class JadwalPelajaranResource extends Resource
                 Select::make('kelas_id')->label('Kelas')->required()->searchable()->live()
                     ->options(fn () => Kelas::query()->where('tahun_ajaran_id', TahunAjaran::aktif()?->id)->orderBy('nama')->pluck('nama', 'id')->all()),
                 Select::make('hari')->label('Hari')->required()->live()->options(Hari::opsi()),
-                Select::make('jam_pelajaran_id')->label('Jam')->required()->live()
-                    ->options(fn () => JamPelajaran::query()->pelajaran()->orderBy('urutan')->get()->mapWithKeys(fn (JamPelajaran $j) => [$j->id => $j->namaTampil()])->all()),
+                Select::make('jam_pelajaran_id')->label('Jam')->required()->live()->helperText('Daftar jam mengikuti hari yang dipilih.')
+                    ->options(fn (Get $get) => JamPelajaran::query()->pelajaran()->when(filled($get('hari')), fn ($q) => $q->untukHari((int) $get('hari')))->orderBy('urutan')->get()->mapWithKeys(fn (JamPelajaran $j) => [$j->id => $j->namaTampil()])->all()),
                 Select::make('mata_pelajaran_id')->label('Mata pelajaran')->required()->searchable()
                     ->options(fn () => MataPelajaran::query()->orderBy('nama')->pluck('nama', 'id')->all()),
                 Select::make('guru_id')->label('Guru pengajar')->required()->searchable()->live()

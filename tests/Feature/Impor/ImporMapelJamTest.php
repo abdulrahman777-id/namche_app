@@ -39,9 +39,9 @@ function mapelBaris(string $nama, ?string $kode = null, ?string $asc = null): ar
     return ['Kode' => $kode, 'Nama Mata Pelajaran' => $nama, 'Kode aSc' => $asc];
 }
 
-function jamBaris(mixed $urutan, mixed $mulai, mixed $selesai, ?string $jenis = null, ?string $ket = null): array
+function jamBaris(mixed $urutan, mixed $mulai, mixed $selesai, ?string $jenis = null, ?string $ket = null, ?string $hari = null): array
 {
-    return ['Jam ke-' => $urutan, 'Jenis' => $jenis, 'Jam Mulai' => $mulai, 'Jam Selesai' => $selesai, 'Keterangan' => $ket];
+    return ['Jam ke-' => $urutan, 'Hari' => $hari, 'Jenis' => $jenis, 'Jam Mulai' => $mulai, 'Jam Selesai' => $selesai, 'Keterangan' => $ket];
 }
 
 function pesanMj(Impor $impor): string
@@ -121,10 +121,10 @@ describe('impor jam pelajaran', function () {
         ]);
 
         expect($impor->ringkasan['baru'])->toBe(0)->and($impor->ringkasan['bermasalah'])->toBe(3)
-            ->and(pesanMj($impor))->toContain('Tumpang tindih dengan jam ke-2')->toContain('Tumpang tindih dengan jam ke-9 (12:00–12:45)');
+            ->and(pesanMj($impor))->toContain('Tumpang tindih dengan jam ke-2')->toContain('Tumpang tindih dengan jam ke-9 (12:00–12:45, Setiap hari)');
     });
 
-    it('menolak nomor ganda, nomor di luar 1-20, jenis asing, jam kosong, dan jam selesai sebelum mulai', function () {
+    it('menolak nomor ganda, nomor di luar 0-20, jenis asing, jam kosong, dan jam selesai sebelum mulai', function () {
         $impor = pratinjauMj(JenisImpor::JamPelajaran, TemplateJamPelajaran::KOLOM, [
             jamBaris(1, '07:00', '07:45'),
             jamBaris(1, '08:00', '08:45'),
@@ -137,7 +137,7 @@ describe('impor jam pelajaran', function () {
 
         $pesan = pesanMj($impor);
         expect($impor->ringkasan['baru'])->toBe(1)->and($impor->ringkasan['bermasalah'])->toBe(6)
-            ->and($pesan)->toContain('muncul lebih dari sekali')->toContain('harus angka bulat 1-20')->toContain('Jenis "olahraga" tidak dikenal')
+            ->and($pesan)->toContain('bertabrakan dengan baris lain di berkas')->toContain('harus angka bulat 0-20')->toContain('Jenis "olahraga" tidak dikenal')
             ->toContain('format HH:MM')->toContain('Jam selesai harus setelah jam mulai');
     });
 
@@ -172,8 +172,8 @@ describe('template mata pelajaran dan jam pelajaran', function () {
         $zip->close();
         unlink($path);
 
-        expect($sheet)->toContain('<dataValidations count="4">')->toContain('Pelajaran,Istirahat')->toContain('type="whole" operator="between"')
-            ->toContain('type="custom"')->toContain('FIND(&quot;:&quot;,C6)')->toContain('FIND(&quot;:&quot;,D6)')->toContain('sqref="C6:C505"')
-            ->and($sheet)->toMatch('/<col style="\d+" min="3" max="3"/');
+        expect($sheet)->toContain('<dataValidations count="5">')->toContain('Pelajaran,Istirahat,Kegiatan')->toContain('type="whole" operator="between"')
+            ->toContain('type="custom"')->toContain('FIND(&quot;:&quot;,D6)')->toContain('FIND(&quot;:&quot;,E6)')->toContain('sqref="C6:C505"')
+            ->and($sheet)->toMatch('/<col style="\d+" min="4" max="4"/');
     });
 });

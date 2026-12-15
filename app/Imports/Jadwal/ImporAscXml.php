@@ -2,6 +2,7 @@
 
 namespace App\Imports\Jadwal;
 
+use App\Enums\Hari;
 use App\Imports\Dapodik\NamaKolom;
 use App\Models\Guru;
 use App\Models\JamPelajaran;
@@ -13,7 +14,7 @@ use RuntimeException;
  * (upsert per kelas+hari+jam, bentrok dilewati), dengan penyesuaian khas aSc:
  *  - nama kelas "10 E-1" dicocokkan dengan "X E-1" (10/11/12 = X/XI/XII);
  *  - nama guru dicocokkan tanpa gelar dan tanda baca ("Sri Moerni, S.Pd., M.Pd" = "Sri Moerni");
- *  - jam ke- aSc harus sudah ada di tabel Jam pelajaran dengan nomor yang sama;
+ *  - jam ke- aSc harus sudah ada di tabel Jam pelajaran (jenis Pelajaran) dengan nomor yang sama untuk setiap hari yang dipakai;
  *  - pelajaran dengan lebih dari satu guru (mis. Pendidikan Agama dibagi per agama) hanya mencatat guru pertama,
  *    sebab jadwal aplikasi menyimpan satu guru per kelas per jam; sisanya dilaporkan sebagai peringatan.
  */
@@ -38,19 +39,33 @@ class ImporAscXml extends ImporJadwalCsv
             throw new RuntimeException('Tidak ada kartu jadwal di berkas aSc ini.');
         }
 
-        $dipakai = array_values(array_unique(array_map(fn ($b) => (int) $b['jam'], $baris)));
-        sort($dipakai);
-        $ada = JamPelajaran::query()->whereIn('urutan', $dipakai)->get()->keyBy('urutan');
+        // Jam ke- aSc harus ada (jenis Pelajaran) di tabel Jam pelajaran untuk setiap hari yang dipakai kartunya.
+        $perHari = [];
+        foreach ($baris as $b) {
+            $perHari[(int) $b['hari']][(int) $b['jam']] = true;
+        }
+        ksort($perHari);
 
-        $hilang = array_values(array_filter($dipakai, fn ($u) => ! isset($ada[$u]) || $ada[$u]->jenis !== JamPelajaran::PELAJARAN));
+        $hilang = [];
+        foreach ($perHari as $hari => $daftarJam) {
+            $ada = JamPelajaran::query()->untukHari($hari)->where('jenis', JamPelajaran::PELAJARAN)->pluck('urutan')->map(fn ($u) => (int) $u)->all();
+            $kurang = array_values(array_diff(array_keys($daftarJam), $ada));
+            sort($kurang);
+            if ($kurang !== []) {
+                $hilang[] = 'ke-'.implode(', ', $kurang).' pada '.(Hari::tryFrom($hari)?->label() ?? 'hari '.$hari);
+            }
+        }
         if ($hilang !== []) {
-            throw new RuntimeException('Jam pelajaran ke-'.implode(', ', $hilang).' belum ada di tabel Jam pelajaran (atau bukan jenis Pelajaran). Impor atau lengkapi jam pelajaran lebih dahulu, dengan nomor jam ke- yang sama dengan aSc.');
+            throw new RuntimeException('Jam pelajaran '.implode('; ', $hilang).' belum ada di tabel Jam pelajaran (atau bukan jenis Pelajaran). Impor atau lengkapi jam pelajaran lebih dahulu, dengan nomor jam ke- yang sama dengan aSc dan hari yang sesuai.');
         }
 
-        foreach ($dipakai as $u) {
+        // aSc menyimpan satu daftar waktu; bandingkan dengan jam hari Senin sebagai acuan.
+        $senin = JamPelajaran::query()->untukHari(1)->where('jenis', JamPelajaran::PELAJARAN)->get()->keyBy('urutan');
+        foreach (array_keys($perHari[1] ?? []) as $u) {
             $p = $data['periode'][$u] ?? null;
-            if ($p !== null && ($ada[$u]->mulai() !== $p['mulai'] || $ada[$u]->selesai() !== $p['selesai'])) {
-                $this->catat(0, 'Jam ke-'.$u, "Waktu jam ke-{$u} di aSc ({$p['mulai']}–{$p['selesai']}) berbeda dengan Jam pelajaran di aplikasi ({$ada[$u]->mulai()}–{$ada[$u]->selesai()}). Aplikasi memakai waktu miliknya.", 'peringatan');
+            $jam = $senin[$u] ?? null;
+            if ($p !== null && $jam !== null && ($jam->mulai() !== $p['mulai'] || $jam->selesai() !== $p['selesai'])) {
+                $this->catat(0, 'Jam ke-'.$u, "Waktu jam ke-{$u} di aSc ({$p['mulai']}–{$p['selesai']}) berbeda dengan Jam pelajaran Senin di aplikasi ({$jam->mulai()}–{$jam->selesai()}). Aplikasi memakai waktu miliknya.", 'peringatan');
             }
         }
 

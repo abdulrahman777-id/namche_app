@@ -100,7 +100,7 @@ it('guru atau kelas yang tidak dikenal dilaporkan per baris dan dilewati', funct
 
 it('gagal dengan pesan jelas bila jam pelajaran belum ada atau berkas bukan aSc', function () use ($guruAsc) {
     $impor = pratinjauAsc($guruAsc, [['L1', 1, '10000'], ['L2', 7, '10000']], [], [1 => ['7:00', '7:45'], 7 => ['12:15', '13:00']]);
-    expect($impor->status)->toBe('gagal')->and($impor->pesan_gagal)->toContain('Jam pelajaran ke-7 belum ada');
+    expect($impor->status)->toBe('gagal')->and($impor->pesan_gagal)->toContain('Jam pelajaran ke-7 pada Senin');
 
     $istirahat = pratinjauAsc($guruAsc, [['L1', 4, '10000']], [], [4 => ['9:15', '9:30']]);
     expect($istirahat->status)->toBe('gagal')->and($istirahat->pesan_gagal)->toContain('ke-4');

@@ -129,12 +129,12 @@ class ImporJadwalCsv implements ProsesImpor
             return $this->tolak($nomor, $namaKelas, 'Hari "'.($baris['hari'] ?? '').'" tidak dikenali (Senin–Minggu atau 1–7).');
         }
 
-        $jam = ctype_digit((string) $baris['jam']) ? JamPelajaran::query()->where('urutan', (int) $baris['jam'])->first() : null;
+        $jam = ctype_digit((string) $baris['jam']) ? JamPelajaran::query()->untukHari($hari->value)->where('urutan', (int) $baris['jam'])->first() : null;
         if (! $jam) {
-            return $this->tolak($nomor, $namaKelas, 'Jam ke-"'.($baris['jam'] ?? '').'" tidak ada di tabel jam pelajaran.');
+            return $this->tolak($nomor, $namaKelas, 'Jam ke-"'.($baris['jam'] ?? '').'" tidak ada di tabel jam pelajaran untuk hari '.$hari->label().'.');
         }
         if ($jam->jenis !== JamPelajaran::PELAJARAN) {
-            return $this->tolak($nomor, $namaKelas, "Jam ke-{$jam->urutan} adalah waktu istirahat.");
+            return $this->tolak($nomor, $namaKelas, "Jam ke-{$jam->urutan} pada {$hari->label()} adalah ".($jam->jenis === JamPelajaran::KEGIATAN ? 'kegiatan' : 'waktu istirahat').', bukan jam pelajaran.');
         }
 
         $namaMapel = $baris['mapel'];

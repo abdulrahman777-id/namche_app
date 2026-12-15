@@ -27,7 +27,10 @@ class CekBentrokJadwal
             return ['Jam pelajaran tidak ditemukan.'];
         }
         if ($jam->jenis !== JamPelajaran::PELAJARAN) {
-            $pesan[] = 'Jam ke-'.$jam->urutan.' adalah waktu istirahat, bukan jam pelajaran.';
+            $pesan[] = 'Jam ke-'.$jam->urutan.' adalah '.($jam->jenis === JamPelajaran::KEGIATAN ? 'kegiatan' : 'waktu istirahat').', bukan jam pelajaran.';
+        }
+        if (! $jam->berlakuPada($hari)) {
+            $pesan[] = 'Jam ke-'.$jam->urutan.' ('.$jam->mulai().'–'.$jam->selesai().') hanya berlaku pada '.$jam->hariTeks().', bukan '.$namaHari.'.';
         }
 
         $bentrokGuru = JadwalPelajaran::query()
