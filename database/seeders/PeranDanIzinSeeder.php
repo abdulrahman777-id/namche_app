@@ -80,7 +80,7 @@ class PeranDanIzinSeeder extends Seeder
         }
 
         // Bidang Waka berbasis data; bidang lain dapat ditambah belakangan.
-        foreach (['Kurikulum', 'Kesiswaan', 'Sarpras'] as $nama) {
+        foreach (['Kurikulum', 'Kesiswaan', 'Sarpras', 'Humas'] as $nama) {
             BidangWaka::query()->firstOrCreate(['nama' => $nama]);
         }
 

@@ -18,7 +18,7 @@ class TemplatePenugasan
             [
                 'Template penugasan guru - Aplikasi Sekolah SMAN 6 Yogyakarta',
                 'Isi mulai baris ke-6; jangan ubah judul kolom di baris ke-5. Satu baris = satu penugasan. Guru ditulis dengan nama (gelar boleh dihilangkan), NIP, NIK, atau kode aSc; guru harus sudah ada di data guru.',
-                'Wali Kelas: isi Kelas (satu kelas; satu kelas hanya punya satu wali, jadi wali lama diganti). Guru BK: isi Kelas, boleh beberapa kelas dipisahkan titik koma (mis. X E-1; X E-2). Waka: isi Bidang Waka (Kurikulum, Kesiswaan, Sarpras, ...). Guru Piket: isi Hari Piket, boleh beberapa hari dipisahkan titik koma (mis. Senin; Rabu).',
+                'Wali Kelas: isi Kelas (satu kelas; satu kelas hanya punya satu wali, jadi wali lama diganti). Guru BK: isi Kelas, boleh beberapa kelas dipisahkan titik koma (mis. X E-1; X E-2). Waka: isi Bidang Waka (Kurikulum, Kesiswaan, Sarpras, Humas, ...). Guru Piket: isi Hari Piket, boleh beberapa hari dipisahkan titik koma (mis. Senin; Rabu).',
                 'Kelas dicari pada tahun ajaran aktif ("10 E-1" dikenali sebagai "X E-1"). Penugasan dibuat untuk tahun ajaran aktif. Mengunggah ulang tidak menggandakan; penugasan yang tidak ada di berkas tidak dihapus. Akun guru otomatis mendapat peran sesuai penugasan, sama seperti saat menambah lewat menu Penugasan.',
             ],
             self::KOLOM,

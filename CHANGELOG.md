@@ -2,10 +2,14 @@
 
 Dokumen keputusan rinci per fase ada di `docs/FASE-N.md`.
 
+## Pemulihan akun admin
+- Perintah baru `php artisan akun:reset-password <username atau email>` untuk jalan pulih bila semua admin lupa password: password acak baru tampil sekali dan wajib diganti saat masuk; dicatat di audit log. Bila autentikator 2FA juga hilang: `php artisan akun:reset-2fa <username>`.
+
 ## Impor penugasan guru (wali kelas, Guru BK, Waka, guru piket)
 - Jenis impor baru **Penugasan** (Impor → Unduh template → *Template penugasan guru*; juga bisa diunduh dari menu yang sama). Satu baris = satu penugasan pada **tahun ajaran aktif**; kolom: Jenis Penugasan (daftar pilihan), Guru, Kelas, Bidang Waka, Hari Piket.
 - **Wali Kelas**: satu kelas satu wali; bila kelas sudah punya wali lain, wali lama diganti dan dicatat sebagai peringatan (peran wali lama dicabut bila ia tidak memegang kelas lain). **Guru BK**: satu atau beberapa kelas dipisahkan titik koma. **Waka**: bidang (Kurikulum, Kesiswaan, Sarpras, ...; "Waka Kurikulum" juga dikenali). **Guru Piket**: satu atau beberapa hari.
 - Guru dicocokkan lewat nama (gelar boleh dihilangkan), NIP, NIK, atau kode aSc; nama yang cocok untuk dua guru ditolak. Kelas dicocokkan lewat nama/kode aSc ("10 E-1" = "X E-1"). Peran akun guru diberikan otomatis seperti saat menambah lewat menu Penugasan.
+- **Bidang Waka Humas** ditambahkan (migrasi; sekarang: Kurikulum, Kesiswaan, Sarpras, Humas). **Jalankan `php artisan migrate --force`.**
 - Hanya menambah/mengganti wali kelas; penugasan yang tidak ada di berkas tidak dihapus. Aman diulang. Tanpa migrasi.
 
 ## Jam pelajaran berbeda per hari (Senin–Kamis dan Jumat)

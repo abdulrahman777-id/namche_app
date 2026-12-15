@@ -43,9 +43,9 @@ it('idempotent: seeder dapat dijalankan ulang tanpa menggandakan data', function
         ->and(Permission::query()->count())->toBe(count(Izin::cases()));
 });
 
-it('membuat bidang waka Kurikulum, Kesiswaan, dan Sarpras', function () {
+it('membuat bidang waka Kurikulum, Kesiswaan, Sarpras, dan Humas', function () {
     expect(BidangWaka::query()->pluck('nama')->all())
-        ->toEqualCanonicalizing(['Kurikulum', 'Kesiswaan', 'Sarpras']);
+        ->toEqualCanonicalizing(['Kurikulum', 'Kesiswaan', 'Sarpras', 'Humas']);
 });
 
 it('orang tua hanya mengajukan izin harian, siswa hanya izin per jam', function () {

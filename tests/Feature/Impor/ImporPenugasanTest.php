@@ -68,6 +68,12 @@ it('pratinjau tidak menyimpan; terapkan membuat wali kelas, BK, waka, dan piket'
         ->and(JadwalPiket::query()->where('guru_id', $this->siti->id)->pluck('hari')->sort()->values()->all())->toBe([1, 3]);
 });
 
+it('Waka Humas dikenali, juga ditulis "Waka Humas"', function () {
+    terapkanTugas(pratinjauTugas([['Waka', 'Budi Santoso', null, 'Humas'], ['Waka', 'Siti Aminah', null, 'Waka Humas']]));
+
+    expect(PenugasanWaka::query()->whereHas('bidang', fn ($q) => $q->where('nama', 'Humas'))->count())->toBe(2);
+});
+
 it('impor ulang tidak menggandakan', function () {
     $baris = [['Wali Kelas', 'Budi Santoso', 'X E-1'], ['Guru BK', 'Siti Aminah', 'X E-1; X E-2'], ['Waka', 'Siti Aminah', null, 'Kesiswaan'], ['Guru Piket', 'Siti Aminah', null, null, 'Selasa']];
     terapkanTugas(pratinjauTugas($baris));
@@ -100,7 +106,7 @@ it('melaporkan jenis, guru, kelas, bidang, dan hari yang salah, juga kelas ganda
         ['Wali Kelas', 'Budi Santoso', 'XII Z-9'],
         ['Wali Kelas', 'Budi Santoso', null],
         ['Guru BK', 'Siti Aminah', 'X E-1; X E-9'],
-        ['Waka', 'Siti Aminah', null, 'Humas'],
+        ['Waka', 'Siti Aminah', null, 'Perpustakaan'],
         ['Guru Piket', 'Siti Aminah', null, null, 'Senin; Hari Kiamat'],
         ['Wali Kelas', 'Budi Santoso', 'X E-1'],
         ['Wali Kelas', 'Siti Aminah', 'X E-1'],
@@ -110,7 +116,7 @@ it('melaporkan jenis, guru, kelas, bidang, dan hari yang salah, juga kelas ganda
     expect($impor->ringkasan['baru'])->toBe(1)->and($impor->ringkasan['bermasalah'])->toBe(8)
         ->and($pesan)->toContain('Jenis Penugasan "Satpam" tidak dikenal')->toContain('Guru "Orang Asing" tidak ditemukan')
         ->toContain('Kelas "XII Z-9" tidak ditemukan')->toContain('Kelas kosong')->toContain('Kelas "X E-9" tidak ditemukan')
-        ->toContain('Bidang Waka "Humas" tidak dikenal. Pilihan: Kesiswaan, Kurikulum, Sarpras')->toContain('Hari "Hari Kiamat" tidak dikenali')
+        ->toContain('Bidang Waka "Perpustakaan" tidak dikenal. Pilihan: Humas, Kesiswaan, Kurikulum, Sarpras')->toContain('Hari "Hari Kiamat" tidak dikenali')
         ->toContain('sudah punya wali di baris');
 
     terapkanTugas($impor);
@@ -144,5 +150,5 @@ it('template dapat diunduh pengelola data induk dan dibaca importer (kosong)', f
     app(TemplatePenugasan::class)->tulis($path);
     expect(iterator_to_array(app(PembacaDapodik::class)->baris($path, JenisImpor::Penugasan)))->toBe([]);
     unlink($path);
-    expect(BidangWaka::query()->count())->toBe(3);
+    expect(BidangWaka::query()->count())->toBe(4)->and(BidangWaka::query()->where('nama', 'Humas')->exists())->toBeTrue();
 });

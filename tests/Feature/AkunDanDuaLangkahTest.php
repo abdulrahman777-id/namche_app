@@ -85,6 +85,18 @@ describe('autentikasi dua langkah panel admin', function () {
     });
 });
 
+describe('reset password lewat server', function () {
+    it('mengganti password Super Admin dengan yang acak, wajib diganti, dan tercatat; akun tak dikenal gagal', function () {
+        $this->artisan('akun:reset-password', ['username' => 'SA@contoh.sch.id'])->assertSuccessful()->expectsOutputToContain('Password baru');
+
+        $sa = $this->sa->fresh();
+        expect(Hash::check('RahasiaSa123', $sa->password))->toBeFalse()->and($sa->must_change_password)->toBeTrue()
+            ->and(AuditLog::query()->where('aksi', 'password.reset')->count())->toBe(1);
+
+        $this->artisan('akun:reset-password', ['username' => 'tidak-ada'])->assertFailed();
+    });
+});
+
 describe('peran jabatan', function () {
     it('Super Admin memberi peran Kepala Sekolah dan Admin/TU; peran lain tetap', function () {
         $this->kelola->atur($this->sa, $this->guru, ['kepala_sekolah', 'admin_tu', 'siswa', 'wali_kelas']);
