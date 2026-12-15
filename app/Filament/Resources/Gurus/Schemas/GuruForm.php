@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Gurus\Schemas;
 
+use App\Enums\Agama;
 use App\Models\Guru;
 use App\Services\Fonnte\NomorWa;
 use App\Services\Fonnte\PengaturanFonnte;
@@ -35,6 +36,8 @@ class GuruForm
                             })
                             ->dehydrateStateUsing(fn ($state) => filled($state) ? (NomorWa::normalisasi((string) $state, app(PengaturanFonnte::class)->kodeNegara()) ?? $state) : null),
                         TextInput::make('nuptk')->label('NUPTK')->maxLength(30)->helperText('Boleh kosong.'),
+                        Select::make('agama')->label('Agama')->options(Agama::opsi())->placeholder('—')
+                            ->helperText('Dipakai untuk guru Pendidikan Agama: jadwal agama dibagi per agama siswa.'),
                         Select::make('jk')->label('Jenis kelamin')->options(['L' => 'Laki-laki', 'P' => 'Perempuan']),
                         TextInput::make('tempat_lahir')->label('Tempat lahir')->maxLength(255),
                         DatePicker::make('tanggal_lahir')->label('Tanggal lahir')->displayFormat('d-m-Y'),

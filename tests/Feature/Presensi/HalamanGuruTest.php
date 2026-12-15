@@ -155,7 +155,7 @@ it('uji beban sederhana: halaman presensi 36 siswa memakai sedikit kueri dan cep
     DB::disableQueryLog();
 
     expect(Presensi::query()->count())->toBe(36)
-        ->and($kueriBuka)->toBeLessThan(30)
+        ->and($kueriBuka)->toBeLessThan(32) // +1: kelompok agama jadwal untuk daftar siswa
         ->and($kueriSimpan)->toBeLessThan(50)
         ->and($bukaMs)->toBeLessThan(2000)
         ->and($simpanMs)->toBeLessThan(2000);

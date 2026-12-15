@@ -3,6 +3,7 @@
 namespace App\Imports\Dapodik;
 
 use App\Actions\Akun\BuatAkunAction;
+use App\Enums\Agama;
 use App\Enums\Hubungan;
 use App\Enums\JenisImpor;
 use App\Enums\Peran;
@@ -157,7 +158,8 @@ class ImporDapodik implements ProsesImpor
             ]),
             'hp' => $ambil('hp'),
             'email' => $email,
-        ] + ($adaKolomTmt ? ['tmt_sekolah' => $tmt] : []);
+        ] + ($adaKolomTmt ? ['tmt_sekolah' => $tmt] : [])
+            + (array_key_exists('agama', $baris) ? ['agama' => Agama::cari($ambil('agama'))?->value] : []);
 
         $guru = Guru::withTrashed()->where('nik', $nik)->first() ?? new Guru(['nik' => $nik]);
         $baru = ! $guru->exists;

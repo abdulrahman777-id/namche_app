@@ -2,6 +2,7 @@
 
 namespace App\Services\Presensi;
 
+use App\Enums\Agama;
 use App\Models\SesiPembelajaran;
 use App\Models\Siswa;
 use Illuminate\Database\Eloquent\Builder;
@@ -13,11 +14,12 @@ class RosterSesi
     /** @return Collection<int, Siswa> */
     public function siswa(SesiPembelajaran $sesi): Collection
     {
-        return $this->siswaKelas((int) $sesi->kelas_id, $sesi->tanggal->toDateString());
+        // Pelajaran agama yang dibagi per agama: hanya siswa seagama dengan kelompok jadwalnya.
+        return $this->siswaKelas((int) $sesi->kelas_id, $sesi->tanggal->toDateString(), $sesi->jadwal->kelompok_agama);
     }
 
     /** @return Collection<int, Siswa> siswa kelas itu pada tanggal tertentu (Y-m-d) */
-    public function siswaKelas(int $kelasId, string $tanggal): Collection
+    public function siswaKelas(int $kelasId, string $tanggal, ?string $kelompokAgama = null): Collection
     {
         return Siswa::query()
             ->where('aktif', true)
@@ -28,6 +30,7 @@ class RosterSesi
                     ->where(fn (Builder $w) => $w->whereNull('tanggal_selesai')->orWhereDate('tanggal_selesai', '>', $tanggal));
             })
             ->orderBy('nama')
-            ->get(['id', 'nama', 'nisn']);
+            ->get(['id', 'nama', 'nisn', 'agama'])
+            ->when($kelompokAgama !== null, fn (Collection $c) => $c->filter(fn (Siswa $s) => Agama::cari($s->agama)?->value === $kelompokAgama)->values());
     }
 }

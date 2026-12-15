@@ -12,7 +12,7 @@ use SimpleXMLElement;
 class PembacaAsc
 {
     /**
-     * @return array{periode: array<int, array{mulai: string, selesai: string}>, baris: list<array<string, string|null>>}
+     * @return array{periode: array<int, array{mulai: string, selesai: string}>, baris: list<array<string, mixed>>}
      */
     public function baca(string $path): array
     {
@@ -69,6 +69,7 @@ class PembacaAsc
                         'mapel' => $l['mapel'],
                         'guru' => $l['guru'][0] ?? null,
                         'guru_lain' => count($l['guru']) > 1 ? implode(' ; ', array_slice($l['guru'], 1)) : null,
+                        'guru_semua' => $l['guru'],
                     ];
                 }
             }

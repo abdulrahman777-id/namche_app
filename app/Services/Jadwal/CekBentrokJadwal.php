@@ -10,14 +10,15 @@ use App\Models\JamPelajaran;
  * Aturan bentrok jadwal pelajaran (FR-08):
  * - satu guru tidak boleh mengajar dua kelas pada hari dan jam yang sama;
  * - satu kelas tidak boleh memiliki dua pelajaran pada hari dan jam yang sama;
- * - jadwal hanya boleh memakai jam berjenis "pelajaran" (bukan istirahat).
+ * - jadwal hanya boleh memakai jam berjenis "pelajaran" (bukan istirahat);
+ * - pelajaran agama boleh dibagi: beberapa guru pada jam yang sama, masing-masing untuk satu agama (kelompok_agama).
  */
 class CekBentrokJadwal
 {
     /**
      * @return list<string> pesan masalah; kosong bila tidak bentrok
      */
-    public function cari(int $kelasId, int $hari, int $jamId, int $guruId, ?int $kecualiId = null): array
+    public function cari(int $kelasId, int $hari, int $jamId, int $guruId, ?int $kecualiId = null, ?string $kelompokAgama = null): array
     {
         $pesan = [];
         $namaHari = Hari::tryFrom($hari)?->label() ?? 'hari '.$hari;
@@ -42,10 +43,12 @@ class CekBentrokJadwal
             $pesan[] = "{$bentrokGuru->guru->nama} sudah mengajar di kelas {$bentrokGuru->kelas->nama} pada {$namaHari} jam ke-{$jam->urutan}.";
         }
 
+        // Satu kelas boleh punya beberapa guru pada jam yang sama bila masing-masing untuk satu agama yang berbeda.
         $bentrokKelas = JadwalPelajaran::query()
             ->with(['kelas', 'mataPelajaran'])
             ->where('kelas_id', $kelasId)->where('hari', $hari)->where('jam_pelajaran_id', $jamId)
             ->when($kecualiId, fn ($q) => $q->where('id', '!=', $kecualiId))
+            ->when($kelompokAgama !== null, fn ($q) => $q->where(fn ($w) => $w->whereNull('kelompok_agama')->orWhere('kelompok_agama', $kelompokAgama)))
             ->first();
         if ($bentrokKelas) {
             $pesan[] = "Kelas {$bentrokKelas->kelas->nama} sudah punya pelajaran {$bentrokKelas->mataPelajaran->nama} pada {$namaHari} jam ke-{$jam->urutan}.";

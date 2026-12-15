@@ -3,6 +3,7 @@
 namespace App\Services\DataInduk;
 
 use App\Actions\Penugasan\BuatPenugasanDariJadwal;
+use App\Enums\Agama;
 use App\Enums\Peran;
 use App\Models\BidangWaka;
 use App\Models\Guru;
@@ -14,6 +15,7 @@ use App\Models\Kelas;
 use App\Models\MataPelajaran;
 use App\Models\PenugasanBk;
 use App\Models\PenugasanWaka;
+use App\Models\Rombel;
 use App\Models\Sekolah;
 use App\Models\Semester;
 use App\Models\Siswa;
@@ -51,6 +53,7 @@ class PemeriksaKelengkapanData
         }
         $this->guru();
         $this->jadwal($ta);
+        $this->agama();
         $this->penugasan($ta);
         $this->akun();
 
@@ -137,6 +140,30 @@ class PemeriksaKelengkapanData
             $this->catat('penugasan_belum', 'Jadwal', 'perlu', 'Guru di jadwal belum punya penugasan mengajar (guru, kelas, mapel)', $hitung['penugasan_baru'], [], 'Penugasan → Guru mengajar → tombol "Buat dari jadwal".');
             $this->catat('penugasan_tanpa_jadwal', 'Jadwal', 'saran', 'Penugasan mengajar yang tidak ada di jadwal', $hitung['tanpa_jadwal'], [], 'Periksa Penugasan → Guru mengajar; hapus yang tidak berlaku lagi.');
         }
+    }
+
+    /** Pelajaran agama yang dibagi per agama: guru harus punya agama, dan setiap agama siswa harus punya guru. */
+    private function agama(): void
+    {
+        $guruAgamaId = JadwalPelajaran::query()->whereHas('mataPelajaran', fn ($q) => $q->whereRaw('lower(nama) like ?', ['%agama%']))->select('guru_id');
+        $this->daftar('guru_agama_kosong', 'Pelajaran agama', 'saran', 'Guru Pendidikan Agama tanpa isian agama', Guru::query()->whereIn('id', $guruAgamaId)->where(fn ($q) => $q->whereNull('agama')->orWhere('agama', '')), 'nama', 'Isi agama di Data Induk → Guru agar impor aSc dapat membagi pelajaran agama per agama.');
+
+        $this->daftar('siswa_agama_tak_dikenal', 'Pelajaran agama', 'saran', 'Siswa dengan agama yang tidak dikenali', Siswa::query()->where('aktif', true)->whereNotNull('agama')->where('agama', '!=', '')->get()
+            ->filter(fn (Siswa $s) => Agama::cari($s->agama) === null)->pipe(fn ($c) => Siswa::query()->whereIn('id', $c->pluck('id'))), 'nama', 'Tulis salah satu: Islam, Kristen, Katolik, Hindu, Buddha, Konghucu.');
+
+        $kelompok = JadwalPelajaran::query()->whereNotNull('kelompok_agama')->get(['kelas_id', 'kelompok_agama'])
+            ->groupBy('kelas_id')->map(fn ($j) => $j->pluck('kelompok_agama')->unique()->all());
+        $tanpaGuru = [];
+        if ($kelompok->isNotEmpty()) {
+            foreach (Rombel::query()->whereNull('tanggal_selesai')->whereIn('kelas_id', $kelompok->keys())->with(['siswa', 'kelas'])->get() as $r) {
+                $agama = Agama::cari($r->siswa->agama);
+                if ($r->siswa->aktif && ($agama === null || ! in_array($agama->value, $kelompok[$r->kelas_id], true))) {
+                    $tanpaGuru[] = $r->siswa->nama.' ('.($agama?->label() ?? 'agama kosong').', '.$r->kelas->nama.')';
+                }
+            }
+        }
+        sort($tanpaGuru);
+        $this->catat('siswa_tanpa_guru_agama', 'Pelajaran agama', 'perlu', 'Siswa yang agamanya tidak punya guru pada pelajaran agama kelasnya', count($tanpaGuru), array_slice($tanpaGuru, 0, self::MAKS_CONTOH), 'Siswa itu tidak muncul di presensi pelajaran agama. Lengkapi agama siswa, atau tambahkan jadwal untuk agama tersebut.');
     }
 
     private function penugasan(?TahunAjaran $ta): void

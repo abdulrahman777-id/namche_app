@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\JadwalPelajarans;
 
+use App\Enums\Agama;
 use App\Enums\Hari;
 use App\Filament\Concerns\UntukPengelolaJadwal;
 use App\Filament\Resources\JadwalPelajarans\Pages\ManageJadwalPelajarans;
@@ -55,6 +56,8 @@ class JadwalPelajaranResource extends Resource
                     ->options(fn (Get $get) => JamPelajaran::query()->pelajaran()->when(filled($get('hari')), fn ($q) => $q->untukHari((int) $get('hari')))->orderBy('urutan')->get()->mapWithKeys(fn (JamPelajaran $j) => [$j->id => $j->namaTampil()])->all()),
                 Select::make('mata_pelajaran_id')->label('Mata pelajaran')->required()->searchable()
                     ->options(fn () => MataPelajaran::query()->orderBy('nama')->pluck('nama', 'id')->all()),
+                Select::make('kelompok_agama')->label('Untuk siswa beragama')->options(Agama::opsi())->live()->placeholder('Semua siswa kelas')
+                    ->helperText('Isi hanya untuk pelajaran yang dibagi per agama (mis. Pendidikan Agama): buat satu jadwal per guru pada jam yang sama, masing-masing untuk satu agama.'),
                 Select::make('guru_id')->label('Guru pengajar')->required()->searchable()->live()
                     ->options(fn () => Guru::query()->orderBy('nama')->pluck('nama', 'id')->all())
                     ->rules([
@@ -63,7 +66,7 @@ class JadwalPelajaranResource extends Resource
                                 return;
                             }
                             // Deteksi bentrok guru dan kelas (FR-08).
-                            foreach (app(CekBentrokJadwal::class)->cari((int) $get('kelas_id'), (int) $get('hari'), (int) $get('jam_pelajaran_id'), (int) $value, $record?->getKey()) as $pesan) {
+                            foreach (app(CekBentrokJadwal::class)->cari((int) $get('kelas_id'), (int) $get('hari'), (int) $get('jam_pelajaran_id'), (int) $value, $record?->getKey(), filled($get('kelompok_agama')) ? (string) $get('kelompok_agama') : null) as $pesan) {
                                 $fail($pesan);
                             }
                         },
@@ -83,6 +86,8 @@ class JadwalPelajaranResource extends Resource
                     ->state(fn ($record) => $record->jamPelajaran->mulai().'–'.$record->jamPelajaran->selesai()),
                 TextColumn::make('mataPelajaran.nama')->label('Mata pelajaran')->searchable(),
                 TextColumn::make('guru.nama')->label('Guru')->searchable(),
+                TextColumn::make('kelompok_agama')->label('Agama')->badge()->placeholder('Semua')
+                    ->formatStateUsing(fn ($state) => Agama::tryFrom((string) $state)?->label() ?? $state)->toggleable(),
             ])
             ->filters([
                 SelectFilter::make('kelas_id')->label('Kelas')

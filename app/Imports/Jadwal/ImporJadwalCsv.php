@@ -60,6 +60,9 @@ class ImporJadwalCsv implements ProsesImpor
 
     private ?TahunAjaran $tahunAjaran = null;
 
+    /** @var list<int> baris jadwal biasa yang diambil alih baris per agama pada impor ini */
+    private array $diambilAlih = [];
+
     public function __construct(protected PembacaCsv $pembaca) {}
 
     public function jalankan(Impor $impor, bool $terapkan): array
@@ -73,6 +76,7 @@ class ImporJadwalCsv implements ProsesImpor
         $this->masalah = [];
         $this->slotKelas = [];
         $this->slotGuru = [];
+        $this->diambilAlih = [];
         $this->cacheKelas = [];
         $this->cacheMapel = [];
         $this->cacheGuru = [];
@@ -150,8 +154,10 @@ class ImporJadwalCsv implements ProsesImpor
             return $this->tolak($nomor, $namaKelas, 'Guru "'.($baris['guru'] ?? '').'" tidak ditemukan (cocokkan dengan nama, NIP, NIK, atau kode aSc).');
         }
 
+        $kelompok = isset($baris['kelompok']) && $baris['kelompok'] !== '' ? (string) $baris['kelompok'] : null;
+
         // Bentrok di dalam berkas.
-        $kunciKelas = "{$kelas->id}|{$hari->value}|{$jam->id}";
+        $kunciKelas = "{$kelas->id}|{$hari->value}|{$jam->id}".($kelompok !== null ? "|{$kelompok}" : '');
         $kunciGuru = "{$guru->id}|{$hari->value}|{$jam->id}";
         if (isset($this->slotKelas[$kunciKelas])) {
             return $this->tolak($nomor, $namaKelas, "Kelas {$kelas->nama} {$hari->label()} jam ke-{$jam->urutan} sudah ada di baris {$this->slotKelas[$kunciKelas]}.");
@@ -161,8 +167,16 @@ class ImporJadwalCsv implements ProsesImpor
         }
 
         // Bentrok dengan jadwal yang sudah ada.
-        $ada = JadwalPelajaran::query()
-            ->where('kelas_id', $kelas->id)->where('hari', $hari->value)->where('jam_pelajaran_id', $jam->id)->first();
+        $sama = JadwalPelajaran::query()->where('kelas_id', $kelas->id)->where('hari', $hari->value)->where('jam_pelajaran_id', $jam->id)->get();
+        // Baris biasa tidak boleh menimpa jam yang sudah dibagi per agama; baris per agama menggantikan baris biasa (lama) di jam itu.
+        if ($kelompok === null && $sama->contains(fn (JadwalPelajaran $j) => $j->kelompok_agama !== null)) {
+            return $this->tolak($nomor, $namaKelas, "Kelas {$kelas->nama} {$hari->label()} jam ke-{$jam->urutan} sudah dibagi per agama; ubah di menu Jadwal pelajaran.");
+        }
+        $ada = $sama->first(fn (JadwalPelajaran $j) => $j->kelompok_agama === $kelompok)
+            ?? ($kelompok !== null ? $sama->first(fn (JadwalPelajaran $j) => $j->kelompok_agama === null && ! in_array($j->id, $this->diambilAlih, true)) : null);
+        if ($ada !== null && $ada->kelompok_agama === null && $kelompok !== null) {
+            $this->diambilAlih[] = $ada->id;
+        }
 
         $bentrok = JadwalPelajaran::query()->with('kelas')
             ->where('guru_id', $guru->id)->where('hari', $hari->value)->where('jam_pelajaran_id', $jam->id)
@@ -180,15 +194,15 @@ class ImporJadwalCsv implements ProsesImpor
             $this->ringkasan['mapel_baru'][] = $namaMapel;
         }
 
-        $status = ! $ada ? 'baru' : (($mapel && $ada->mata_pelajaran_id === $mapel->id && $ada->guru_id === $guru->id) ? 'tetap' : 'berubah');
+        $status = ! $ada ? 'baru' : (($mapel && $ada->mata_pelajaran_id === $mapel->id && $ada->guru_id === $guru->id && $ada->kelompok_agama === $kelompok) ? 'tetap' : 'berubah');
 
         if ($tulis && $status !== 'tetap') {
-            DB::transaction(function () use (&$mapel, $namaMapel, $kelas, $hari, $jam, $guru) {
+            DB::transaction(function () use (&$mapel, $namaMapel, $kelas, $hari, $jam, $guru, $ada, $kelompok) {
                 $mapel ??= $this->buatMapel($namaMapel);
-                JadwalPelajaran::query()->updateOrCreate(
-                    ['kelas_id' => $kelas->id, 'hari' => $hari->value, 'jam_pelajaran_id' => $jam->id],
-                    ['mata_pelajaran_id' => $mapel->id, 'guru_id' => $guru->id],
-                );
+                $nilai = ['mata_pelajaran_id' => $mapel->id, 'guru_id' => $guru->id, 'kelompok_agama' => $kelompok];
+                $ada !== null
+                    ? $ada->update($nilai)
+                    : JadwalPelajaran::query()->create(['kelas_id' => $kelas->id, 'hari' => $hari->value, 'jam_pelajaran_id' => $jam->id] + $nilai);
             });
         }
 

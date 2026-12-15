@@ -82,11 +82,11 @@ it('guru dicocokkan lewat kode aSc dan "A / B" memakai orang pertama yang dikena
         ->and(JadwalPelajaran::query()->where('jam_pelajaran_id', $this->d['jam'][2]->id)->first()->guru_id)->toBe($this->d['siti']->id);
 });
 
-it('pelajaran dengan beberapa guru hanya mencatat guru pertama dan memberi peringatan', function () use ($guruAsc) {
+it('pelajaran agama dengan beberapa guru tanpa isian agama hanya mencatat guru pertama dan memberi peringatan', function () use ($guruAsc) {
     $impor = pratinjauAsc($guruAsc, [['L1', 1, '10000']], [['L1', 'M3', ['C1'], ['G1', 'G2']]]);
 
-    expect($impor->ringkasan['baru'])->toBe(1)->and($impor->ringkasan['peringatan'])->toBe(1)
-        ->and(collect($impor->masalah)->first()['pesan'])->toContain('Budi Santoso, S.Pd., M.Pd ; Siti Aminah, S.Pd.');
+    expect($impor->ringkasan['baru'])->toBe(1)->and($impor->ringkasan['peringatan'])->toBe(2)
+        ->and(collect($impor->masalah)->pluck('pesan')->join(' | '))->toContain('Budi Santoso, S.Pd., M.Pd ; Siti Aminah, S.Pd.');
     terapkanAsc($impor);
     expect(JadwalPelajaran::query()->first()->guru_id)->toBe($this->d['budi']->id);
 });

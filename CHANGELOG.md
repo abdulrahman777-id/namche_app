@@ -2,6 +2,12 @@
 
 Dokumen keputusan rinci per fase ada di `docs/FASE-N.md`.
 
+## Pelajaran agama dibagi per agama
+- Jadwal pelajaran punya kolom baru **Untuk siswa beragama** (Islam, Kristen, Katolik, Hindu, Buddha, Konghucu). Satu kelas boleh punya **beberapa guru pada jam yang sama**, masing-masing untuk satu agama; bentrok tetap dicegah (agama yang sama dua kali, guru yang sama di dua kelompok, atau jam biasa yang bertumpuk). Migrasi menambah `guru.agama`, `jadwal_pelajaran.kelompok_agama`, dan mengganti unique kelas+hari+jam agar memperhitungkan kelompok. **Jalankan `php artisan migrate --force`.**
+- **Presensi per agama**: daftar siswa pada sesi pelajaran agama hanya siswa seagama dengan kelompok jadwalnya (penulisan Dapodik seperti "Katholik" atau "Kristen Protestan" dikenali). Sesi biasa tidak berubah. Rekap wali kelas menampilkan agama kelompok di kepala kolom.
+- **Impor aSc**: pelajaran agama yang diajar beberapa guru dipecah menjadi satu jadwal per guru bila semua guru dikenali, punya **agama** (kolom baru di data Guru; terisi otomatis dari kolom Agama pada impor Dapodik PTK, atau isi manual di Data Induk → Guru) dan agamanya berbeda. Bila tidak, tetap hanya guru pertama dengan peringatan yang menyebut sebabnya. Impor ulang mengambil alih jadwal lama (satu guru tanpa agama) tanpa menggandakan.
+- Laporan **Kelengkapan data** mendapat kelompok *Pelajaran agama*: guru agama tanpa isian agama, agama siswa yang tidak dikenali, dan siswa yang agamanya tidak punya guru pada kelasnya.
+
 ## Kelengkapan data master
 - Halaman baru **Data Induk → Kelengkapan data** (dan perintah `php artisan data:periksa [--json]`): laporan hanya-baca tentang apa yang masih kurang, dengan jumlah, contoh nama, dan langkah perbaikannya. Tingkat **Perlu** (fitur tidak berjalan benar) dan **Saran** (sebaiknya dilengkapi).
 - Yang diperiksa: tahun ajaran/semester aktif, profil sekolah, kalender; kelas tanpa siswa/wali/Guru BK/jadwal; siswa tanpa kelas/akun/orang tua/WA orang tua/NIS/agama; guru tanpa akun/WA/NIP; jam pelajaran, jadwal yang memakai jam tidak berlaku pada harinya, guru di jadwal tanpa penugasan mengajar; bidang Waka dan hari piket kosong; jumlah Super Admin, Kepala Sekolah, dan Admin/TU. Tanpa migrasi; data tidak diubah.

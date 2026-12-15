@@ -63,6 +63,7 @@
                         @foreach ($sesi as $x)
                             <th scope="col" class="px-2 py-2 text-center" title="{{ $x->jadwal->mataPelajaran->nama }} · {{ $x->guruAktual->nama }}">
                                 {{ $x->jadwal->jamPelajaran->urutan }}<span class="block normal-case text-[10px] font-normal">{{ \Illuminate\Support\Str::limit($x->jadwal->mataPelajaran->nama, 8, '') }}</span>
+                                @if ($x->jadwal->kelompok_agama)<span class="block normal-case text-[10px] font-normal text-brand-700">{{ \App\Enums\Agama::tryFrom($x->jadwal->kelompok_agama)?->label() }}</span>@endif
                             </th>
                         @endforeach
                         <th scope="col" class="px-2 py-2 text-center">A</th>

@@ -2,6 +2,7 @@
 
 namespace App\Imports\Jadwal;
 
+use App\Enums\Agama;
 use App\Enums\Hari;
 use App\Imports\Dapodik\NamaKolom;
 use App\Models\Guru;
@@ -15,8 +16,8 @@ use RuntimeException;
  *  - nama kelas "10 E-1" dicocokkan dengan "X E-1" (10/11/12 = X/XI/XII);
  *  - nama guru dicocokkan tanpa gelar dan tanda baca ("Sri Moerni, S.Pd., M.Pd" = "Sri Moerni");
  *  - jam ke- aSc harus sudah ada di tabel Jam pelajaran (jenis Pelajaran) dengan nomor yang sama untuk setiap hari yang dipakai;
- *  - pelajaran dengan lebih dari satu guru (mis. Pendidikan Agama dibagi per agama) hanya mencatat guru pertama,
- *    sebab jadwal aplikasi menyimpan satu guru per kelas per jam; sisanya dilaporkan sebagai peringatan.
+ *  - pelajaran agama dengan beberapa guru dipecah per agama bila setiap guru dikenali dan agamanya (data Guru) berbeda;
+ *    pelajaran lain dengan lebih dari satu guru hanya mencatat guru pertama (sisanya dilaporkan sebagai peringatan).
  */
 class ImporAscXml extends ImporJadwalCsv
 {
@@ -69,7 +70,76 @@ class ImporAscXml extends ImporJadwalCsv
             }
         }
 
-        return $baris;
+        return $this->bagiPerAgama($baris);
+    }
+
+    /**
+     * Pelajaran agama yang diajar beberapa guru (satu per agama) dipecah menjadi satu baris per guru dengan kelompok agamanya,
+     * bila setiap guru dikenali, punya agama (data Guru), dan agamanya berbeda. Selain itu tetap satu guru (yang pertama).
+     *
+     * @param  list<array<string, mixed>>  $baris
+     * @return list<array<string, mixed>>
+     */
+    private function bagiPerAgama(array $baris): array
+    {
+        $hasil = [];
+        $pecah = [];
+        foreach ($baris as $b) {
+            $semua = $b['guru_semua'] ?? [];
+            if (count($semua) < 2 || preg_match('/agama/i', (string) ($b['mapel'] ?? '')) !== 1) {
+                $hasil[] = $b;
+
+                continue;
+            }
+
+            $kunci = implode('|', $semua);
+            if (! array_key_exists($kunci, $pecah)) {
+                $pecah[$kunci] = $this->kelompokGuru($semua);
+            }
+            if ($pecah[$kunci] === null) {
+                $hasil[] = $b;
+
+                continue;
+            }
+            foreach ($pecah[$kunci] as $nama => $agama) {
+                $hasil[] = ['guru' => $nama, 'guru_lain' => null, 'guru_semua' => [$nama], 'kelompok' => $agama] + $b;
+            }
+        }
+
+        return $hasil;
+    }
+
+    /**
+     * @param  list<string>  $nama
+     * @return array<string, string>|null nama guru => agama; null bila tidak dapat dibagi per agama
+     */
+    private function kelompokGuru(array $nama): ?array
+    {
+        $peta = [];
+        $kurang = [];
+        foreach ($nama as $n) {
+            $guru = $this->cariGuru($n);
+            $agama = $guru instanceof Guru ? Agama::tryFrom((string) $guru->agama) : null;
+            if ($agama === null) {
+                $kurang[] = $n;
+
+                continue;
+            }
+            $peta[$n] = $agama->value;
+        }
+
+        if ($kurang !== []) {
+            $this->catat(0, implode(' ; ', $nama), 'Pelajaran agama dengan beberapa guru tidak dibagi per agama karena guru berikut belum dikenali atau belum diisi agamanya: '.implode(', ', $kurang).'. Isi agama di data Guru, lalu impor ulang. Sementara hanya guru pertama yang dicatat.', 'peringatan');
+
+            return null;
+        }
+        if (count(array_unique($peta)) !== count($peta)) {
+            $this->catat(0, implode(' ; ', $nama), 'Pelajaran agama dengan beberapa guru tidak dibagi per agama karena ada guru dengan agama yang sama ('.implode(', ', $nama).'). Hanya guru pertama yang dicatat.', 'peringatan');
+
+            return null;
+        }
+
+        return $peta;
     }
 
     protected function proses(array $baris, int $nomor, bool $tulis): ?string
