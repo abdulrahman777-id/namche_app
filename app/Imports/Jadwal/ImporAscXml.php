@@ -20,7 +20,7 @@ use RuntimeException;
  */
 class ImporAscXml extends ImporJadwalCsv
 {
-    private const ROMAWI = ['10' => 'X', '11' => 'XI', '12' => 'XII'];
+    public const ROMAWI = ['10' => 'X', '11' => 'XI', '12' => 'XII'];
 
     /** @var array<string, list<Guru>>|null nama tanpa gelar => guru */
     private ?array $petaGuru = null;

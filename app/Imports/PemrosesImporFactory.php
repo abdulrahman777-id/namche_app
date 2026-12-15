@@ -10,6 +10,7 @@ use App\Imports\JamPelajaran\ImporJamPelajaran;
 use App\Imports\Kalender\ImporKalender;
 use App\Imports\Karyawan\ImporKaryawan;
 use App\Imports\MataPelajaran\ImporMataPelajaran;
+use App\Imports\Penugasan\ImporPenugasan;
 use App\Imports\Ruang\ImporRuang;
 
 /** Memilih pemroses impor sesuai jenis berkas. */
@@ -26,6 +27,7 @@ class PemrosesImporFactory
             JenisImpor::JamPelajaran => app(ImporJamPelajaran::class),
             JenisImpor::Kalender => app(ImporKalender::class),
             JenisImpor::AscXml => app(ImporAscXml::class),
+            JenisImpor::Penugasan => app(ImporPenugasan::class),
         };
     }
 }

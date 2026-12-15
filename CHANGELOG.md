@@ -2,6 +2,12 @@
 
 Dokumen keputusan rinci per fase ada di `docs/FASE-N.md`.
 
+## Impor penugasan guru (wali kelas, Guru BK, Waka, guru piket)
+- Jenis impor baru **Penugasan** (Impor → Unduh template → *Template penugasan guru*; juga bisa diunduh dari menu yang sama). Satu baris = satu penugasan pada **tahun ajaran aktif**; kolom: Jenis Penugasan (daftar pilihan), Guru, Kelas, Bidang Waka, Hari Piket.
+- **Wali Kelas**: satu kelas satu wali; bila kelas sudah punya wali lain, wali lama diganti dan dicatat sebagai peringatan (peran wali lama dicabut bila ia tidak memegang kelas lain). **Guru BK**: satu atau beberapa kelas dipisahkan titik koma. **Waka**: bidang (Kurikulum, Kesiswaan, Sarpras, ...; "Waka Kurikulum" juga dikenali). **Guru Piket**: satu atau beberapa hari.
+- Guru dicocokkan lewat nama (gelar boleh dihilangkan), NIP, NIK, atau kode aSc; nama yang cocok untuk dua guru ditolak. Kelas dicocokkan lewat nama/kode aSc ("10 E-1" = "X E-1"). Peran akun guru diberikan otomatis seperti saat menambah lewat menu Penugasan.
+- Hanya menambah/mengganti wali kelas; penugasan yang tidak ada di berkas tidak dihapus. Aman diulang. Tanpa migrasi.
+
 ## Jam pelajaran berbeda per hari (Senin–Kamis dan Jumat)
 - **Jam pelajaran kini punya rentang hari** (kolom baru `hari_mulai`/`hari_selesai`; jam yang sudah ada otomatis berlaku Setiap hari). Nomor jam ke- boleh sama untuk kelompok hari berbeda (mis. jam ke-2 Senin–Kamis 07.45–08.30 dan jam ke-2 Jumat 07.45–08.20); tumpang tindih hanya diperiksa pada hari yang beririsan. Unique `urutan` diganti unique (urutan, hari mulai, hari selesai). **Jalankan `php artisan migrate --force`.**
 - **Jenis baru "Kegiatan"** untuk tadarus/kerohanian, senam/literasi, dan semutlis: tercatat sebagai waktu tetapi tidak dapat dijadwalkan. Nomor jam ke- boleh 0–20.

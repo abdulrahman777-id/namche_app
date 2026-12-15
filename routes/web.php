@@ -13,6 +13,7 @@ use App\Http\Controllers\UnduhTemplateJamPelajaranController;
 use App\Http\Controllers\UnduhTemplateKalenderController;
 use App\Http\Controllers\UnduhTemplateKaryawanController;
 use App\Http\Controllers\UnduhTemplateMataPelajaranController;
+use App\Http\Controllers\UnduhTemplatePenugasanController;
 use App\Http\Controllers\UnduhTemplateRuangController;
 use App\Livewire\Beranda;
 use App\Livewire\Bk\CatatanSiswa;
@@ -113,6 +114,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/alat/template-guru', UnduhTemplateGuruController::class)->name('template-guru.unduh');
         Route::get('/alat/template-karyawan', UnduhTemplateKaryawanController::class)->name('template-karyawan.unduh');
         Route::get('/alat/template-ruang', UnduhTemplateRuangController::class)->name('template-ruang.unduh');
+        Route::get('/alat/template-penugasan', UnduhTemplatePenugasanController::class)->name('template-penugasan.unduh');
         Route::get('/alat/impor/{impor}/masalah', UnduhMasalahImporController::class)->name('impor.masalah');
     });
 });
