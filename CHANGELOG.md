@@ -2,6 +2,9 @@
 
 Dokumen keputusan rinci per fase ada di `docs/FASE-N.md`.
 
+## Dokumentasi impor data awal
+- Panduan baru **docs/IMPOR-DATA-AWAL.md** (urutan impor, jam per hari, pelajaran agama, template penugasan, pemeriksaan kelengkapan, pemecahan masalah); panduan pengguna dan daftar prasyarat uji coba diperbarui. Tanpa perubahan kode.
+
 ## Pelajaran agama dibagi per agama
 - Jadwal pelajaran punya kolom baru **Untuk siswa beragama** (Islam, Kristen, Katolik, Hindu, Buddha, Konghucu). Satu kelas boleh punya **beberapa guru pada jam yang sama**, masing-masing untuk satu agama; bentrok tetap dicegah (agama yang sama dua kali, guru yang sama di dua kelompok, atau jam biasa yang bertumpuk). Migrasi menambah `guru.agama`, `jadwal_pelajaran.kelompok_agama`, dan mengganti unique kelas+hari+jam agar memperhitungkan kelompok. **Jalankan `php artisan migrate --force`.**
 - **Presensi per agama**: daftar siswa pada sesi pelajaran agama hanya siswa seagama dengan kelompok jadwalnya (penulisan Dapodik seperti "Katholik" atau "Kristen Protestan" dikenali). Sesi biasa tidak berubah. Rekap wali kelas menampilkan agama kelompok di kepala kolom.

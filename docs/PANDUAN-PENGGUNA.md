@@ -47,6 +47,9 @@ Panel admin (`/admin`) — masuk dengan **email**, password, dan **kode 6 angka 
 - **Pengaturan → Akun**: tab *Data akun* menampilkan akun guru/staf beserta peran jabatan dan status 2FA (atur ulang password di sini); tab *Password awal* untuk mencetak password awal (hanya bisa dibuka **sekali**; simpan sebagai PDF). **Pengaturan → Data sekolah**: nama, NPSN, alamat, kontak.
 - **Presensi**: sesi pembelajaran (guru pengganti), perizinan (pantau). **Pengaturan**: batas pengisian, izin susulan, ambang alpa.
 - **Nomor WhatsApp orang tua**: *Pengguna* → *Siswa* → ubah siswa → tab *Orang tua*; tandai terverifikasi bila sudah dipastikan. Nomor guru diisi di *Pengguna* → *Guru* (untuk kabar pengajuan izin).
+- **Impor data awal dan pembaruan**: urutan lengkap (Dapodik, jam per hari, kalender, aSc, penugasan) ada di **docs/IMPOR-DATA-AWAL.md**. Template tambahan: *mata pelajaran*, *jam pelajaran* (kolom Hari; jenis Pelajaran/Istirahat/Kegiatan), *kalender pendidikan*, dan *penugasan guru* (wali kelas, Guru BK, Waka, piket). Jadwal dapat diimpor dari ekspor **XML aSc Timetables**; setelahnya tombol **Buat dari jadwal** di Penugasan → Guru mengajar membuat penugasan otomatis.
+- **Pelajaran agama per agama**: di *Jadwal pelajaran* isi kolom *Untuk siswa beragama* bila satu kelas punya beberapa guru agama pada jam yang sama; presensinya hanya memuat siswa seagama. Isi **Agama** pada data Guru agar impor aSc memecahnya otomatis.
+- **Kelengkapan data**: *Data Induk → Kelengkapan data* menunjukkan yang masih kurang (kelas tanpa wali, siswa tanpa kelas, jadwal tanpa penugasan, dst.) beserta langkah perbaikannya; di server: `php artisan data:periksa`.
 - **Pengumuman**: *Pengumuman → Tulis pengumuman* (sasaran semua/angkatan/kelas; WhatsApp opsional).
 
 ## Super Admin
@@ -60,3 +63,4 @@ Seperti Admin/TU, ditambah: **Pengaturan → Akun → Data akun** (*Buat akun st
 | Kode WhatsApp tidak datang | Tunggu 1–2 menit, tekan *Kirim ulang kode* (maks 5/jam); bila tetap, hubungi TU untuk verifikasi manual |
 | Sesi tidak bisa diisi | Lewat batas H+1 (minta wali kelas koreksi) atau Anda bukan guru sesi itu |
 | Pita "offline" | Periksa internet; data yang tampil adalah salinan terakhir |
+| Semua admin lupa password | Di server: `sudo -u www-data php artisan akun:reset-password <username>` (password acak tampil sekali, wajib diganti); ponsel autentikator hilang: `akun:reset-2fa <username>` |

@@ -5,6 +5,7 @@ Tujuan: membuktikan aplikasi dipakai nyata oleh guru, siswa, dan orang tua tanpa
 ## Prasyarat (H-14 s.d. H-1)
 - [ ] Staging/produksi di VPS dengan HTTPS, backup harian, **uji pemulihan lulus**, `kesehatan:periksa` hijau (docs/OPERASIONAL.md).
 - [ ] Impor Dapodik guru dan siswa **dengan berkas asli** (ditunda sampai fase ini); periksa laporan masalah, tidak ada kelas/siswa ganda. Impor jadwal untuk kelas uji coba.
+- [ ] Data master lengkap menurut **docs/IMPOR-DATA-AWAL.md**: `php artisan data:periksa` **tanpa temuan tingkat Perlu** (kelas punya wali dan jadwal, guru punya akun, jam pelajaran Senin–Kamis dan Jumat benar, agama guru agama terisi).
 - [ ] Pilih **2–3 kelas** (usul: 1 kelas X, 1 XI, 1 XII; wali kelas yang melek teknologi) dan guru pengajarnya, ±100 siswa, ±15 guru.
 - [ ] Token Fonnte diisi, perangkat terhubung, nomor khusus sekolah; pesan uji berhasil. **Kuota Fonnte** cukup untuk tiga minggu.
 - [ ] **Persetujuan orang tua**: surat pemberitahuan tentang data yang diproses (nama, presensi, nomor WhatsApp) dan tujuannya; orang tua boleh menolak WhatsApp (tetap melihat lewat aplikasi).
