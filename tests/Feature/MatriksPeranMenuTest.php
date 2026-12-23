@@ -58,7 +58,7 @@ it('menu aplikasi setiap peran sesuai matriks', function () {
         'kepala_sekolah' => ['dashboard', 'pengumuman', 'jurnal', 'supervisi', 'bk'],
         'waka_kesiswaan' => ['dashboard', 'persetujuan', 'izin_mengajar', 'pengumuman', 'supervisi'],
         'waka_kurikulum' => ['dashboard', 'persetujuan', 'izin_mengajar', 'pengumuman', 'jurnal', 'supervisi'],
-        'wali_kelas' => ['dashboard', 'persetujuan', 'izin_mengajar', 'pengumuman', 'rekap', 'jurnal'],
+        'wali_kelas' => ['dashboard', 'persetujuan', 'izin_mengajar', 'pengumuman', 'rekap', 'jurnal', 'rujukan'],
         'guru' => ['sesi', 'persetujuan', 'izin_mengajar', 'pengumuman'],
         'guru_bk' => ['dashboard', 'persetujuan', 'izin_mengajar', 'pengumuman', 'bk'],
         'siswa' => ['presensi', 'izin', 'pengumuman'],

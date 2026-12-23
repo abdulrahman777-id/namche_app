@@ -18,6 +18,8 @@ use App\Http\Controllers\UnduhTemplateRuangController;
 use App\Livewire\Beranda;
 use App\Livewire\Bk\CatatanSiswa;
 use App\Livewire\Bk\DaftarSiswaBk;
+use App\Livewire\Bk\RujukanMasuk;
+use App\Livewire\Bk\RujukanSaya;
 use App\Livewire\Dashboard\KehadiranSekolah;
 use App\Livewire\GantiPassword;
 use App\Livewire\Guru\IsiSesi;
@@ -88,6 +90,8 @@ Route::middleware('auth')->group(function () {
         Route::middleware('modul:bk')->group(function () {
             Route::get('/bk', DaftarSiswaBk::class)->name('bk');
             Route::get('/bk/siswa/{siswa}', CatatanSiswa::class)->name('bk.siswa')->whereNumber('siswa');
+            Route::get('/bk/rujukan', RujukanMasuk::class)->name('bk.rujukan');
+            Route::get('/rujukan', RujukanSaya::class)->name('rujukan');
         });
         Route::middleware('modul:presensi_jurnal')->group(function () {
             Route::get('/supervisi', KehadiranGuru::class)->name('supervisi');

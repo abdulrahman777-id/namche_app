@@ -25,6 +25,8 @@ Buka alamat aplikasi di ponsel atau komputer. Di ponsel, pilih **Tambahkan ke la
 4. **Persetujuan izin**: izin per jam untuk jam Anda muncul di *Persetujuan izin*; menolak wajib disertai catatan.
 5. Tidak bisa mengajar? Minta Waka Kurikulum atau tata usaha menugaskan guru pengganti; guru pengganti langsung dapat mengisi sesi itu.
 
+- **Rujuk siswa ke BK** (guru pengajar dan wali kelas, untuk siswa di kelas yang diampu/diajar): menu *Rujuk siswa ke BK* → pilih kelas, siswa, jenis masalah, tulis alasan singkat → *Kirim rujukan*. Status (*Menunggu BK*, *Diterima BK*, *Ditolak* beserta catatan BK) terlihat di halaman yang sama; rujukan yang belum diputuskan dapat ditarik. Alasan hanya terbaca Anda dan Guru BK kelas itu.
+
 ## Guru piket
 Pada hari piket Anda, *Persetujuan izin* memuat seluruh pengajuan izin per jam hari itu; Anda menyetujui satu kali untuk seluruh jam pada pengajuan. Menolak wajib disertai catatan.
 
@@ -34,7 +36,7 @@ Pada hari piket Anda, *Persetujuan izin* memuat seluruh pengajuan izin per jam h
 
 ## Guru BK
 - **Bimbingan konseling**: daftar siswa kelas penugasan dengan pola ketidakhadiran; buka siswa untuk menulis catatan (jenis, isi, tindak lanjut). **Catatan hanya terbaca Anda dan Kepala Sekolah.** Jangan menulis data yang tidak perlu.
-- **Status kasus dan pengingat**: tiap catatan berstatus *Terbuka*, *Dalam penanganan*, atau *Selesai*, dengan tanggal *Tindak lanjut pada* (opsional). Ubah cepat lewat tombol di riwayat catatan (*Tandai dalam penanganan*, *Tandai selesai*, *Buka kembali*). Saat tanggal tindak lanjut tiba, menu **BK** di Beranda menampilkan angka "tindak lanjut jatuh tempo". Tab **Kasus berjalan** di halaman BK mengurutkan kasus dari tanggal terdekat; Kepala Sekolah melihat semua kasus berjalan (hanya baca).
+- **Status kasus dan pengingat**: tiap catatan berstatus *Terbuka*, *Dalam penanganan*, atau *Selesai*, dengan tanggal *Tindak lanjut pada* (opsional). Ubah cepat lewat tombol di riwayat catatan (*Tandai dalam penanganan*, *Tandai selesai*, *Buka kembali*). Saat tanggal tindak lanjut tiba, menu **BK** di Beranda menampilkan angka "tindak lanjut jatuh tempo". **Rujukan masuk** (tautan di halaman BK, angkanya juga tampil di menu BK): rujukan dari wali kelas dan guru pengajar di kelas penugasan Anda. *Terima sebagai kasus* membuat catatan berstatus *Terbuka* atas nama Anda (isinya salinan alasan rujukan; ubah dan lengkapi seperlunya); *Tolak* wajib disertai alasan yang terlihat pengirim. Kepala Sekolah tidak membaca rujukan, hanya catatan BK. Tab **Kasus berjalan** di halaman BK mengurutkan kasus dari tanggal terdekat; Kepala Sekolah melihat semua kasus berjalan (hanya baca).
 
 ## Waka
 - **Waka Kesiswaan**: menyetujui dispensasi sekolah. **Waka Kurikulum**: *Supervisi mengajar* (jadwal vs sesi terisi, jurnal, guru pengganti) dan jurnal seluruh sekolah. Semua Waka: dashboard kehadiran, pengumuman.

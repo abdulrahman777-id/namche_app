@@ -7,6 +7,7 @@ use App\Models\Rombel;
 use App\Models\User;
 use App\Services\Bk\KasusBk;
 use App\Services\Bk\LingkupBk;
+use App\Services\Bk\LingkupRujukan;
 use App\Services\Bk\PolaKetidakhadiran;
 use App\Services\PenugasanService;
 use Illuminate\Contracts\View\View;
@@ -32,7 +33,7 @@ class DaftarSiswaBk extends Component
         abort_unless($lingkup->berhak($this->pengguna()), 403);
     }
 
-    public function render(LingkupBk $lingkup, PolaKetidakhadiran $pola, PenugasanService $penugasan, KasusBk $kasus): View
+    public function render(LingkupBk $lingkup, PolaKetidakhadiran $pola, PenugasanService $penugasan, KasusBk $kasus, LingkupRujukan $rujukan): View
     {
         $pengguna = $this->pengguna();
         abort_unless($lingkup->berhak($pengguna), 403);
@@ -40,8 +41,10 @@ class DaftarSiswaBk extends Component
         $kelasOpsi = $lingkup->kelasOpsi($pengguna);
         $kelasIds = $this->kelasId !== '' && $kelasOpsi->has((int) $this->kelasId) ? [(int) $this->kelasId] : $kelasOpsi->keys()->map(fn ($i) => (int) $i)->all();
 
+        $jumlahRujukanBaru = $rujukan->penerima($pengguna) ? $rujukan->jumlahBaru($pengguna) : null;
+
         if ($this->tampilan === 'kasus') {
-            return $this->tampilKasus($kasus, $kelasOpsi, $kelasIds, $lingkup->pembaca($pengguna));
+            return $this->tampilKasus($kasus, $kelasOpsi, $kelasIds, $lingkup->pembaca($pengguna), $jumlahRujukanBaru);
         }
 
         $jendela = $pola->jendelaHari();
@@ -58,7 +61,7 @@ class DaftarSiswaBk extends Component
 
         return view('livewire.bk.daftar-siswa-bk', [
             'siswa' => $siswa, 'catatan' => $catatan, 'kelasOpsi' => $kelasOpsi, 'jendela' => $jendela,
-            'bacaSaja' => $lingkup->pembaca($pengguna), 'kasus' => collect(), 'siswaKelas' => collect(),
+            'bacaSaja' => $lingkup->pembaca($pengguna), 'kasus' => collect(), 'siswaKelas' => collect(), 'jumlahRujukanBaru' => $jumlahRujukanBaru,
         ]);
     }
 
@@ -66,7 +69,7 @@ class DaftarSiswaBk extends Component
      * @param  Collection<int, string>  $kelasOpsi
      * @param  list<int>  $kelasIds
      */
-    private function tampilKasus(KasusBk $kasus, Collection $kelasOpsi, array $kelasIds, bool $bacaSaja): View
+    private function tampilKasus(KasusBk $kasus, Collection $kelasOpsi, array $kelasIds, bool $bacaSaja, ?int $jumlahRujukanBaru): View
     {
         $pengguna = $this->pengguna();
         $siswaKelas = Rombel::query()->whereNull('tanggal_selesai')->whereIn('kelas_id', $kelasIds)->pluck('kelas_id', 'siswa_id');
@@ -76,7 +79,7 @@ class DaftarSiswaBk extends Component
 
         return view('livewire.bk.daftar-siswa-bk', [
             'siswa' => collect(), 'catatan' => collect(), 'kelasOpsi' => $kelasOpsi, 'jendela' => 0, 'bacaSaja' => $bacaSaja,
-            'kasus' => $daftar, 'siswaKelas' => $siswaKelas,
+            'kasus' => $daftar, 'siswaKelas' => $siswaKelas, 'jumlahRujukanBaru' => $jumlahRujukanBaru,
         ]);
     }
 

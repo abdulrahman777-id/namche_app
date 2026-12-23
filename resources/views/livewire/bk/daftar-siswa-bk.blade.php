@@ -4,6 +4,13 @@
         <p class="text-sm text-slate-600">Pola ketidakhadiran {{ $jendela }} hari terakhir @if ($bacaSaja) · hanya baca @endif</p>
     </div>
 
+    @if ($jumlahRujukanBaru !== null)
+        <a href="{{ route('bk.rujukan') }}" class="flex min-h-11 items-center justify-between rounded-2xl bg-white px-4 py-3 text-sm font-semibold text-brand-800 shadow-sm ring-1 ring-brand-100 hover:bg-brand-50">
+            <span>Rujukan masuk</span>
+            <span class="rounded-full px-2 py-0.5 text-xs ring-1 {{ $jumlahRujukanBaru > 0 ? 'bg-amber-50 text-amber-900 ring-amber-200' : 'bg-slate-50 text-slate-600 ring-slate-200' }}">{{ $jumlahRujukanBaru }} baru</span>
+        </a>
+    @endif
+
     <div class="grid grid-cols-2 gap-2" role="group" aria-label="Tampilan">
         @foreach (['siswa' => 'Pola kehadiran', 'kasus' => 'Kasus berjalan'] as $nilai => $teks)
             <button type="button" wire:click="$set('tampilan', '{{ $nilai }}')" aria-pressed="{{ $tampilan === $nilai ? 'true' : 'false' }}"

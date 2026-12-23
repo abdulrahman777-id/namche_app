@@ -2,6 +2,10 @@
 
 Dokumen keputusan rinci per fase ada di `docs/FASE-N.md`.
 
+## BK lanjutan: rujukan ke BK
+- Migrasi `2026_12_23_000001_buat_rujukan_bk` (tabel `rujukan_bk`). Wali kelas dan guru pengajar (penugasan mengajar tahun ajaran aktif) merujuk siswa kelasnya lewat menu **Rujuk siswa ke BK**; Guru BK kelas itu menerima (otomatis menjadi catatan BK berstatus terbuka milik penerima) atau menolak dengan alasan wajib di **Rujukan masuk**. Pengirim dapat menarik rujukan yang belum diputuskan; satu siswa hanya satu rujukan menunggu per pengirim.
+- Tanpa izin (permission) baru, jadi tidak perlu `db:seed`; akses ditentukan penugasan. Kepala Sekolah tidak membaca rujukan. Audit tanpa isi. Angka rujukan baru tampil di menu BK. Tes: `tests/Feature/Fase7/RujukanBkTest.php`.
+
 ## BK lanjutan: status kasus dan pengingat tindak lanjut
 - Migrasi `2026_12_22_000001_status_kasus_bk`: kolom `status` (terbuka, ditangani, selesai) dan `tanggal_tindak_lanjut` pada `catatan_bk`; catatan lama menjadi "terbuka" tanpa tanggal sehingga tidak memicu pengingat.
 - Formulir catatan: status dan tanggal tindak lanjut (tidak boleh sebelum tanggal catatan; status selesai mengosongkan tanggal). Tombol cepat ubah status (`UbahStatusKasusBk`, tercatat di audit tanpa isi).
