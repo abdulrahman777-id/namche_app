@@ -7,6 +7,7 @@ use App\Enums\Peran;
 use App\Enums\StatusIzin;
 use App\Models\IzinMengajar;
 use App\Models\User;
+use App\Services\Bk\KasusBk;
 use App\Services\Bk\LingkupBk;
 use App\Services\Dashboard\LingkupDashboard;
 use App\Services\Izin\AntreanPersetujuan;
@@ -25,6 +26,7 @@ class MenuAplikasi
         private PenugasanService $penugasan,
         private LingkupDashboard $lingkup,
         private LingkupBk $lingkupBk,
+        private KasusBk $kasusBk,
         private AntreanPersetujuan $antrean,
         private AudiensPengumuman $audiens,
         private AksesModul $modul,
@@ -70,6 +72,7 @@ class MenuAplikasi
 
         $jumlahPersetujuan = fn () => $denganAngka ? $this->antrean->jumlah($user) : 0;
         $izinMengajarMenunggu = fn () => $denganAngka && $guruId() !== null ? IzinMengajar::query()->where('guru_id', $guruId())->where('status', StatusIzin::Diajukan->value)->count() : 0;
+        $bkJatuhTempo = fn () => $denganAngka ? $this->kasusBk->jumlahJatuhTempo($user) : 0;
         $pengumumanBaru = fn () => $denganAngka ? $this->audiens->untuk($user)->where('created_at', '>=', now()->subDays(3))->count() : 0;
 
         $daftar = [
@@ -83,7 +86,7 @@ class MenuAplikasi
             [fn () => $user->can(Izin::KoreksiPresensi->value) && ($user->hasRole(Peran::SuperAdmin->value) || $punyaKelasWali()), 'rekap', 'Rekap kelas dan koreksi presensi', 'Rekap', fn () => 'Ringkasan kelas perwalian Anda', 'wali.rekap', 'table-cells', 'daun', fn () => 0],
             [fn () => $pimpinan() || $wakaKurikulum() || ($user->can(Izin::LihatJurnalKelas->value) && $punyaKelasWali()), 'jurnal', 'Jurnal mengajar', 'Jurnal', fn () => 'Catatan materi dari setiap sesi', 'jurnal', 'book-open', 'toska', fn () => 0],
             [fn () => $pimpinan() || $user->can(Izin::LihatPresensiSemua->value) || $wakaKurikulum(), 'supervisi', 'Supervisi mengajar', 'Supervisi', fn () => 'Kehadiran guru dan guru pengganti', 'supervisi', 'clipboard-document-list', 'toska', fn () => 0],
-            [fn () => $this->lingkupBk->berhak($user), 'bk', 'Bimbingan konseling', 'BK', fn () => 'Catatan siswa bimbingan', 'bk', 'chat-bubble-left-right', 'saga', fn () => 0],
+            [fn () => $this->lingkupBk->berhak($user), 'bk', 'Bimbingan konseling', 'BK', fn ($n) => $n > 0 ? $n.' tindak lanjut jatuh tempo' : 'Catatan siswa bimbingan', 'bk', 'chat-bubble-left-right', 'saga', $bkJatuhTempo],
         ];
 
         // Menu milik modul hanya muncul bila modulnya menyala dan pengguna termasuk di dalamnya (diperiksa lebih dulu: murah).

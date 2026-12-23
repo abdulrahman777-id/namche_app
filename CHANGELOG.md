@@ -2,6 +2,12 @@
 
 Dokumen keputusan rinci per fase ada di `docs/FASE-N.md`.
 
+## BK lanjutan: status kasus dan pengingat tindak lanjut
+- Migrasi `2026_12_22_000001_status_kasus_bk`: kolom `status` (terbuka, ditangani, selesai) dan `tanggal_tindak_lanjut` pada `catatan_bk`; catatan lama menjadi "terbuka" tanpa tanggal sehingga tidak memicu pengingat.
+- Formulir catatan: status dan tanggal tindak lanjut (tidak boleh sebelum tanggal catatan; status selesai mengosongkan tanggal). Tombol cepat ubah status (`UbahStatusKasusBk`, tercatat di audit tanpa isi).
+- `KasusBk`: kasus berjalan dan jumlah jatuh tempo; angka muncul pada menu BK di Beranda bagi Guru BK. Halaman BK punya tab **Kasus berjalan** (Guru BK: catatannya sendiri; Kepala Sekolah: semua, hanya baca). Hak akses tidak berubah.
+- Tes pada `tests/Feature/Fase7/BkTest.php`.
+
 ## Dokumentasi impor data awal
 - Panduan baru **docs/IMPOR-DATA-AWAL.md** (urutan impor, jam per hari, pelajaran agama, template penugasan, pemeriksaan kelengkapan, pemecahan masalah); panduan pengguna dan daftar prasyarat uji coba diperbarui. Tanpa perubahan kode.
 

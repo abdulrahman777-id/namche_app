@@ -43,6 +43,21 @@
                 <textarea id="tindak" wire:model="tindakLanjut" rows="3" class="block w-full rounded-lg border border-slate-300 px-3 py-2 text-base focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/30"></textarea>
                 @error('tindak_lanjut') <p class="mt-1 text-sm text-red-700" role="alert">{{ $message }}</p> @enderror
             </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label for="status" class="mb-1 block text-sm font-medium">Status kasus</label>
+                    <select id="status" wire:model="status" class="h-12 w-full rounded-lg border border-slate-300 bg-white px-2 text-base focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/30">
+                        @foreach ($statusOpsi as $st) <option value="{{ $st->value }}">{{ $st->label() }}</option> @endforeach
+                    </select>
+                    @error('status') <p class="mt-1 text-sm text-red-700" role="alert">{{ $message }}</p> @enderror
+                </div>
+                <div>
+                    <label for="tgl-tindak" class="mb-1 block text-sm font-medium">Tindak lanjut pada</label>
+                    <input id="tgl-tindak" type="date" wire:model="tanggalTindakLanjut" class="h-12 w-full rounded-lg border border-slate-300 px-2 text-base focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/30">
+                    @error('tanggal_tindak_lanjut') <p class="mt-1 text-sm text-red-700" role="alert">{{ $message }}</p> @enderror
+                </div>
+            </div>
+            <p class="text-xs text-slate-600">Isi tanggal bila ada pertemuan atau pemantauan lanjutan; Anda akan diingatkan di menu BK saat tanggalnya tiba.</p>
             <div class="flex gap-2">
                 <button type="submit" wire:loading.attr="disabled" class="h-12 flex-1 rounded-xl bg-brand-700 text-base font-bold text-white hover:bg-brand-800 disabled:opacity-60">Simpan catatan</button>
                 @if ($catatanId) <button type="button" wire:click="batal" class="h-12 flex-1 rounded-lg bg-white text-base font-medium text-brand-800 ring-1 ring-brand-300 hover:bg-brand-50">Batal</button> @endif
@@ -58,10 +73,24 @@
                     <p class="font-medium">{{ $c->tanggal->format('d-m-Y') }} · {{ $c->jenis->label() }}</p>
                     <p class="text-xs text-slate-600">{{ $c->guruBk->nama ?? '' }}</p>
                 </div>
+                <p class="mt-1 flex flex-wrap items-center gap-2 text-xs">
+                    <span class="rounded-full px-2 py-0.5 font-medium ring-1 {{ $c->status->warna() }}">{{ $c->status->label() }}</span>
+                    @if ($c->status->berjalan() && $c->tanggal_tindak_lanjut)
+                        <span class="{{ $c->jatuhTempo() ? 'font-semibold text-red-800' : 'text-slate-600' }}">Tindak lanjut {{ $c->tanggal_tindak_lanjut->format('d-m-Y') }}@if ($c->jatuhTempo()) · jatuh tempo @endif</span>
+                    @endif
+                </p>
                 <p class="mt-2 whitespace-pre-line break-words">{{ $c->isi }}</p>
                 @if ($c->tindak_lanjut) <p class="mt-2 whitespace-pre-line break-words"><span class="text-slate-600">Tindak lanjut:</span> {{ $c->tindak_lanjut }}</p> @endif
                 @can('ubah', $c)
-                    <div class="mt-2 flex gap-2">
+                    <div class="mt-2 flex flex-wrap gap-2">
+                        @if ($c->status !== \App\Enums\StatusKasusBk::Ditangani)
+                            <button type="button" wire:click="ubahStatus({{ $c->id }}, 'ditangani')" class="min-h-11 rounded-lg px-3 text-sm font-medium text-sky-900 ring-1 ring-sky-200 hover:bg-sky-50">Tandai dalam penanganan</button>
+                        @endif
+                        @if ($c->status->berjalan())
+                            <button type="button" wire:click="ubahStatus({{ $c->id }}, 'selesai')" class="min-h-11 rounded-lg px-3 text-sm font-medium text-green-800 ring-1 ring-green-200 hover:bg-green-50">Tandai selesai</button>
+                        @else
+                            <button type="button" wire:click="ubahStatus({{ $c->id }}, 'terbuka')" class="min-h-11 rounded-lg px-3 text-sm font-medium text-amber-900 ring-1 ring-amber-200 hover:bg-amber-50">Buka kembali</button>
+                        @endif
                         <button type="button" wire:click="ubah({{ $c->id }})" class="min-h-11 rounded-lg px-3 text-sm font-medium text-brand-800 ring-1 ring-brand-300 hover:bg-brand-50">Ubah</button>
                         <button type="button" wire:click="hapus({{ $c->id }})" wire:confirm="Hapus catatan ini?" class="min-h-11 rounded-lg px-3 text-sm text-red-700 hover:bg-red-50">Hapus</button>
                     </div>

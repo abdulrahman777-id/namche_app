@@ -5,7 +5,9 @@ namespace App\Livewire\Bk;
 use App\Actions\Audit\CatatAudit;
 use App\Actions\Bk\HapusCatatanBk;
 use App\Actions\Bk\SimpanCatatanBk;
+use App\Actions\Bk\UbahStatusKasusBk;
 use App\Enums\JenisCatatanBk;
+use App\Enums\StatusKasusBk;
 use App\Models\CatatanBk;
 use App\Models\Rombel;
 use App\Models\Siswa;
@@ -38,6 +40,10 @@ class CatatanSiswa extends Component
 
     public string $tanggal = '';
 
+    public string $status = 'terbuka';
+
+    public string $tanggalTindakLanjut = '';
+
     public function mount(Siswa $siswa, LingkupBk $lingkup, CatatAudit $audit): void
     {
         $pengguna = $this->pengguna();
@@ -61,13 +67,16 @@ class CatatanSiswa extends Component
         $this->isi = $catatan->isi;
         $this->tindakLanjut = (string) $catatan->tindak_lanjut;
         $this->tanggal = $catatan->tanggal->toDateString();
+        $this->status = $catatan->status->value;
+        $this->tanggalTindakLanjut = (string) $catatan->tanggal_tindak_lanjut?->toDateString();
         $this->resetErrorBag();
     }
 
     public function batal(): void
     {
-        $this->reset('catatanId', 'isi', 'tindakLanjut');
+        $this->reset('catatanId', 'isi', 'tindakLanjut', 'tanggalTindakLanjut');
         $this->jenis = 'pribadi';
+        $this->status = 'terbuka';
         $this->tanggal = now()->toDateString();
         $this->resetErrorBag();
     }
@@ -78,10 +87,20 @@ class CatatanSiswa extends Component
 
         $aksi->jalankan($this->pengguna(), Siswa::query()->findOrFail($this->siswaId), [
             'jenis' => $this->jenis, 'isi' => $this->isi, 'tindak_lanjut' => $this->tindakLanjut, 'tanggal' => $this->tanggal,
+            'status' => $this->status, 'tanggal_tindak_lanjut' => $this->tanggalTindakLanjut,
         ], $catatan);
 
         $this->batal();
         session()->flash('status', 'Catatan disimpan.');
+    }
+
+    public function ubahStatus(int $id, string $status, UbahStatusKasusBk $aksi): void
+    {
+        $baru = StatusKasusBk::tryFrom($status);
+        abort_if($baru === null, 422);
+
+        $aksi->jalankan($this->pengguna(), CatatanBk::query()->where('siswa_id', $this->siswaId)->findOrFail($id), $baru);
+        session()->flash('status', 'Status kasus diperbarui.');
     }
 
     public function hapus(int $id, HapusCatatanBk $aksi): void
@@ -108,7 +127,7 @@ class CatatanSiswa extends Component
 
         return view('livewire.bk.catatan-siswa', [
             'siswa' => $siswa, 'ringkasan' => $ringkasan, 'catatan' => $catatan, 'jendela' => $jendela,
-            'bisaMenulis' => $lingkup->penulis($pengguna), 'jenisOpsi' => JenisCatatanBk::cases(),
+            'bisaMenulis' => $lingkup->penulis($pengguna), 'jenisOpsi' => JenisCatatanBk::cases(), 'statusOpsi' => StatusKasusBk::cases(),
         ]);
     }
 

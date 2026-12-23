@@ -3,11 +3,14 @@
 namespace App\Livewire\Bk;
 
 use App\Models\CatatanBk;
+use App\Models\Rombel;
 use App\Models\User;
+use App\Services\Bk\KasusBk;
 use App\Services\Bk\LingkupBk;
 use App\Services\Bk\PolaKetidakhadiran;
 use App\Services\PenugasanService;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Collection;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -21,18 +24,25 @@ class DaftarSiswaBk extends Component
 
     public bool $hanyaBermasalah = true;
 
+    /** 'siswa' = pola ketidakhadiran; 'kasus' = kasus yang masih berjalan dan pengingat tindak lanjut. */
+    public string $tampilan = 'siswa';
+
     public function mount(LingkupBk $lingkup): void
     {
         abort_unless($lingkup->berhak($this->pengguna()), 403);
     }
 
-    public function render(LingkupBk $lingkup, PolaKetidakhadiran $pola, PenugasanService $penugasan): View
+    public function render(LingkupBk $lingkup, PolaKetidakhadiran $pola, PenugasanService $penugasan, KasusBk $kasus): View
     {
         $pengguna = $this->pengguna();
         abort_unless($lingkup->berhak($pengguna), 403);
 
         $kelasOpsi = $lingkup->kelasOpsi($pengguna);
         $kelasIds = $this->kelasId !== '' && $kelasOpsi->has((int) $this->kelasId) ? [(int) $this->kelasId] : $kelasOpsi->keys()->map(fn ($i) => (int) $i)->all();
+
+        if ($this->tampilan === 'kasus') {
+            return $this->tampilKasus($kasus, $kelasOpsi, $kelasIds, $lingkup->pembaca($pengguna));
+        }
 
         $jendela = $pola->jendelaHari();
         $sampai = now()->startOfDay();
@@ -48,7 +58,25 @@ class DaftarSiswaBk extends Component
 
         return view('livewire.bk.daftar-siswa-bk', [
             'siswa' => $siswa, 'catatan' => $catatan, 'kelasOpsi' => $kelasOpsi, 'jendela' => $jendela,
-            'bacaSaja' => $lingkup->pembaca($pengguna),
+            'bacaSaja' => $lingkup->pembaca($pengguna), 'kasus' => collect(), 'siswaKelas' => collect(),
+        ]);
+    }
+
+    /**
+     * @param  Collection<int, string>  $kelasOpsi
+     * @param  list<int>  $kelasIds
+     */
+    private function tampilKasus(KasusBk $kasus, Collection $kelasOpsi, array $kelasIds, bool $bacaSaja): View
+    {
+        $pengguna = $this->pengguna();
+        $siswaKelas = Rombel::query()->whereNull('tanggal_selesai')->whereIn('kelas_id', $kelasIds)->pluck('kelas_id', 'siswa_id');
+
+        $daftar = $kasus->berjalan($pengguna)->with('siswa')->whereIn('siswa_id', $siswaKelas->keys())
+            ->orderByRaw('case when tanggal_tindak_lanjut is null then 1 else 0 end')->orderBy('tanggal_tindak_lanjut')->orderBy('id')->get();
+
+        return view('livewire.bk.daftar-siswa-bk', [
+            'siswa' => collect(), 'catatan' => collect(), 'kelasOpsi' => $kelasOpsi, 'jendela' => 0, 'bacaSaja' => $bacaSaja,
+            'kasus' => $daftar, 'siswaKelas' => $siswaKelas,
         ]);
     }
 

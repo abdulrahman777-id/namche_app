@@ -34,6 +34,7 @@ Pada hari piket Anda, *Persetujuan izin* memuat seluruh pengajuan izin per jam h
 
 ## Guru BK
 - **Bimbingan konseling**: daftar siswa kelas penugasan dengan pola ketidakhadiran; buka siswa untuk menulis catatan (jenis, isi, tindak lanjut). **Catatan hanya terbaca Anda dan Kepala Sekolah.** Jangan menulis data yang tidak perlu.
+- **Status kasus dan pengingat**: tiap catatan berstatus *Terbuka*, *Dalam penanganan*, atau *Selesai*, dengan tanggal *Tindak lanjut pada* (opsional). Ubah cepat lewat tombol di riwayat catatan (*Tandai dalam penanganan*, *Tandai selesai*, *Buka kembali*). Saat tanggal tindak lanjut tiba, menu **BK** di Beranda menampilkan angka "tindak lanjut jatuh tempo". Tab **Kasus berjalan** di halaman BK mengurutkan kasus dari tanggal terdekat; Kepala Sekolah melihat semua kasus berjalan (hanya baca).
 
 ## Waka
 - **Waka Kesiswaan**: menyetujui dispensasi sekolah. **Waka Kurikulum**: *Supervisi mengajar* (jadwal vs sesi terisi, jurnal, guru pengganti) dan jurnal seluruh sekolah. Semua Waka: dashboard kehadiran, pengumuman.

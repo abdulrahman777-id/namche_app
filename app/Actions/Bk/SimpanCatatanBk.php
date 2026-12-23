@@ -4,6 +4,7 @@ namespace App\Actions\Bk;
 
 use App\Actions\Audit\CatatAudit;
 use App\Enums\JenisCatatanBk;
+use App\Enums\StatusKasusBk;
 use App\Models\CatatanBk;
 use App\Models\Siswa;
 use App\Models\User;
@@ -21,7 +22,7 @@ class SimpanCatatanBk
     public function __construct(private LingkupBk $lingkup, private PenugasanService $penugasan, private CatatAudit $audit) {}
 
     /**
-     * @param  array{jenis?: ?string, isi?: ?string, tindak_lanjut?: ?string, tanggal?: ?string}  $data
+     * @param  array{jenis?: ?string, isi?: ?string, tindak_lanjut?: ?string, tanggal?: ?string, status?: ?string, tanggal_tindak_lanjut?: ?string}  $data
      *
      * @throws AuthorizationException
      * @throws ValidationException
@@ -67,18 +68,39 @@ class SimpanCatatanBk
             $tanggal = now()->startOfDay();
         }
 
+        // Status: bawaan "terbuka" untuk catatan baru; saat diubah, nilai lama dipertahankan bila tidak dikirim.
+        $statusMentah = (string) ($data['status'] ?? '');
+        $status = $statusMentah === '' ? ($catatan === null ? StatusKasusBk::Terbuka : $catatan->status) : StatusKasusBk::tryFrom($statusMentah);
+        if ($status === null) {
+            $galat['status'] = 'Pilih status kasus.';
+        }
+
+        $tanggalTindak = null;
+        $tindakMentah = trim((string) ($data['tanggal_tindak_lanjut'] ?? ''));
+        if ($tindakMentah !== '') {
+            try {
+                $tanggalTindak = Carbon::parse($tindakMentah)->startOfDay();
+                if ($tanggalTindak->lt($tanggal)) {
+                    $galat['tanggal_tindak_lanjut'] = 'Tanggal tindak lanjut tidak boleh sebelum tanggal catatan.';
+                }
+            } catch (\Throwable) {
+                $galat['tanggal_tindak_lanjut'] = 'Tanggal tindak lanjut tidak valid.';
+            }
+        }
+
         if ($galat !== []) {
             throw ValidationException::withMessages($galat);
         }
 
-        $nilai = ['jenis' => $jenis, 'isi' => $isi, 'tindak_lanjut' => $tindak === '' ? null : $tindak, 'tanggal' => $tanggal->toDateString()];
+        $nilai = ['jenis' => $jenis, 'isi' => $isi, 'tindak_lanjut' => $tindak === '' ? null : $tindak, 'tanggal' => $tanggal->toDateString(),
+            'status' => $status, 'tanggal_tindak_lanjut' => $status?->berjalan() ? $tanggalTindak?->toDateString() : null];
 
         if ($catatan === null) {
             $catatan = CatatanBk::query()->create($nilai + ['siswa_id' => $siswa->id, 'guru_bk_id' => (int) $this->penugasan->guruId($pengguna)]);
-            $this->audit->jalankan('bk.catatan.buat', $catatan, null, ['siswa_id' => $siswa->id, 'jenis' => $jenis?->value], userId: $pengguna->id);
+            $this->audit->jalankan('bk.catatan.buat', $catatan, null, ['siswa_id' => $siswa->id, 'jenis' => $jenis?->value, 'status' => $status?->value], userId: $pengguna->id);
         } else {
             $catatan->update($nilai);
-            $this->audit->jalankan('bk.catatan.ubah', $catatan, null, ['siswa_id' => $siswa->id, 'jenis' => $jenis?->value], userId: $pengguna->id);
+            $this->audit->jalankan('bk.catatan.ubah', $catatan, null, ['siswa_id' => $siswa->id, 'jenis' => $jenis?->value, 'status' => $status?->value], userId: $pengguna->id);
         }
 
         return $catatan;

@@ -2,7 +2,9 @@
 
 use App\Actions\Bk\HapusCatatanBk;
 use App\Actions\Bk\SimpanCatatanBk;
+use App\Actions\Bk\UbahStatusKasusBk;
 use App\Enums\Peran;
+use App\Enums\StatusKasusBk;
 use App\Livewire\Beranda;
 use App\Livewire\Bk\CatatanSiswa;
 use App\Livewire\Bk\DaftarSiswaBk;
@@ -12,6 +14,7 @@ use App\Models\Guru;
 use App\Models\PenugasanBk;
 use App\Models\Rombel;
 use App\Models\Siswa;
+use App\Services\Bk\KasusBk;
 use App\Services\Bk\PolaKetidakhadiran;
 use App\Services\PengaturanSekolah;
 use Database\Seeders\PeranDanIzinSeeder;
@@ -212,5 +215,117 @@ describe('menu', function () {
         Livewire::actingAs($this->kepsek)->test(Beranda::class)->assertSee('Bimbingan konseling');
         Livewire::actingAs($this->d['userBudi'])->test(Beranda::class)->assertDontSee('Bimbingan konseling');
         Livewire::actingAs(akun(Peran::SuperAdmin))->test(Beranda::class)->assertDontSee('Bimbingan konseling');
+    });
+});
+
+describe('status kasus dan tindak lanjut', function () {
+    it('catatan baru berstatus terbuka tanpa tanggal tindak lanjut', function () {
+        $c = ($this->simpan)($this->userBk1, $this->ani);
+
+        expect($c->fresh()->status)->toBe(StatusKasusBk::Terbuka)->and($c->tanggal_tindak_lanjut)->toBeNull();
+    });
+
+    it('menyimpan status dan tanggal tindak lanjut, dan mencatat status di audit tanpa isi', function () {
+        $c = ($this->simpan)($this->userBk1, $this->ani, ['status' => 'ditangani', 'tanggal_tindak_lanjut' => '2026-12-12']);
+
+        expect($c->fresh()->status)->toBe(StatusKasusBk::Ditangani)->and($c->fresh()->tanggal_tindak_lanjut->toDateString())->toBe('2026-12-12');
+        $audit = AuditLog::query()->where('aksi', 'bk.catatan.buat')->first();
+        expect($audit->nilai_baru['status'])->toBe('ditangani');
+    });
+
+    it('memvalidasi status dan tanggal tindak lanjut', function () {
+        $coba = fn (array $d) => fn () => ($this->simpan)($this->userBk1, $this->ani, $d);
+
+        expect($coba(['status' => 'ngawur']))->toThrow(ValidationException::class)
+            ->and($coba(['tanggal_tindak_lanjut' => 'bukan-tanggal']))->toThrow(ValidationException::class)
+            ->and($coba(['tanggal' => '2026-12-05', 'tanggal_tindak_lanjut' => '2026-12-01']))->toThrow(ValidationException::class);
+    });
+
+    it('status selesai menghapus tanggal tindak lanjut', function () {
+        $c = ($this->simpan)($this->userBk1, $this->ani, ['status' => 'selesai', 'tanggal_tindak_lanjut' => '2026-12-12']);
+
+        expect($c->fresh()->status)->toBe(StatusKasusBk::Selesai)->and($c->fresh()->tanggal_tindak_lanjut)->toBeNull();
+    });
+
+    it('mengubah catatan tanpa mengirim status mempertahankan status lama', function () {
+        $c = ($this->simpan)($this->userBk1, $this->ani, ['status' => 'ditangani']);
+        ($this->simpan)($this->userBk1, $this->ani, ['isi' => 'Isi diperbarui.'], $c);
+
+        expect($c->fresh()->status)->toBe(StatusKasusBk::Ditangani);
+    });
+
+    it('penulis menandai selesai dan membuka kembali; orang lain ditolak', function () {
+        $c = ($this->simpan)($this->userBk1, $this->ani, ['tanggal_tindak_lanjut' => '2026-12-12']);
+        $aksi = app(UbahStatusKasusBk::class);
+
+        $aksi->jalankan($this->userBk1, $c, StatusKasusBk::Selesai);
+        expect($c->fresh()->status)->toBe(StatusKasusBk::Selesai)->and($c->fresh()->tanggal_tindak_lanjut)->toBeNull();
+
+        $aksi->jalankan($this->userBk1, $c->fresh(), StatusKasusBk::Terbuka);
+        expect($c->fresh()->status)->toBe(StatusKasusBk::Terbuka);
+
+        $audit = AuditLog::query()->where('aksi', 'bk.catatan.status')->latest('id')->first();
+        expect($audit->nilai_baru)->toMatchArray(['dari' => 'selesai', 'ke' => 'terbuka']);
+
+        expect(fn () => $aksi->jalankan($this->userBk2, $c->fresh(), StatusKasusBk::Selesai))->toThrow(AuthorizationException::class)
+            ->and(fn () => $aksi->jalankan($this->kepsek, $c->fresh(), StatusKasusBk::Selesai))->toThrow(AuthorizationException::class);
+    });
+
+    it('pengingat hanya menghitung kasus berjalan yang jatuh tempo milik Guru BK itu', function () {
+        Carbon::setTestNow('2026-12-10 08:00:00');
+        $kasus = app(KasusBk::class);
+
+        ($this->simpan)($this->userBk1, $this->ani, ['tanggal_tindak_lanjut' => '2026-12-10']); // hari ini: jatuh tempo
+        ($this->simpan)($this->userBk1, $this->ani, ['tanggal_tindak_lanjut' => '2026-12-08', 'status' => 'ditangani']); // lewat: jatuh tempo
+        ($this->simpan)($this->userBk1, $this->ani, ['tanggal_tindak_lanjut' => '2026-12-20']); // belum
+        ($this->simpan)($this->userBk1, $this->ani, ['status' => 'selesai']); // selesai
+        ($this->simpan)($this->userBk1, $this->ani); // tanpa tanggal
+
+        expect($kasus->jumlahJatuhTempo($this->userBk1))->toBe(2)
+            ->and($kasus->berjalan($this->userBk1)->count())->toBe(4)
+            ->and($kasus->jumlahJatuhTempo($this->userBk3))->toBe(0) // satu kelas, tetapi bukan catatannya
+            ->and($kasus->berjalan($this->userBk3)->count())->toBe(0)
+            ->and($kasus->jumlahJatuhTempo($this->userBk2))->toBe(0)
+            ->and($kasus->jumlahJatuhTempo($this->kepsek))->toBe(0); // Kepala Sekolah tidak diingatkan
+        expect($kasus->berjalan($this->kepsek)->count())->toBe(4);
+    });
+
+    it('menu BK menampilkan angka kasus jatuh tempo', function () {
+        Carbon::setTestNow('2026-12-10 08:00:00');
+        ($this->simpan)($this->userBk1, $this->ani, ['tanggal_tindak_lanjut' => '2026-12-09']);
+
+        Livewire::actingAs($this->userBk1)->test(Beranda::class)->assertSee('1 tindak lanjut jatuh tempo');
+        Livewire::actingAs($this->userBk3)->test(Beranda::class)->assertDontSee('tindak lanjut jatuh tempo');
+    });
+
+    it('tampilan kasus berjalan memuat kasus sendiri; Kepala Sekolah melihat semuanya', function () {
+        ($this->simpan)($this->userBk1, $this->ani, ['status' => 'ditangani']);
+        ($this->simpan)($this->userBk1, $this->ani, ['status' => 'selesai', 'jenis' => 'karier']);
+
+        Livewire::actingAs($this->userBk1)->test(DaftarSiswaBk::class)->set('tampilan', 'kasus')
+            ->assertSee('Ani')->assertSee('Dalam penanganan')->assertDontSee('Selesai')->assertDontSee('Karier');
+        Livewire::actingAs($this->userBk3)->test(DaftarSiswaBk::class)->set('tampilan', 'kasus')
+            ->assertDontSee('Ani')->assertSee('Tidak ada kasus yang masih berjalan');
+        Livewire::actingAs($this->kepsek)->test(DaftarSiswaBk::class)->set('tampilan', 'kasus')->assertSee('Ani');
+    });
+
+    it('halaman siswa menampilkan status, jatuh tempo, dan mengubah status lewat tombol', function () {
+        Carbon::setTestNow('2026-12-10 08:00:00');
+        $c = ($this->simpan)($this->userBk1, $this->ani, ['tanggal_tindak_lanjut' => '2026-12-09']);
+
+        $halaman = Livewire::actingAs($this->userBk1)->test(CatatanSiswa::class, ['siswa' => $this->ani])
+            ->assertSee('Terbuka')->assertSee('jatuh tempo');
+        $halaman->call('ubahStatus', $c->id, 'selesai')->assertSee('Selesai')->assertDontSee('jatuh tempo');
+        expect($c->fresh()->status)->toBe(StatusKasusBk::Selesai);
+
+        Livewire::actingAs($this->userBk2)->test(CatatanSiswa::class, ['siswa' => $this->siswaK2])->call('ubahStatus', $c->id, 'selesai')->assertNotFound();
+    });
+
+    it('menyimpan lewat formulir dengan status dan tanggal tindak lanjut', function () {
+        Livewire::actingAs($this->userBk1)->test(CatatanSiswa::class, ['siswa' => $this->ani])
+            ->set('isi', 'Konseling awal.')->set('status', 'ditangani')->set('tanggalTindakLanjut', '2026-12-15')->call('simpan')->assertHasNoErrors();
+
+        $c = CatatanBk::query()->where('isi', 'Konseling awal.')->first();
+        expect($c->status)->toBe(StatusKasusBk::Ditangani)->and($c->tanggal_tindak_lanjut->toDateString())->toBe('2026-12-15');
     });
 });
