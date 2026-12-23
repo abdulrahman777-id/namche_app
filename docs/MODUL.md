@@ -58,6 +58,6 @@ policy `IzinMengajarPolicy::lihat` (pemohon dan penyetuju).
 
 ## Rencana berikutnya (belum dikerjakan)
 **Tahap 4 — modul baru** ditunda sampai modul Presensi dan jurnal berjalan baik di sekolah. Kandidat: modul Bimbingan
-konseling lanjutan, UKS, peminjaman ruang, perpustakaan. Cara menambahkan modul ada di bagian "Menambah modul baru".
+konseling lanjutan (status kasus dan rujukan sudah dikerjakan), UKS, peminjaman ruang, perpustakaan, serta **pemilihan mapel pilihan kelas X** (draf: docs/PRD-MAPEL-PILIHAN.md). Cara menambahkan modul ada di bagian "Menambah modul baru".
 Catatan tambahan untuk Presensi dan jurnal yang belum dikerjakan: halaman persetujuan izin mengajar versi mobile untuk
 Kepala Sekolah (kini hanya panel desktop dan WhatsApp).

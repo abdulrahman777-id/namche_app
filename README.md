@@ -12,6 +12,7 @@ Fase 0–8 selesai (lihat [CHANGELOG.md](CHANGELOG.md)). Berikutnya: impor Dapod
 |---|---|
 | [docs/PANDUAN-PENGGUNA.md](docs/PANDUAN-PENGGUNA.md) | Cara pakai per peran |
 | [docs/IMPOR-DATA-AWAL.md](docs/IMPOR-DATA-AWAL.md) | **Urutan impor data master** (Dapodik, jam per hari, aSc, penugasan) dan pemeriksaan kelengkapan |
+| [docs/PRD-MAPEL-PILIHAN.md](docs/PRD-MAPEL-PILIHAN.md) | Draf PRD modul pemilihan mapel pilihan kelas X (belum dikerjakan) |
 | [docs/SERAH-TERIMA.md](docs/SERAH-TERIMA.md) | **Checklist serah terima pemasangan pertama** |
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md), [docs/OPERASIONAL.md](docs/OPERASIONAL.md) | Pemasangan VPS, rutinitas, backup/pulihkan, rotasi rahasia, insiden |
 | [docs/KEAMANAN.md](docs/KEAMANAN.md) | Audit keamanan dan daftar periksa produksi |
